@@ -1,105 +1,158 @@
-<a href="https://demo-nextjs-with-supabase.vercel.app/">
-  <img alt="Next.js and Supabase Starter Kit - the fastest way to build apps with Next.js and Supabase" src="https://demo-nextjs-with-supabase.vercel.app/opengraph-image.png">
-  <h1 align="center">Next.js and Supabase Starter Kit</h1>
-</a>
+# 🧾 Invoicera
 
-<p align="center">
- The fastest way to build apps with Next.js and Supabase
-</p>
+**Application de gestion de facturation et livraisons** - Frontend moderne avec Next.js, TypeScript et Tailwind CSS.
 
-<p align="center">
-  <a href="#features"><strong>Features</strong></a> ·
-  <a href="#demo"><strong>Demo</strong></a> ·
-  <a href="#deploy-to-vercel"><strong>Deploy to Vercel</strong></a> ·
-  <a href="#clone-and-run-locally"><strong>Clone and run locally</strong></a> ·
-  <a href="#feedback-and-issues"><strong>Feedback and issues</strong></a>
-  <a href="#more-supabase-examples"><strong>More Examples</strong></a>
-</p>
-<br/>
+## ✨ Fonctionnalités
 
-## Features
+- 📊 **Dashboard** avec KPIs et métriques
+- 💰 **Gestion des factures Stripe** (liste et détails)
+- 🚚 **Suivi des livraisons** avec statuts modifiables
+- 👥 **Gestion des clients**
+- 📦 **Catalogue de produits**
+- ⚙️ **Paramètres** et configuration
+- 🌙 **Mode sombre/clair**
+- 📱 **Design responsive**
 
-- Works across the entire [Next.js](https://nextjs.org) stack
-  - App Router
-  - Pages Router
-  - Middleware
-  - Client
-  - Server
-  - It just works!
-- supabase-ssr. A package to configure Supabase Auth to use cookies
-- Password-based authentication block installed via the [Supabase UI Library](https://supabase.com/ui/docs/nextjs/password-based-auth)
-- Styling with [Tailwind CSS](https://tailwindcss.com)
-- Components with [shadcn/ui](https://ui.shadcn.com/)
-- Optional deployment with [Supabase Vercel Integration and Vercel deploy](#deploy-your-own)
-  - Environment variables automatically assigned to Vercel project
+## 🚀 Technologies
 
-## Demo
+- **Framework** : Next.js 15 (App Router)
+- **Language** : TypeScript
+- **Styling** : Tailwind CSS + shadcn/ui
+- **State** : React Query + SWR
+- **Forms** : React Hook Form + Zod
+- **Testing** : Jest + React Testing Library + Playwright
+- **Mocking** : MSW (Mock Service Worker)
+- **CI/CD** : GitHub Actions
 
-You can view a fully working demo at [demo-nextjs-with-supabase.vercel.app](https://demo-nextjs-with-supabase.vercel.app/).
+## 🛠️ Installation
 
-## Deploy to Vercel
+```bash
+# Cloner le projet
+git clone <repository-url>
+cd invoicera
 
-Vercel deployment will guide you through creating a Supabase account and project.
+# Installer les dépendances
+npm install
 
-After installation of the Supabase integration, all relevant environment variables will be assigned to the project so the deployment is fully functioning.
+# Démarrer le serveur de développement
+npm run dev
+```
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&project-name=nextjs-with-supabase&repository-name=nextjs-with-supabase&demo-title=nextjs-with-supabase&demo-description=This+starter+configures+Supabase+Auth+to+use+cookies%2C+making+the+user%27s+session+available+throughout+the+entire+Next.js+app+-+Client+Components%2C+Server+Components%2C+Route+Handlers%2C+Server+Actions+and+Middleware.&demo-url=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2F&external-id=https%3A%2F%2Fgithub.com%2Fvercel%2Fnext.js%2Ftree%2Fcanary%2Fexamples%2Fwith-supabase&demo-image=https%3A%2F%2Fdemo-nextjs-with-supabase.vercel.app%2Fopengraph-image.png)
+Ouvrez [http://localhost:3000](http://localhost:3000) dans votre navigateur.
 
-The above will also clone the Starter kit to your GitHub, you can clone that locally and develop locally.
+## 📋 Scripts disponibles
 
-If you wish to just develop locally and not deploy to Vercel, [follow the steps below](#clone-and-run-locally).
+```bash
+# Développement
+npm run dev          # Serveur de développement
+npm run build        # Build de production
+npm run start        # Serveur de production
 
-## Clone and run locally
+# Tests
+npm run test         # Tests unitaires
+npm run test:watch   # Tests en mode watch
+npm run test:coverage # Tests avec couverture
+npm run test:e2e     # Tests end-to-end
+npm run test:all     # Tous les tests
 
-1. You'll first need a Supabase project which can be made [via the Supabase dashboard](https://database.new)
+# Qualité
+npm run format       # Formater le code
+npm run format:check # Vérifier le formatage
+```
 
-2. Create a Next.js app using the Supabase Starter template npx command
+## 🏗️ Architecture
 
-   ```bash
-   npx create-next-app --example with-supabase with-supabase-app
-   ```
+```
+app/
+├── (app)/           # Pages protégées
+│   ├── dashboard/   # Tableau de bord
+│   ├── stripe/      # Factures Stripe
+│   ├── deliveries/  # Livraisons
+│   ├── clients/     # Clients
+│   ├── catalog/     # Catalogue
+│   └── settings/    # Paramètres
+├── (auth)/          # Pages d'authentification
+└── components/      # Composants UI
 
-   ```bash
-   yarn create next-app --example with-supabase with-supabase-app
-   ```
+lib/
+├── monitoring/      # Monitoring et analytics
+├── auth/           # Authentification mock
+└── utils.ts        # Utilitaires
 
-   ```bash
-   pnpm create next-app --example with-supabase with-supabase-app
-   ```
+__tests__/          # Tests unitaires
+tests/              # Tests E2E
+```
 
-3. Use `cd` to change into the app's directory
+## 🧪 Tests
 
-   ```bash
-   cd with-supabase-app
-   ```
+### Tests unitaires
 
-4. Rename `.env.example` to `.env.local` and update the following:
+```bash
+npm run test
+```
 
-   ```
-   NEXT_PUBLIC_SUPABASE_URL=[INSERT SUPABASE PROJECT URL]
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=[INSERT SUPABASE PROJECT API ANON KEY]
-   ```
+### Tests E2E
 
-   Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` can be found in [your Supabase project's API settings](https://supabase.com/dashboard/project/_?showConnect=true)
+```bash
+npm run test:e2e
+```
 
-5. You can now run the Next.js local development server:
+### Couverture de code
 
-   ```bash
-   npm run dev
-   ```
+```bash
+npm run test:coverage
+```
 
-   The starter kit should now be running on [localhost:3000](http://localhost:3000/).
+## 🚀 Déploiement
 
-6. This template comes with the default shadcn/ui style initialized. If you instead want other ui.shadcn styles, delete `components.json` and [re-install shadcn/ui](https://ui.shadcn.com/docs/installation/next)
+Le projet est configuré pour se déployer automatiquement sur Vercel via GitHub Actions.
 
-> Check out [the docs for Local Development](https://supabase.com/docs/guides/getting-started/local-development) to also run Supabase locally.
+### Variables d'environnement
 
-## Feedback and issues
+Créez un fichier `.env.local` :
 
-Please file feedback and issues over on the [Supabase GitHub org](https://github.com/supabase/supabase/issues/new/choose).
+```env
+# Configuration Vercel (optionnel)
+VERCEL_TOKEN=your_vercel_token
+VERCEL_ORG_ID=your_org_id
+VERCEL_PROJECT_ID=your_project_id
+```
 
-## More Supabase examples
+## 📊 Monitoring
 
-- [Next.js Subscription Payments Starter](https://github.com/vercel/nextjs-subscription-payments)
-- [Cookie-based Auth and the Next.js 13 App Router (free course)](https://youtube.com/playlist?list=PL5S4mPUpp4OtMhpnp93EFSo42iQ40XjbF)
-- [Supabase Auth and the Next.js App Router](https://github.com/supabase/supabase/tree/master/examples/auth/nextjs)
+L'application inclut un système de monitoring simple :
+
+- **Analytics** : Suivi des événements utilisateur
+- **Performance** : Mesure des temps de rendu
+- **Erreurs** : Tracking des erreurs
+
+## 🎨 Design System
+
+### Couleurs (Règle 60/30/10)
+
+- **60%** : Surfaces (blanc/gris)
+- **30%** : Marque (bleu/vert)
+- **10%** : Accent (orange/rouge)
+
+### Composants
+
+- **Cards** : KpiCard, EmptyState
+- **Tables** : DataTable avec pagination
+- **Forms** : React Hook Form + validation
+- **Status** : StatusPill avec variants
+
+## 🤝 Contribution
+
+1. Fork le projet
+2. Créer une branche (`git checkout -b feature/amazing-feature`)
+3. Commit (`git commit -m 'Add amazing feature'`)
+4. Push (`git push origin feature/amazing-feature`)
+5. Ouvrir une Pull Request
+
+## 📄 Licence
+
+Ce projet est sous licence MIT. Voir le fichier `LICENSE` pour plus de détails.
+
+## 🆘 Support
+
+Pour toute question ou problème, ouvrez une issue sur GitHub.

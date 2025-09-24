@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 export interface KpiCardProps {
   label: string;
@@ -55,4 +55,4 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   );
 };
 
-export default KpiCard;
+export default memo(KpiCard);

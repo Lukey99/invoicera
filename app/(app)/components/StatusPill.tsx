@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 
 type Status =
   | 'paid'
@@ -39,4 +39,4 @@ export const StatusPill: React.FC<StatusPillProps> = ({ status, className }) => 
   );
 };
 
-export default StatusPill;
+export default memo(StatusPill);
