@@ -40,18 +40,12 @@ describe('Keyboard Navigation Tests', () => {
       {
         key: 'actions',
         label: 'Actions',
-        render: () => (
-          <button aria-label="Edit item">✏️</button>
-        ),
+        render: () => <button aria-label="Edit item">✏️</button>,
       },
     ];
 
     const { container } = render(
-      <DataTable
-        data={mockData}
-        columns={mockColumns}
-        loading={false}
-      />
+      <DataTable data={mockData} columns={mockColumns} loading={false} />
     );
 
     // Test that action buttons are present and accessible
@@ -76,14 +70,14 @@ describe('Keyboard Navigation Tests', () => {
     );
 
     const buttons = screen.getAllByRole('button');
-    
+
     // Test tab navigation
     await user.tab();
     expect(buttons[0]).toHaveFocus();
-    
+
     await user.tab();
     expect(buttons[1]).toHaveFocus();
-    
+
     await user.tab();
     expect(buttons[2]).toHaveFocus();
 

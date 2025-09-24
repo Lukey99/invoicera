@@ -66,11 +66,7 @@ describe('Accessibility Tests', () => {
 
   it('PageHeader should not have accessibility violations', async () => {
     const { container } = render(
-      <PageHeader
-        title="Test Page"
-        description="Test description"
-        actions={[]}
-      />
+      <PageHeader title="Test Page" description="Test description" actions={[]} />
     );
 
     const results = await axe(container);
@@ -79,10 +75,7 @@ describe('Accessibility Tests', () => {
 
   it('PageLayout should not have accessibility violations', async () => {
     const { container } = render(
-      <PageLayout
-        title="Test Page"
-        description="Test description"
-      >
+      <PageLayout title="Test Page" description="Test description">
         <div>Test content</div>
       </PageLayout>
     );
@@ -103,11 +96,7 @@ describe('Accessibility Tests', () => {
     ];
 
     const { container } = render(
-      <DataTable
-        data={mockData}
-        columns={mockColumns}
-        loading={false}
-      />
+      <DataTable data={mockData} columns={mockColumns} loading={false} />
     );
 
     const results = await axe(container);
