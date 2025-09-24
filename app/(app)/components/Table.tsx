@@ -27,7 +27,7 @@ export interface TableCellProps {
   align?: 'left' | 'center' | 'right';
 }
 
-export const Table: React.FC<TableProps> = ({ children, className = '' }) => {
+export default function Table({ children, className = '' }: TableProps) {
   return (
     <div
       className={`bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden ${className}`}
@@ -37,30 +37,26 @@ export const Table: React.FC<TableProps> = ({ children, className = '' }) => {
       </div>
     </div>
   );
-};
+}
 
-export const TableHeader: React.FC<TableHeaderProps> = ({ children, className = '' }) => {
+export function TableHeader({ children, className = '' }: TableHeaderProps) {
   return <thead className={`bg-slate-50 dark:bg-slate-700/50 ${className}`}>{children}</thead>;
-};
+}
 
-export const TableBody: React.FC<TableBodyProps> = ({ children, className = '' }) => {
+export function TableBody({ children, className = '' }: TableBodyProps) {
   return (
     <tbody className={`divide-y divide-slate-200 dark:divide-slate-700 ${className}`}>
       {children}
     </tbody>
   );
-};
+}
 
-export const TableRow: React.FC<TableRowProps> = ({ children, className = '', hover = true }) => {
+export function TableRow({ children, className = '', hover = true }: TableRowProps) {
   const hoverClass = hover ? 'hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors' : '';
   return <tr className={`${hoverClass} ${className}`}>{children}</tr>;
-};
+}
 
-export const TableCell: React.FC<TableCellProps> = ({
-  children,
-  className = '',
-  align = 'left',
-}) => {
+export function TableCell({ children, className = '', align = 'left' }: TableCellProps) {
   const alignClass = {
     left: 'text-left',
     center: 'text-center',
@@ -68,13 +64,9 @@ export const TableCell: React.FC<TableCellProps> = ({
   }[align];
 
   return <td className={`px-6 py-4 ${alignClass} ${className}`}>{children}</td>;
-};
+}
 
-export const TableHeaderCell: React.FC<TableCellProps> = ({
-  children,
-  className = '',
-  align = 'left',
-}) => {
+export function TableHeaderCell({ children, className = '', align = 'left' }: TableCellProps) {
   const alignClass = {
     left: 'text-left',
     center: 'text-center',
@@ -88,6 +80,4 @@ export const TableHeaderCell: React.FC<TableCellProps> = ({
       {children}
     </th>
   );
-};
-
-export default Table;
+}

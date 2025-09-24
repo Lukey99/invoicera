@@ -26,7 +26,7 @@ export interface PageLayoutProps {
   className?: string;
 }
 
-export const PageLayout: React.FC<PageLayoutProps> = ({
+export default function PageLayout({
   title,
   description,
   stats,
@@ -35,7 +35,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   filters = [],
   children,
   className = '',
-}) => {
+}: PageLayoutProps) {
   return (
     <div className={`space-y-8 ${className}`}>
       <PageHeader title={title} description={description} stats={stats} actions={actions} />
@@ -47,6 +47,4 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
       {children}
     </div>
   );
-};
-
-export default PageLayout;
+}

@@ -8,13 +8,13 @@ export interface SkeletonProps {
   animation?: 'pulse' | 'wave' | 'none';
 }
 
-export const Skeleton: React.FC<SkeletonProps> = ({
+export default function Skeleton({
   className = '',
   variant = 'rectangular',
   width,
   height,
   animation = 'pulse',
-}) => {
+}: SkeletonProps) {
   const baseClasses = 'bg-slate-200 dark:bg-slate-700';
   const animationClasses = {
     pulse: 'animate-pulse',
@@ -38,6 +38,4 @@ export const Skeleton: React.FC<SkeletonProps> = ({
       style={style}
     />
   );
-};
-
-export default Skeleton;
+}

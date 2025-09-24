@@ -11,13 +11,13 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-export const PageHeader: React.FC<PageHeaderProps> = ({
+export default function PageHeader({
   title,
   description,
   actions,
   stats,
   className = '',
-}) => {
+}: PageHeaderProps) {
   return (
     <div className={`flex items-center justify-between ${className}`}>
       <div>
@@ -34,6 +34,4 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
       </div>
     </div>
   );
-};
-
-export default PageHeader;
+}

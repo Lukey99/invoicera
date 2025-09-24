@@ -11,13 +11,13 @@ export interface EmptyStateProps {
   className?: string;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({
+export default function EmptyState({
   icon,
   title,
   description,
   action,
   className = '',
-}) => {
+}: EmptyStateProps) {
   return (
     <div className={`p-12 text-center ${className}`}>
       <div className="text-6xl mb-4">{icon}</div>
@@ -33,6 +33,4 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       )}
     </div>
   );
-};
-
-export default EmptyState;
+}

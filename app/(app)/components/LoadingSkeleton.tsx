@@ -7,11 +7,11 @@ export interface LoadingSkeletonProps {
   className?: string;
 }
 
-export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
+export default function LoadingSkeleton({
   rows = 5,
   columns = 4,
   className = '',
-}) => {
+}: LoadingSkeletonProps) {
   return (
     <div className={`p-6 ${className}`} data-testid="loading-skeleton">
       <div className="space-y-4">
@@ -42,6 +42,4 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
       </div>
     </div>
   );
-};
-
-export default LoadingSkeleton;
+}

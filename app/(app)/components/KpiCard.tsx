@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 export interface KpiCardProps {
   label: string;
@@ -10,7 +10,7 @@ export interface KpiCardProps {
   className?: string;
 }
 
-export const KpiCard: React.FC<KpiCardProps> = ({
+export default function KpiCard({
   label,
   value,
   icon,
@@ -18,10 +18,10 @@ export const KpiCard: React.FC<KpiCardProps> = ({
   trend,
   change,
   className = '',
-}) => {
+}: KpiCardProps) {
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-lg hover:shadow-xl transition-all duration-300 border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-slate-600 ${className}`}
+      className={`group relative overflow-hidden rounded-2xl bg-white dark:bg-slate-800 shadow-lg hover:shadow-xl transition-smooth border border-slate-200 dark:border-slate-700 hover:border-blue-200 dark:hover:border-slate-600 hover-lift animate-fade-in ${className}`}
     >
       <div
         className={`absolute inset-0 bg-gradient-to-br ${color} opacity-5 group-hover:opacity-10 transition-opacity duration-300`}
@@ -53,6 +53,4 @@ export const KpiCard: React.FC<KpiCardProps> = ({
       </div>
     </div>
   );
-};
-
-export default memo(KpiCard);
+}

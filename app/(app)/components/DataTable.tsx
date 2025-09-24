@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { Table, TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from './Table';
+import React from 'react';
+import Table, { TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from './Table';
 import EmptyState from './EmptyState';
 import LoadingSkeleton from './LoadingSkeleton';
 
@@ -27,7 +27,7 @@ export interface DataTableProps<T> {
   className?: string;
 }
 
-function DataTableComponent<T>({
+export default function DataTable<T>({
   data,
   columns,
   loading = false,
@@ -58,24 +58,28 @@ function DataTableComponent<T>({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data.map((item, index) => (
-          <TableRow key={index}>
-            {columns.map(column => (
-              <TableCell key={column.key} align={column.align}>
-                {column.render
-                  ? column.render(item)
-                  : String((item as Record<string, unknown>)[column.key])}
-              </TableCell>
-            ))}
-          </TableRow>
-        ))}
+        {data.map((item, index) => {
+          const itemId = (item as Record<string, unknown>).id;
+          return (
+            <TableRow
+              key={itemId ? `item-${itemId}` : `item-${index}`}
+              className="animate-slide-up"
+              data-delay={index}
+            >
+              {columns.map((column, colIndex) => (
+                <TableCell
+                  key={`${itemId ? `item-${itemId}` : `item-${index}`}-${column.key}-${colIndex}`}
+                  align={column.align}
+                >
+                  {column.render
+                    ? column.render(item)
+                    : String((item as Record<string, unknown>)[column.key])}
+                </TableCell>
+              ))}
+            </TableRow>
+          );
+        })}
       </TableBody>
     </Table>
   );
 }
-
-export const DataTable = memo(DataTableComponent) as <T>(
-  props: DataTableProps<T>
-) => React.JSX.Element;
-
-export default DataTable;

@@ -17,12 +17,7 @@ export interface ToolbarProps {
   className?: string;
 }
 
-export const Toolbar: React.FC<ToolbarProps> = ({
-  search,
-  filters = [],
-  actions,
-  className = '',
-}) => {
+export default function Toolbar({ search, filters = [], actions, className = '' }: ToolbarProps) {
   return (
     <div
       className={`bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 ${className}`}
@@ -72,6 +67,4 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       </div>
     </div>
   );
-};
-
-export default Toolbar;
+}

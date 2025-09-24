@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React from 'react';
 
 type Status =
   | 'paid'
@@ -28,7 +28,7 @@ export interface StatusPillProps {
   className?: string;
 }
 
-export const StatusPill: React.FC<StatusPillProps> = ({ status, className }) => {
+export default function StatusPill({ status, className }: StatusPillProps) {
   const classes = getClasses(String(status));
   return (
     <span
@@ -37,6 +37,4 @@ export const StatusPill: React.FC<StatusPillProps> = ({ status, className }) => 
       {status}
     </span>
   );
-};
-
-export default memo(StatusPill);
+}

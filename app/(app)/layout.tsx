@@ -43,79 +43,113 @@ function ThemeToggle() {
   );
 }
 
-function Sidebar() {
+export default function AppLayout({ children }: { children: ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
-  // i18n retiré
 
   return (
-    <aside className="w-64 bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 border-r border-slate-200 dark:border-slate-700 shadow-sm">
-      <div className="p-6 h-full flex flex-col">
-        <div className="flex items-center gap-3 mb-8">
-          <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
-            I
+    <div className="min-h-dvh flex">
+      {/* Mobile sidebar overlay */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar */}
+      <aside
+        className={`
+        fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 
+        border-r border-slate-200 dark:border-slate-700 shadow-sm transform transition-transform duration-300 ease-in-out
+        lg:translate-x-0 lg:static lg:inset-0
+        ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+      `}
+      >
+        <div className="p-6 h-full flex flex-col">
+          <div className="flex items-center gap-3 mb-8">
+            <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-lg">
+              I
+            </div>
+            <div className="flex-1">
+              <h1 className="text-xl font-bold text-slate-900 dark:text-white">Invoicera</h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">Invoice Management</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
-          <div className="flex-1">
-            <h1 className="text-xl font-bold text-slate-900 dark:text-white">Invoicera</h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Invoice Management</p>
-          </div>
+
+          <nav className="space-y-2 flex-1">
+            {navigation.map(item => {
+              const isActive = pathname.includes(item.href);
+              return (
+                <Link
+                  key={item.nameKey}
+                  href={item.href}
+                  onClick={() => setSidebarOpen(false)}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
+                    isActive
+                      ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg shadow-blue-500/25'
+                      : 'text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-white hover:shadow-sm'
+                  }`}
+                >
+                  <span className="text-lg">{item.icon}</span>
+                  {item.href === '/dashboard'
+                    ? 'Dashboard'
+                    : item.href === '/stripe/invoices'
+                      ? 'Factures'
+                      : item.href === '/deliveries'
+                        ? 'Livraisons'
+                        : item.href === '/clients'
+                          ? 'Clients'
+                          : item.href === '/catalog'
+                            ? 'Catalogue'
+                            : item.href === '/settings'
+                              ? 'Paramètres'
+                              : item.nameKey}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <main className="flex-1 bg-gradient-to-br from-slate-50 to-blue-50/30 dark:from-slate-900 dark:to-slate-900 lg:ml-0">
+        {/* Mobile header */}
+        <div className="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 6h16M4 12h16M4 18h16"
+              />
+            </svg>
+          </button>
+          <h1 className="text-lg font-semibold text-slate-900 dark:text-white">Invoicera</h1>
           <ThemeToggle />
         </div>
 
-        <nav className="space-y-2 flex-1">
-          {navigation.map(item => {
-            const isActive = pathname.includes(item.href);
-            return (
-              <Link
-                key={item.nameKey}
-                href={item.href}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg shadow-blue-500/25'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-blue-50 dark:hover:bg-slate-800 hover:text-blue-700 dark:hover:text-white hover:shadow-sm'
-                }`}
-              >
-                <span className="text-lg">{item.icon}</span>
-                {item.href === '/dashboard'
-                  ? 'Dashboard'
-                  : item.href === '/stripe/invoices'
-                    ? 'Factures'
-                    : item.href === '/deliveries'
-                      ? 'Livraisons'
-                      : item.href === '/clients'
-                        ? 'Clients'
-                        : item.href === '/catalog'
-                          ? 'Catalogue'
-                          : 'Paramètres'}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Footer avec info utilisateur */}
-        <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
-            <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-full flex items-center justify-center text-white text-sm font-medium">
-              D
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-slate-900 dark:text-white truncate">
-                Demo User
-              </p>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Mode démo</p>
-            </div>
-          </div>
-        </div>
-      </div>
-    </aside>
-  );
-}
-
-export default function AppLayout({ children }: { children: ReactNode }) {
-  return (
-    <div className="min-h-dvh flex">
-      <Sidebar />
-      <main className="flex-1 bg-gradient-to-br from-slate-50 to-blue-50/30 dark:from-slate-900 dark:to-slate-900">
-        <div className="p-8">{children}</div>
+        <div className="p-4 lg:p-8">{children}</div>
       </main>
     </div>
   );
