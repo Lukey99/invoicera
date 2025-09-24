@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import PageLayout from '../../app/(app)/components/PageLayout'
+import { render, screen } from '@testing-library/react';
+import PageLayout from '../../app/(app)/components/PageLayout';
 
 describe('PageLayout', () => {
   it('renders title and children', () => {
@@ -7,34 +7,31 @@ describe('PageLayout', () => {
       <PageLayout title="Test Page">
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('Test Page')).toBeInTheDocument()
-    expect(screen.getByText('Test Content')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByText('Test Page')).toBeInTheDocument();
+    expect(screen.getByText('Test Content')).toBeInTheDocument();
+  });
 
   it('renders description when provided', () => {
     render(
       <PageLayout title="Test Page" description="Test description">
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('Test description')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByText('Test description')).toBeInTheDocument();
+  });
 
   it('renders stats when provided', () => {
     render(
-      <PageLayout
-        title="Test Page"
-        stats={{ label: 'items', value: 10 }}
-      >
+      <PageLayout title="Test Page" stats={{ label: 'items', value: 10 }}>
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('10 items')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByText('10 items')).toBeInTheDocument();
+  });
 
   it('renders search when provided', () => {
-    const mockOnChange = jest.fn()
+    const mockOnChange = jest.fn();
     render(
       <PageLayout
         title="Test Page"
@@ -42,39 +39,38 @@ describe('PageLayout', () => {
       >
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByPlaceholderText('Search...')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByPlaceholderText('Search...')).toBeInTheDocument();
+  });
 
   it('renders filters when provided', () => {
-    const mockOnChange = jest.fn()
+    const mockOnChange = jest.fn();
     render(
       <PageLayout
         title="Test Page"
-        filters={[{
-          label: 'Status',
-          value: '',
-          onChange: mockOnChange,
-          options: [{ value: '', label: 'All' }]
-        }]}
+        filters={[
+          {
+            label: 'Status',
+            value: '',
+            onChange: mockOnChange,
+            options: [{ value: '', label: 'All' }],
+          },
+        ]}
       >
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('Status')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByText('Status')).toBeInTheDocument();
+  });
 
   it('renders actions when provided', () => {
     render(
-      <PageLayout
-        title="Test Page"
-        actions={<button>Test Action</button>}
-      >
+      <PageLayout title="Test Page" actions={<button>Test Action</button>}>
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('Test Action')).toBeInTheDocument()
-  })
+    );
+    expect(screen.getByText('Test Action')).toBeInTheDocument();
+  });
 
   it('accepts custom className prop', () => {
     // This test verifies the component accepts the className prop without errors
@@ -82,7 +78,7 @@ describe('PageLayout', () => {
       <PageLayout title="Test Page" className="custom-class">
         <div>Test Content</div>
       </PageLayout>
-    )
-    expect(screen.getByText('Test Page')).toBeInTheDocument()
-  })
-})
+    );
+    expect(screen.getByText('Test Page')).toBeInTheDocument();
+  });
+});

@@ -22,7 +22,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loginDemo = async () => {
     // Simulate API call
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       setTimeout(() => {
         localStorage.setItem('demo_auth_token', 'mock-token');
         setIsAuthenticated(true);
@@ -33,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     // Simulate API call
-    return new Promise<void>((resolve) => {
+    return new Promise<void>(resolve => {
       setTimeout(() => {
         localStorage.removeItem('demo_auth_token');
         setIsAuthenticated(false);
@@ -59,7 +59,7 @@ export function useAuth() {
 
 export function AuthGuard({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
-  
+
   if (!isAuthenticated) {
     return (
       <main className="min-h-dvh flex items-center justify-center p-6">

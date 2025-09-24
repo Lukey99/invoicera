@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import DeliveriesPage from '../../app/(app)/deliveries/page'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import DeliveriesPage from '../../app/(app)/deliveries/page';
 
 // Mock the components
 jest.mock('../../app/(app)/components/PageLayout', () => {
@@ -7,29 +7,30 @@ jest.mock('../../app/(app)/components/PageLayout', () => {
     return (
       <div data-testid="page-layout">
         <h1>{title}</h1>
-        {filters && filters.map((filter: any, index: number) => (
-          <select
-            key={index}
-            value={filter.value}
-            onChange={(e) => filter.onChange(e.target.value)}
-            data-testid="filter-select"
-          >
-            {filter.options.map((option: any) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-        ))}
+        {filters &&
+          filters.map((filter: any, index: number) => (
+            <select
+              key={index}
+              value={filter.value}
+              onChange={e => filter.onChange(e.target.value)}
+              data-testid="filter-select"
+            >
+              {filter.options.map((option: any) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          ))}
         {children}
       </div>
-    )
-  }
-})
+    );
+  };
+});
 
 jest.mock('../../app/(app)/components/DataTable', () => {
   return function MockDataTable({ data, loading, emptyState }: any) {
-    if (loading) return <div data-testid="loading">Loading...</div>
+    if (loading) return <div data-testid="loading">Loading...</div>;
     if (data.length === 0 && emptyState) {
       return (
         <div data-testid="empty-state">
@@ -37,7 +38,7 @@ jest.mock('../../app/(app)/components/DataTable', () => {
           <h3>{emptyState.title}</h3>
           <p>{emptyState.description}</p>
         </div>
-      )
+      );
     }
     return (
       <div data-testid="data-table">
@@ -47,48 +48,48 @@ jest.mock('../../app/(app)/components/DataTable', () => {
           </div>
         ))}
       </div>
-    )
-  }
-})
+    );
+  };
+});
 
 describe('DeliveriesPage', () => {
   it('renders page title', () => {
-    render(<DeliveriesPage />)
-    expect(screen.getByText('Livraisons')).toBeInTheDocument()
-  })
+    render(<DeliveriesPage />);
+    expect(screen.getByText('Livraisons')).toBeInTheDocument();
+  });
 
   it('renders filter select', () => {
-    render(<DeliveriesPage />)
-    expect(screen.getByTestId('filter-select')).toBeInTheDocument()
-  })
+    render(<DeliveriesPage />);
+    expect(screen.getByTestId('filter-select')).toBeInTheDocument();
+  });
 
   it('renders without errors', () => {
-    render(<DeliveriesPage />)
-    expect(screen.getByText('Livraisons')).toBeInTheDocument()
-  })
+    render(<DeliveriesPage />);
+    expect(screen.getByText('Livraisons')).toBeInTheDocument();
+  });
 
   it('loads and displays deliveries after loading', async () => {
-    render(<DeliveriesPage />)
-    
+    render(<DeliveriesPage />);
+
     await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument()
-    })
-    
-    expect(screen.getByTestId('delivery-0')).toBeInTheDocument()
-    expect(screen.getByTestId('delivery-1')).toBeInTheDocument()
-  })
+      expect(screen.getByTestId('data-table')).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('delivery-0')).toBeInTheDocument();
+    expect(screen.getByTestId('delivery-1')).toBeInTheDocument();
+  });
 
   it('filters deliveries by status', async () => {
-    render(<DeliveriesPage />)
-    
+    render(<DeliveriesPage />);
+
     await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument()
-    })
-    
-    const filterSelect = screen.getByTestId('filter-select')
-    fireEvent.change(filterSelect, { target: { value: 'pending' } })
-    
+      expect(screen.getByTestId('data-table')).toBeInTheDocument();
+    });
+
+    const filterSelect = screen.getByTestId('filter-select');
+    fireEvent.change(filterSelect, { target: { value: 'pending' } });
+
     // The filter should update the displayed deliveries
-    expect(screen.getByTestId('delivery-0')).toBeInTheDocument()
-  })
-})
+    expect(screen.getByTestId('delivery-0')).toBeInTheDocument();
+  });
+});

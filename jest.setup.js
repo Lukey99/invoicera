@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom';
 
 // Mock next-themes
 jest.mock('next-themes', () => ({
@@ -7,7 +7,7 @@ jest.mock('next-themes', () => ({
     setTheme: jest.fn(),
   }),
   ThemeProvider: ({ children }) => children,
-}))
+}));
 
 // Mock next/navigation
 jest.mock('next/navigation', () => ({
@@ -17,21 +17,21 @@ jest.mock('next/navigation', () => ({
     replace: jest.fn(),
     back: jest.fn(),
   }),
-}))
+}));
 
 // Mock next/link
 jest.mock('next/link', () => {
   return ({ children, href }) => {
-    return <a href={href}>{children}</a>
-  }
-})
+    return <a href={href}>{children}</a>;
+  };
+});
 
 // Global test utilities
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),
   unobserve: jest.fn(),
   disconnect: jest.fn(),
-}))
+}));
 
 // Mock window.matchMedia
 Object.defineProperty(window, 'matchMedia', {
@@ -46,4 +46,4 @@ Object.defineProperty(window, 'matchMedia', {
     removeEventListener: jest.fn(),
     dispatchEvent: jest.fn(),
   })),
-})
+});

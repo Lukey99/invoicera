@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
-import CatalogPage from '../../app/(app)/catalog/page'
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import CatalogPage from '../../app/(app)/catalog/page';
 
 // Mock the components
 jest.mock('../../app/(app)/components/PageLayout', () => {
@@ -11,20 +11,20 @@ jest.mock('../../app/(app)/components/PageLayout', () => {
           <input
             placeholder={search.placeholder}
             value={search.value}
-            onChange={(e) => search.onChange(e.target.value)}
+            onChange={e => search.onChange(e.target.value)}
             data-testid="search-input"
           />
         )}
         {actions}
         {children}
       </div>
-    )
-  }
-})
+    );
+  };
+});
 
 jest.mock('../../app/(app)/components/DataTable', () => {
   return function MockDataTable({ data, loading, emptyState }: any) {
-    if (loading) return <div data-testid="loading">Loading...</div>
+    if (loading) return <div data-testid="loading">Loading...</div>;
     if (data.length === 0 && emptyState) {
       return (
         <div data-testid="empty-state">
@@ -32,7 +32,7 @@ jest.mock('../../app/(app)/components/DataTable', () => {
           <h3>{emptyState.title}</h3>
           <p>{emptyState.description}</p>
         </div>
-      )
+      );
     }
     return (
       <div data-testid="data-table">
@@ -42,54 +42,54 @@ jest.mock('../../app/(app)/components/DataTable', () => {
           </div>
         ))}
       </div>
-    )
-  }
-})
+    );
+  };
+});
 
 describe('CatalogPage', () => {
   it('renders page title', () => {
-    render(<CatalogPage />)
-    expect(screen.getByText('Catalogue')).toBeInTheDocument()
-  })
+    render(<CatalogPage />);
+    expect(screen.getByText('Catalogue')).toBeInTheDocument();
+  });
 
   it('renders search input', () => {
-    render(<CatalogPage />)
-    expect(screen.getByTestId('search-input')).toBeInTheDocument()
-  })
+    render(<CatalogPage />);
+    expect(screen.getByTestId('search-input')).toBeInTheDocument();
+  });
 
   it('renders action button', () => {
-    render(<CatalogPage />)
-    expect(screen.getByText('+ Nouveau produit')).toBeInTheDocument()
-  })
+    render(<CatalogPage />);
+    expect(screen.getByText('+ Nouveau produit')).toBeInTheDocument();
+  });
 
   it('renders without errors', () => {
-    render(<CatalogPage />)
-    expect(screen.getByText('Catalogue')).toBeInTheDocument()
-  })
+    render(<CatalogPage />);
+    expect(screen.getByText('Catalogue')).toBeInTheDocument();
+  });
 
   it('loads and displays items after loading', async () => {
-    render(<CatalogPage />)
-    
+    render(<CatalogPage />);
+
     await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument()
-    })
-    
-    expect(screen.getByTestId('item-0')).toBeInTheDocument()
-    expect(screen.getByTestId('item-1')).toBeInTheDocument()
-    expect(screen.getByTestId('item-2')).toBeInTheDocument()
-  })
+      expect(screen.getByTestId('data-table')).toBeInTheDocument();
+    });
+
+    expect(screen.getByTestId('item-0')).toBeInTheDocument();
+    expect(screen.getByTestId('item-1')).toBeInTheDocument();
+    expect(screen.getByTestId('item-2')).toBeInTheDocument();
+  });
 
   it('handles search input changes', async () => {
-    render(<CatalogPage />)
-    
+    render(<CatalogPage />);
+
     await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument()
-    })
-    
-    const searchInput = screen.getByTestId('search-input')
-    fireEvent.change(searchInput, { target: { value: 'Tee-shirt' } })
-    
+      expect(screen.getByTestId('data-table')).toBeInTheDocument();
+    });
+
+    const searchInput = screen.getByTestId('search-input');
+    fireEvent.change(searchInput, { target: { value: 'Tee-shirt' } });
+
     // The search input should update
-    expect(searchInput).toHaveValue('Tee-shirt')
-  })
-})
+    expect(searchInput).toHaveValue('Tee-shirt');
+  });
+});
