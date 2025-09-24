@@ -1,0 +1,68 @@
+version: 2
+updates:
+  # Mise à jour des dépendances npm
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 10
+    reviewers:
+      - "Lukey"
+    assignees:
+      - "Lukey"
+    commit-message:
+      prefix: "chore"
+      prefix-development: "chore"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "javascript"
+    groups:
+      # Grouper les mises à jour de sécurité
+      security-updates:
+        patterns:
+          - "*"
+        update-types:
+          - "security"
+      # Grouper les mises à jour de développement
+      dev-dependencies:
+        patterns:
+          - "@types/*"
+          - "@testing-library/*"
+          - "jest*"
+          - "playwright*"
+          - "eslint*"
+          - "prettier*"
+          - "typescript"
+      # Grouper les mises à jour de production
+      production-dependencies:
+        patterns:
+          - "next*"
+          - "react*"
+          - "@supabase/*"
+          - "@tanstack/*"
+          - "tailwindcss*"
+          - "lucide-react"
+          - "zod"
+          - "react-hook-form"
+
+  # Mise à jour des actions GitHub
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+    open-pull-requests-limit: 5
+    reviewers:
+      - "Lukey"
+    assignees:
+      - "Lukey"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    labels:
+      - "dependencies"
+      - "github-actions"

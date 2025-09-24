@@ -13,7 +13,7 @@ export const LoadingSkeleton: React.FC<LoadingSkeletonProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`p-6 ${className}`}>
+    <div className={`p-6 ${className}`} data-testid="loading-skeleton">
       <div className="space-y-4">
         {/* Header skeleton */}
         <div className="flex items-center justify-between">

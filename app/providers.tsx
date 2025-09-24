@@ -1,11 +1,14 @@
 'use client';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from 'next-themes';
+import { AuthProvider } from '@/lib/auth/mock-auth';
 
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      {children}
+      <AuthProvider>
+        {children}
+      </AuthProvider>
     </ThemeProvider>
   );
 }
