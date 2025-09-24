@@ -9,9 +9,7 @@ interface LazyPageProps {
 
 export default function LazyPage({ children, fallback }: LazyPageProps) {
   return (
-    <Suspense fallback={fallback || <LoadingSkeleton rows={5} columns={4} />}>
-      {children}
-    </Suspense>
+    <Suspense fallback={fallback || <LoadingSkeleton rows={5} columns={4} />}>{children}</Suspense>
   );
 }
 
@@ -21,7 +19,7 @@ export function createLazyComponent<T extends ComponentType<any>>(
   fallback?: React.ReactNode
 ) {
   const LazyComponent = lazy(importFunc);
-  
+
   return function WrappedLazyComponent(props: React.ComponentProps<T>) {
     return (
       <Suspense fallback={fallback || <LoadingSkeleton rows={3} columns={2} />}>

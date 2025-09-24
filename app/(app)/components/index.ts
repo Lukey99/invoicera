@@ -23,3 +23,12 @@ export { default as Dropdown } from './Dropdown';
 export { default as Toast } from './Toast';
 export { default as LazyPage } from './LazyPage';
 export { default as PerformanceMonitor } from './PerformanceMonitor';
+
+// Composants d'optimisation
+export { default as OptimizedImage } from './OptimizedImage';
+export { default as OptimizedIcon } from './OptimizedIcon';
+export { default as VirtualList } from './VirtualList';
+export { default as ResourcePreloader } from './ResourcePreloader';
+
+// Composants de formulaire améliorés
+export { default as Select } from './Select';

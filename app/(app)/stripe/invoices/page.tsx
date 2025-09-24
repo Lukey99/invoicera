@@ -58,6 +58,7 @@ export default function InvoicesPage() {
       {
         key: 'invoice',
         label: 'Facture',
+        width: 'w-1/4',
         render: (invoice: Invoice) => (
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
@@ -78,6 +79,7 @@ export default function InvoicesPage() {
       {
         key: 'customer',
         label: 'Client',
+        width: 'w-1/4',
         render: (invoice: Invoice) => (
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 bg-slate-200 dark:bg-slate-600 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 text-sm font-medium">
@@ -90,6 +92,7 @@ export default function InvoicesPage() {
       {
         key: 'total',
         label: 'Montant',
+        width: 'w-1/4',
         render: (invoice: Invoice) => (
           <span className="text-lg font-semibold text-slate-900 dark:text-white">
             {(invoice.total / 100).toFixed(2)} €
@@ -99,6 +102,7 @@ export default function InvoicesPage() {
       {
         key: 'status',
         label: 'Statut',
+        width: 'w-1/4',
         render: (invoice: Invoice) => <StatusPill status={invoice.status} />,
       },
       {

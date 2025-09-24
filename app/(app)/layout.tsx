@@ -152,7 +152,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="p-4 lg:p-8">{children}</div>
       </main>
-      
+
       {/* Performance Monitor - seulement en développement */}
       <PerformanceMonitor />
     </div>

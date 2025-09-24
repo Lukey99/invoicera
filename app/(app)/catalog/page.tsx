@@ -37,6 +37,7 @@ export default function CatalogPage() {
       {
         key: 'product',
         label: 'Produit',
+        width: 'flex-1',
         render: (item: Item) => (
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
@@ -52,6 +53,7 @@ export default function CatalogPage() {
       {
         key: 'unitPriceHT',
         label: 'Prix HT',
+        width: 'w-32',
         render: (item: Item) => (
           <span className="text-lg font-semibold text-slate-900 dark:text-white">
             {(item.unitPriceHT / 100).toFixed(2)} €
@@ -61,6 +63,7 @@ export default function CatalogPage() {
       {
         key: 'vatRate',
         label: 'TVA',
+        width: 'w-20',
         render: (item: Item) => (
           <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400">
             {item.vatRate}%
@@ -70,6 +73,7 @@ export default function CatalogPage() {
       {
         key: 'priceTTC',
         label: 'Prix TTC',
+        width: 'w-32',
         render: (item: Item) => {
           const priceTTC = item.unitPriceHT * (1 + item.vatRate / 100);
           return (

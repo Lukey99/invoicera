@@ -56,8 +56,8 @@ export default function Dropdown({
         onClick={() => !disabled && setIsOpen(!isOpen)}
         disabled={disabled}
         className={`
-          w-full px-4 py-3 text-left bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 
-          rounded-lg shadow-sm hover:border-blue-300 dark:hover:border-slate-600 
+          w-full h-11 pl-4 pr-3 text-left bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 
+          rounded-xl shadow-sm hover:border-blue-300 dark:hover:border-slate-600 
           focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent
           transition-smooth flex items-center justify-between
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
@@ -79,7 +79,7 @@ export default function Dropdown({
           </span>
         </div>
         <svg
-          className={`w-5 h-5 text-slate-400 transition-transform duration-200 ${
+          className={`w-5 h-5 text-slate-400 dark:text-slate-500 transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
           fill="none"
