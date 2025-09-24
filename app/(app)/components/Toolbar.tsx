@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useCallback } from 'react';
 
 export interface ToolbarProps {
   search?: {
@@ -18,6 +18,14 @@ export interface ToolbarProps {
 }
 
 export default function Toolbar({ search, filters = [], actions, className = '' }: ToolbarProps) {
+  // Mémoriser les filtres pour éviter les re-renders inutiles
+  const memoizedFilters = useMemo(() => filters, [filters]);
+
+  // Mémoriser le handler de recherche
+  const handleSearchChange = useCallback((value: string) => {
+    search?.onChange(value);
+  }, [search]);
+
   return (
     <div
       className={`bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 ${className}`}
@@ -34,7 +42,7 @@ export default function Toolbar({ search, filters = [], actions, className = '' 
                 placeholder={search.placeholder || 'Rechercher...'}
                 className="w-full h-11 px-4 pl-10 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
                 value={search.value}
-                onChange={e => search.onChange(e.target.value)}
+                onChange={e => handleSearchChange(e.target.value)}
               />
               <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400">
                 🔍
@@ -43,7 +51,7 @@ export default function Toolbar({ search, filters = [], actions, className = '' 
           </div>
         )}
 
-        {filters.map((filter, index) => (
+        {memoizedFilters.map((filter, index) => (
           <div key={index} className="sm:w-48">
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
               {filter.label}

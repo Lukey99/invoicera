@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
 import { useState, useEffect } from 'react';
+import PerformanceMonitor from './components/PerformanceMonitor';
 // i18n retiré
 
 const navigation = [
@@ -151,6 +152,9 @@ export default function AppLayout({ children }: { children: ReactNode }) {
 
         <div className="p-4 lg:p-8">{children}</div>
       </main>
+      
+      {/* Performance Monitor - seulement en développement */}
+      <PerformanceMonitor />
     </div>
   );
 }

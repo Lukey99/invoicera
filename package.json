@@ -11,7 +11,9 @@
     "test:coverage": "jest --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "test:all": "npm run test && npm run test:e2e"
+    "test:all": "npm run test && npm run test:e2e",
+    "analyze": "ANALYZE=true npm run build",
+    "analyze:windows": "set ANALYZE=true && npm run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -35,6 +37,7 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^15.5.4",
     "@playwright/test": "^1.49.0",
     "@testing-library/jest-dom": "^6.8.0",
     "@testing-library/react": "^16.3.0",

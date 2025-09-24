@@ -21,3 +21,5 @@ export { default as Toolbar } from './Toolbar';
 export { default as Modal } from './Modal';
 export { default as Dropdown } from './Dropdown';
 export { default as Toast } from './Toast';
+export { default as LazyPage } from './LazyPage';
+export { default as PerformanceMonitor } from './PerformanceMonitor';
