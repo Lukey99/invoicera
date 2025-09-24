@@ -84,7 +84,7 @@ export default function CatalogPage() {
         label: 'Actions',
         align: 'center' as const,
         width: 'w-24',
-        render: (item: Item) => (
+        render: () => (
           <div className="flex items-center justify-center gap-2">
             <button
               className="inline-flex items-center justify-center w-8 h-8 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"

@@ -62,7 +62,7 @@ function DataTableComponent<T>({
           <TableRow key={index}>
             {columns.map(column => (
               <TableCell key={column.key} align={column.align}>
-                {column.render ? column.render(item) : String((item as any)[column.key])}
+                {column.render ? column.render(item) : String((item as Record<string, unknown>)[column.key])}
               </TableCell>
             ))}
           </TableRow>
@@ -72,6 +72,6 @@ function DataTableComponent<T>({
   );
 }
 
-export const DataTable = memo(DataTableComponent) as <T>(props: DataTableProps<T>) => JSX.Element;
+export const DataTable = memo(DataTableComponent) as <T>(props: DataTableProps<T>) => React.JSX.Element;
 
 export default DataTable;

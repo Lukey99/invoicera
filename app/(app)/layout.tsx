@@ -1,6 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
-import { AuthGuard } from '../lib/auth/mock-auth';
+// import { AuthGuard } from '../lib/auth/mock-auth';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';

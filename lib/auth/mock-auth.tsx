@@ -1,52 +1,49 @@
 'use client';
 import { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-}
-
 interface AuthContextType {
-  user: User | null;
+  isAuthenticated: boolean;
   loginDemo: () => Promise<void>;
-  logout: () => void;
-  isLoading: boolean;
+  logout: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    // Vérifier si l'utilisateur est déjà connecté
-    const savedUser = localStorage.getItem('demo-user');
-    if (savedUser) {
-      setUser(JSON.parse(savedUser));
+    // Simulate checking for a session on mount
+    const token = localStorage.getItem('demo_auth_token');
+    if (token === 'mock-token') {
+      setIsAuthenticated(true);
     }
-    setIsLoading(false);
   }, []);
 
   const loginDemo = async () => {
-    const demoUser: User = {
-      id: 'demo-user-1',
-      email: 'demo@invoicera.com',
-      name: 'Utilisateur Démo',
-    };
-    
-    setUser(demoUser);
-    localStorage.setItem('demo-user', JSON.stringify(demoUser));
+    // Simulate API call
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        localStorage.setItem('demo_auth_token', 'mock-token');
+        setIsAuthenticated(true);
+        resolve();
+      }, 500);
+    });
   };
 
-  const logout = () => {
-    setUser(null);
-    localStorage.removeItem('demo-user');
+  const logout = async () => {
+    // Simulate API call
+    return new Promise<void>((resolve) => {
+      setTimeout(() => {
+        localStorage.removeItem('demo_auth_token');
+        setIsAuthenticated(false);
+        resolve();
+      }, 300);
+    });
   };
 
   return (
-    <AuthContext.Provider value={{ user, loginDemo, logout, isLoading }}>
+    <AuthContext.Provider value={{ isAuthenticated, loginDemo, logout }}>
       {children}
     </AuthContext.Provider>
   );
@@ -58,4 +55,31 @@ export function useAuth() {
     throw new Error('useAuth must be used within an AuthProvider');
   }
   return context;
+}
+
+export function AuthGuard({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useAuth();
+  
+  if (!isAuthenticated) {
+    return (
+      <main className="min-h-dvh flex items-center justify-center p-6">
+        <div className="card p-6 w-full max-w-sm">
+          <h1 className="text-xl font-semibold mb-2">Connexion requise</h1>
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
+            Veuillez vous connecter pour accéder à cette page.
+          </p>
+          <button
+            className="btn-primary w-full h-10 rounded-md font-medium"
+            onClick={() => {
+              window.location.href = '/login';
+            }}
+          >
+            Aller à la connexion
+          </button>
+        </div>
+      </main>
+    );
+  }
+
+  return <>{children}</>;
 }

@@ -113,7 +113,7 @@ export default function DashboardPage() {
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 hover:shadow-xl transition-shadow duration-300">
           <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-            <span className="text-2xl">📋</span>À faire aujourd'hui
+            <span className="text-2xl">📋</span>À faire aujourd&apos;hui
           </h2>
           <div className="space-y-3">
             {todayTasks.map((item, index) => (
