@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Palette 60/30/10 dérivée de context.md */
+:root {
+  /* 60% surfaces */
+  --bg: 0 0% 100%;
+  --fg: 222.2 84% 4.9%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+
+  /* 30% brand */
+  --primary: 221.2 83.2% 53.3%;
+  --primary-foreground: 210 40% 98%;
+
+  /* 10% accent */
+  --accent: 142.1 76.2% 36.3%;
+  --accent-foreground: 355.7 100% 97.3%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 221.2 83.2% 53.3%;
+}
+
+.dark {
+  --bg: 224 71% 4%;
+  --fg: 213 31% 91%;
+  --muted: 223 47% 11%;
+  --muted-foreground: 215.4 16.3% 56.9%;
+  --card: 224 71% 4%;
+  --card-foreground: 213 31% 91%;
+  --primary: 217.2 91.2% 59.8%;
+  --primary-foreground: 222.2 47.4% 11.2%;
+  --accent: 142.1 70.6% 45.3%;
+  --accent-foreground: 354.9 100% 97.3%;
+  --border: 216 34% 17%;
+  --input: 216 34% 17%;
+  --ring: 224 71% 60%;
+}
+
+body {
+  @apply bg-[hsl(var(--bg))] text-[hsl(var(--fg))];
+}
+
+.card {
+  @apply bg-[hsl(var(--card))] text-[hsl(var(--card-foreground))] border border-[hsl(var(--border))] rounded-lg;
+}
+
+.btn-primary {
+  @apply bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] hover:opacity-90;
+}
+
+.btn-accent {
+  @apply bg-[hsl(var(--accent))] text-[hsl(var(--accent-foreground))] hover:opacity-90;
+}
