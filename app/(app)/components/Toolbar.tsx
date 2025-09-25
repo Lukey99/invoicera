@@ -1,4 +1,5 @@
 import React, { useMemo, useCallback } from 'react';
+import Select from './Select';
 
 export interface ToolbarProps {
   search?: {
@@ -59,35 +60,18 @@ export default function Toolbar({ search, filters = [], actions, className = '' 
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
               {filter.label}
             </label>
-            <div className="relative">
-              <select
-                aria-label={filter.label}
-                className="w-full h-11 pl-4 pr-10 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all appearance-none cursor-pointer"
-                value={filter.value}
-                onChange={e => filter.onChange(e.target.value)}
-              >
-                {filter.options.map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
-                <svg
-                  className="w-5 h-5 text-slate-400 dark:text-slate-500"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M19 9l-7 7-7-7"
-                  />
-                </svg>
-              </div>
-            </div>
+            <Select
+              aria-label={filter.label}
+              selectClassName="w-full h-11 pl-4 pr-10 rounded-xl"
+              value={filter.value}
+              onChange={e => filter.onChange(e.target.value)}
+            >
+              {filter.options.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
           </div>
         ))}
 

@@ -22,6 +22,10 @@ export interface PageLayoutProps {
     onChange: (value: string) => void;
     options: Array<{ value: string; label: string }>;
   }>;
+  backButton?: {
+    label: string;
+    onClick: () => void;
+  };
   children: React.ReactNode;
   className?: string;
 }
@@ -33,12 +37,13 @@ export default function PageLayout({
   actions,
   search,
   filters = [],
+  backButton,
   children,
   className = '',
 }: PageLayoutProps) {
   return (
     <div className={`space-y-8 ${className}`}>
-      <PageHeader title={title} description={description} stats={stats} actions={actions} />
+      <PageHeader title={title} description={description} stats={stats} actions={actions} backButton={backButton} />
 
       {(search || filters.length > 0) && (
         <Toolbar search={search} filters={filters} actions={actions} />

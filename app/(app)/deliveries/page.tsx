@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
+import { Pagination, SortableHeader, MetricsGrid, Select } from '../components';
+import { useTableData } from '../hooks/useTableData';
 
 type Delivery = {
   id: string;
@@ -14,7 +16,23 @@ type Delivery = {
 export default function DeliveriesPage() {
   const [deliveries, setDeliveries] = useState<Delivery[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
+
+  // Configuration de la table avec tri et pagination
+  const {
+    data: paginatedDeliveries,
+    pagination,
+    sortConfig,
+    handleSort,
+    handleFilter,
+    handleSearch,
+    handlePageChange,
+    handlePageSizeChange,
+    clearFilters,
+  } = useTableData({
+    data: deliveries,
+    searchableFields: ['reference', 'id', 'stripeInvoiceRefId'],
+    initialPageSize: 10,
+  });
 
   useEffect(() => {
     const mockDeliveries: Delivery[] = [
@@ -37,10 +55,14 @@ export default function DeliveriesPage() {
     setLoading(false);
   }, []);
 
-  const filteredDeliveries = useMemo(
-    () => deliveries.filter(d => !statusFilter || d.status === statusFilter),
-    [deliveries, statusFilter]
-  );
+  // Gestion du filtre de statut
+  const handleStatusFilter = (status: string) => {
+    if (status) {
+      handleFilter('status', status, 'equals');
+    } else {
+      handleFilter('status', '', 'equals');
+    }
+  };
 
   const updateStatus = async (id: string, status: string) => {
     setDeliveries(prev =>
@@ -48,12 +70,56 @@ export default function DeliveriesPage() {
     );
   };
 
+  // Métriques pour les livraisons
+  const deliveryMetrics = useMemo(
+    () => [
+      {
+        title: 'Livraisons en cours',
+        value: deliveries.filter(d => d.status === 'in_transit').length,
+        change: { value: 15, type: 'increase' as const, period: 'vs semaine dernière' },
+        icon: '🚚',
+        color: 'blue' as const,
+        trend: { value: 15, direction: 'up' as const },
+        description: 'En augmentation',
+      },
+      {
+        title: 'Taux de livraison',
+        value: '94%',
+        change: { value: 2.1, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '✅',
+        color: 'green' as const,
+        trend: { value: 2.1, direction: 'up' as const },
+        description: 'Excellent taux de réussite',
+      },
+      {
+        title: 'Temps moyen',
+        value: '1.8 jours',
+        change: { value: 12, type: 'decrease' as const, period: 'vs mois dernier' },
+        icon: '⏱️',
+        color: 'orange' as const,
+        trend: { value: 12, direction: 'down' as const },
+        description: 'Amélioration continue',
+      },
+      {
+        title: 'Retours',
+        value: '2.3%',
+        change: { value: 0.5, type: 'decrease' as const, period: 'vs mois dernier' },
+        icon: '🔄',
+        color: 'red' as const,
+        trend: { value: 0.5, direction: 'down' as const },
+        description: 'Taux de retour en baisse',
+      },
+    ],
+    [deliveries]
+  );
+
   const columns = useMemo(
     () => [
       {
         key: 'delivery',
         label: 'Livraison',
         width: 'w-1/4',
+        sortable: true,
         render: (delivery: Delivery) => (
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">
@@ -76,40 +142,25 @@ export default function DeliveriesPage() {
         label: 'Statut',
         align: 'left' as const,
         width: 'w-1/4',
+        sortable: true,
         render: (delivery: Delivery) => (
-          <div className="relative inline-block">
-            <select
-              aria-label={`Changer statut ${delivery.reference}`}
-              className="w-32 h-8 pl-2 pr-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all appearance-none cursor-pointer"
-              value={delivery.status}
-              onChange={e => updateStatus(delivery.id, e.target.value)}
-            >
-              <option value="pending">En attente</option>
-              <option value="in_transit">En transit</option>
-              <option value="delivered">Livré</option>
-            </select>
-            <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
-              <svg
-                className="w-3 h-3 text-slate-400 dark:text-slate-500"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
-          </div>
+          <Select
+            aria-label={`Changer statut ${delivery.reference}`}
+            selectClassName="w-32 h-8 text-xs"
+            value={delivery.status}
+            onChange={e => updateStatus(delivery.id, e.target.value)}
+          >
+            <option value="pending">En attente</option>
+            <option value="in_transit">En transit</option>
+            <option value="delivered">Livré</option>
+          </Select>
         ),
       },
       {
         key: 'invoice',
         label: 'Facture',
         width: 'w-1/4',
+        sortable: true,
         render: (delivery: Delivery) =>
           delivery.stripeInvoiceRefId ? (
             <a
@@ -126,6 +177,7 @@ export default function DeliveriesPage() {
         key: 'updatedAt',
         label: 'Dernière MAJ',
         width: 'w-1/4',
+        sortable: true,
         render: (delivery: Delivery) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
             {new Date(delivery.updatedAt).toLocaleString('fr-FR')}
@@ -153,35 +205,69 @@ export default function DeliveriesPage() {
   );
 
   return (
-    <PageLayout
-      title="Livraisons"
-      description="Gérez vos livraisons et statuts de stock"
-      stats={{ label: 'livraison' + (deliveries.length > 1 ? 's' : ''), value: deliveries.length }}
-      filters={[
-        {
-          label: 'Statut',
-          value: statusFilter,
-          onChange: setStatusFilter,
-          options: [
-            { value: '', label: 'Tous les statuts' },
-            { value: 'pending', label: 'En attente' },
-            { value: 'in_transit', label: 'En transit' },
-            { value: 'delivered', label: 'Livré' },
-          ],
-        },
-      ]}
-    >
-      <DataTable
-        data={filteredDeliveries}
-        columns={columns}
-        loading={loading}
-        emptyState={{
-          icon: '🚚',
-          title: 'Aucune livraison',
-          description: 'Créez votre première livraison pour commencer',
-          action: { label: 'Créer une livraison', onClick: () => console.log('Créer livraison') },
-        }}
-      />
-    </PageLayout>
+        <PageLayout
+          title="Livraisons"
+          description="Gérez vos livraisons et statuts de stock"
+          stats={{ label: 'livraison' + (deliveries.length > 1 ? 's' : ''), value: deliveries.length }}
+        >
+          {/* Métriques de livraison */}
+          <div className="mb-6">
+            <MetricsGrid metrics={deliveryMetrics} columns={4} />
+          </div>
+          
+          {/* Barre de recherche et filtres */}
+          <div className="mb-6">
+            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1">
+                  <input
+                    data-testid="search-input"
+                    type="text"
+                    placeholder="Rechercher par référence, ID ou facture..."
+                    className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                    onChange={(e) => handleSearch(e.target.value)}
+                  />
+                </div>
+                <div className="sm:w-48">
+                  <Select
+                    data-testid="filter-select"
+                    onChange={(e) => handleStatusFilter(e.target.value)}
+                    aria-label="Filtrer par statut"
+                  >
+                    <option value="">Tous les statuts</option>
+                    <option value="pending">En attente</option>
+                    <option value="in_transit">En transit</option>
+                    <option value="delivered">Livré</option>
+                  </Select>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <DataTable
+              data={paginatedDeliveries}
+              columns={columns}
+              loading={loading}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+              emptyState={{
+                icon: '🚚',
+                title: 'Aucune livraison',
+                description: 'Créez votre première livraison pour commencer',
+                action: { label: 'Créer une livraison', onClick: () => console.log('Créer livraison') },
+              }}
+            />
+            
+            <Pagination
+              currentPage={pagination.page}
+              totalPages={Math.ceil(pagination.total / pagination.pageSize)}
+              totalItems={pagination.total}
+              pageSize={pagination.pageSize}
+              onPageChange={handlePageChange}
+              onPageSizeChange={handlePageSizeChange}
+            />
+          </div>
+        </PageLayout>
   );
 }

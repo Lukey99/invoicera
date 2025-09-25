@@ -32,3 +32,28 @@ export { default as ResourcePreloader } from './ResourcePreloader';
 
 // Composants de formulaire améliorés
 export { default as Select } from './Select';
+export { default as BackButton } from './BackButton';
+
+// Modales de paramètres
+export { default as ProfileModal } from './ProfileModal';
+export { default as StripeModal } from './StripeModal';
+export { default as WorkspaceModal } from './WorkspaceModal';
+export { default as AppearanceModal } from './AppearanceModal';
+
+// Types des modales
+export type { ProfileData } from './ProfileModal';
+export type { StripeData } from './StripeModal';
+export type { WorkspaceData } from './WorkspaceModal';
+export type { AppearanceData } from './AppearanceModal';
+
+// Composants de table avancés
+export { default as Pagination } from './Pagination';
+export { default as SortableHeader } from './SortableHeader';
+
+// Composants de métriques
+export { default as MetricCard } from './MetricCard';
+export { default as MetricsGrid } from './MetricsGrid';
+
+// Composants de livraison
+export { default as DeliveryCreationModal } from './DeliveryCreationModal';
+export { default as DeliveryNotificationCard } from './DeliveryNotificationCard';

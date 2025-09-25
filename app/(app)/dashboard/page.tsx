@@ -2,6 +2,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import KpiCard from '../components/KpiCard';
 import PageLayout from '../components/PageLayout';
+import { MetricsGrid } from '../components';
+import DeliveryNotificationCard from '../components/DeliveryNotificationCard';
+import useDeliveryNotifications from '../hooks/useDeliveryNotifications';
 
 type KPI = {
   label: string;
@@ -15,6 +18,13 @@ type KPI = {
 export default function DashboardPage() {
   const [kpis, setKpis] = useState<KPI[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Hook pour les notifications de livraison
+  const { notifications, updateDeliveryStatus } = useDeliveryNotifications();
+  
+  // Calculer les totaux pour la compatibilité
+  const totalCount = notifications?.totalCount || 0;
+  const urgentCount = notifications?.urgentCount || 0;
 
   useEffect(() => {
     const mockKpis: KPI[] = [
@@ -55,6 +65,52 @@ export default function DashboardPage() {
     setLoading(false);
   }, []);
 
+  // Métriques principales pour le dashboard (4 seulement)
+  const metrics = useMemo(
+    () => [
+      {
+        title: 'Revenus ce mois',
+        value: '€8,420',
+        change: { value: 12.5, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '💵',
+        color: 'green' as const,
+        trend: { value: 12.5, direction: 'up' as const },
+        description: 'Croissance constante',
+      },
+      {
+        title: 'Factures payées',
+        value: '24/30',
+        change: { value: 8.2, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '✅',
+        color: 'blue' as const,
+        trend: { value: 8.2, direction: 'up' as const },
+        description: 'Excellent taux de paiement',
+      },
+      {
+        title: 'Livraisons en cours',
+        value: totalCount.toString(),
+        change: { value: 15, type: 'increase' as const, period: 'vs semaine dernière' },
+        icon: '🚚',
+        color: totalCount > 0 ? ('orange' as const) : ('green' as const),
+        trend: { value: 15, direction: 'up' as const },
+        description:
+          totalCount > 0
+            ? `${urgentCount} urgentes`
+            : 'Aucune livraison en cours',
+      },
+      {
+        title: 'Clients actifs',
+        value: '156',
+        change: { value: 5.8, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '👥',
+        color: 'purple' as const,
+        trend: { value: 5.8, direction: 'up' as const },
+        description: 'Base client en croissance',
+      },
+    ],
+    []
+  );
+
   const todayTasks = useMemo(
     () => [
       { task: 'Vérifier les livraisons en attente', priority: 'high', count: 3 },
@@ -87,26 +143,62 @@ export default function DashboardPage() {
         value: '',
       }}
     >
-      {/* KPIs Grid */}
-      <section className="grid gap-6 grid-cols-1 md:grid-cols-2 xl:grid-cols-4">
-        {loading ? (
-          <div className="col-span-4 text-center py-12">
-            <div className="animate-spin w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
-            <p className="text-slate-500 dark:text-slate-400">Chargement des données...</p>
+      {/* Métriques principales */}
+      <section className="mb-8">
+        <MetricsGrid metrics={metrics} columns={4} />
+      </section>
+
+      {/* Notifications de livraison */}
+      <section className="mb-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-4">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
+              🚚 Livraisons à suivre
+              {urgentCount > 0 && (
+                <span className="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 text-xs font-medium rounded-full">
+                  {urgentCount} urgentes
+                </span>
+              )}
+            </h2>
+            <a
+              href="/deliveries"
+              className="text-sm text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 font-medium"
+            >
+              Voir toutes →
+            </a>
           </div>
-        ) : (
-          kpis.map(kpi => (
-            <KpiCard
-              key={kpi.label}
-              label={kpi.label}
-              value={kpi.value}
-              icon={kpi.icon}
-              color={kpi.color}
-              trend={kpi.trend}
-              change={kpi.change}
-            />
-          ))
-        )}
+
+          {totalCount > 0 ? (
+            <>
+              {/* Grille horizontale compacte */}
+                  <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+                    {notifications.notifications.slice(0, 6).map(notification => (
+                  <DeliveryNotificationCard
+                    key={notification.id}
+                    notification={notification}
+                        onUpdateStatus={updateDeliveryStatus}
+                    onViewDetails={id => (window.location.href = `/deliveries/${id}`)}
+                  />
+                ))}
+              </div>
+
+                  {notifications.notifications.length > 6 && (
+                <div className="text-center pt-3 mt-3 border-t border-slate-200 dark:border-slate-700">
+                  <a
+                    href="/deliveries"
+                    className="text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
+                  >
+                        +{notifications.notifications.length - 6} autres livraisons →
+                  </a>
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="text-center py-8">
+              <p className="text-slate-500 dark:text-slate-400">Aucune livraison en attente</p>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* Quick Actions */}

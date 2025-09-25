@@ -89,7 +89,7 @@ describe('CatalogPage', () => {
     const searchInput = screen.getByTestId('search-input');
     fireEvent.change(searchInput, { target: { value: 'Tee-shirt' } });
 
-    // The search input should update
+    // The search input should reflect the typed value
     expect(searchInput).toHaveValue('Tee-shirt');
   });
 });

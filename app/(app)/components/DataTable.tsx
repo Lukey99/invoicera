@@ -2,12 +2,14 @@ import React, { useMemo } from 'react';
 import Table, { TableHeader, TableBody, TableRow, TableHeaderCell, TableCell } from './Table';
 import EmptyState from './EmptyState';
 import LoadingSkeleton from './LoadingSkeleton';
+import SortableHeader from './SortableHeader';
 
 export interface Column<T> {
   key: string;
   label: string;
   align?: 'left' | 'center' | 'right';
   width?: string;
+  sortable?: boolean;
   render?: (item: T) => React.ReactNode;
 }
 
@@ -15,6 +17,8 @@ export interface DataTableProps<T> {
   data: T[];
   columns: Column<T>[];
   loading?: boolean;
+  sortConfig?: { key: string; direction: 'asc' | 'desc' } | null;
+  onSort?: (key: string) => void;
   emptyState?: {
     icon: string;
     title: string;
@@ -31,6 +35,8 @@ export default function DataTable<T>({
   data,
   columns,
   loading = false,
+  sortConfig,
+  onSort,
   emptyState,
   className = '',
 }: DataTableProps<T>) {
@@ -56,11 +62,24 @@ export default function DataTable<T>({
     <Table className={className}>
       <TableHeader>
         <TableRow>
-          {memoizedColumns.map(column => (
-            <TableHeaderCell key={column.key} align={column.align} className={column.width}>
-              {column.label}
-            </TableHeaderCell>
-          ))}
+          {memoizedColumns.map(column => 
+            column.sortable && onSort ? (
+              <SortableHeader
+                key={column.key}
+                sortKey={column.key}
+                sortConfig={sortConfig || null}
+                onSort={onSort}
+                align={column.align}
+                className={column.width}
+              >
+                {column.label}
+              </SortableHeader>
+            ) : (
+              <TableHeaderCell key={column.key} align={column.align} className={column.width}>
+                {column.label}
+              </TableHeaderCell>
+            )
+          )}
         </TableRow>
       </TableHeader>
       <TableBody>

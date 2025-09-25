@@ -1,84 +1,55 @@
 'use client';
 import React from 'react';
 
-export interface SelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
-
-interface SelectProps {
-  options: SelectOption[];
-  value: string;
-  onChange: (value: string) => void;
-  placeholder?: string;
+export interface SelectProps
+  extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'className'> {
   label?: string;
-  disabled?: boolean;
-  className?: string;
   error?: string;
-  required?: boolean;
+  className?: string;
+  selectClassName?: string;
 }
 
 export default function Select({
-  options,
-  value,
-  onChange,
-  placeholder = 'Sélectionner...',
   label,
-  disabled = false,
-  className = '',
   error,
-  required = false,
+  className = '',
+  selectClassName = '',
+  children,
+  ...props
 }: SelectProps) {
-  const selectedOption = options.find(option => option.value === value);
-
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`relative ${className}`}>
       {label && (
-        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+        <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
           {label}
-          {required && <span className="text-red-500 ml-1">*</span>}
         </label>
       )}
-
       <div className="relative">
         <select
-          value={value}
-          onChange={e => onChange(e.target.value)}
-          disabled={disabled}
+          {...props}
           className={`
-            w-full h-11 pl-4 pr-10 rounded-xl border transition-all appearance-none cursor-pointer
-            focus:ring-2 focus:ring-blue-500 focus:border-transparent
+            w-full px-3 py-2 pr-8
+            border border-slate-300 dark:border-slate-600 
+            rounded-lg 
+            bg-white dark:bg-slate-700 
+            text-slate-900 dark:text-white 
+            text-sm
+            focus:ring-2 focus:ring-blue-500 focus:border-transparent 
             disabled:opacity-50 disabled:cursor-not-allowed
-            ${
-              error
-                ? 'border-red-300 dark:border-red-600 bg-red-50 dark:bg-red-900/20'
-                : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700'
-            }
-            text-slate-900 dark:text-white
+            appearance-none cursor-pointer
+            transition-colors duration-200
+            whitespace-nowrap
+            ${error ? 'border-red-500 focus:ring-red-500' : ''}
+            ${selectClassName}
           `}
-          aria-label={label}
-          aria-invalid={error ? 'true' : 'false'}
-          aria-describedby={error ? `${label}-error` : undefined}
+          style={{ textOverflow: 'ellipsis' }}
         >
-          {placeholder && (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          )}
-          {options.map(option => (
-            <option key={option.value} value={option.value} disabled={option.disabled}>
-              {option.label}
-            </option>
-          ))}
+          {children}
         </select>
-
         {/* Flèche personnalisée */}
-        <div className="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none">
+        <div className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
           <svg
-            className={`w-5 h-5 transition-colors ${
-              disabled ? 'text-slate-300 dark:text-slate-600' : 'text-slate-400 dark:text-slate-500'
-            }`}
+            className="w-4 h-4 text-slate-500 dark:text-slate-400"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"
@@ -87,12 +58,7 @@ export default function Select({
           </svg>
         </div>
       </div>
-
-      {error && (
-        <p id={`${label}-error`} className="text-sm text-red-600 dark:text-red-400">
-          {error}
-        </p>
-      )}
+      {error && <p className="mt-1 text-sm text-red-600 dark:text-red-400">{error}</p>}
     </div>
   );
 }

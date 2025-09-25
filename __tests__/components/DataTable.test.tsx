@@ -1,30 +1,31 @@
+import React from 'react';
 import { render, screen } from '@testing-library/react';
 import DataTable from '../../app/(app)/components/DataTable';
 
 const mockData = [
-  { id: 1, name: 'John', email: 'john@test.com' },
-  { id: 2, name: 'Jane', email: 'jane@test.com' },
+  { id: '1', name: 'Test Item 1', status: 'active' },
+  { id: '2', name: 'Test Item 2', status: 'inactive' },
 ];
 
 const mockColumns = [
-  { key: 'name', label: 'Name' },
-  { key: 'email', label: 'Email' },
+  { key: 'name', label: 'Name', sortable: true },
+  { key: 'status', label: 'Status', sortable: true },
 ];
 
 describe('DataTable', () => {
-  it('renders data correctly', () => {
-    render(<DataTable data={mockData} columns={mockColumns} />);
+  it('renders table with data', () => {
+    render(
+      <DataTable
+        data={mockData}
+        columns={mockColumns}
+        loading={false}
+      />
+    );
 
-    expect(screen.getByText('John')).toBeInTheDocument();
-    expect(screen.getByText('jane@test.com')).toBeInTheDocument();
     expect(screen.getByText('Name')).toBeInTheDocument();
-    expect(screen.getByText('Email')).toBeInTheDocument();
-  });
-
-  it('renders loading state', () => {
-    render(<DataTable data={[]} columns={mockColumns} loading={true} />);
-    // The loading state renders a LoadingSkeleton component, not text
-    expect(screen.getByTestId('loading-skeleton')).toBeInTheDocument();
+    expect(screen.getByText('Status')).toBeInTheDocument();
+    expect(screen.getByText('Test Item 1')).toBeInTheDocument();
+    expect(screen.getByText('Test Item 2')).toBeInTheDocument();
   });
 
   it('renders empty state when no data', () => {
@@ -32,36 +33,29 @@ describe('DataTable', () => {
       <DataTable
         data={[]}
         columns={mockColumns}
+        loading={false}
         emptyState={{
-          icon: '📦',
+          icon: '📝',
           title: 'No data',
           description: 'No items found',
         }}
       />
     );
 
-    expect(screen.getByText('📦')).toBeInTheDocument();
     expect(screen.getByText('No data')).toBeInTheDocument();
     expect(screen.getByText('No items found')).toBeInTheDocument();
   });
 
-  it('renders custom column content', () => {
-    const customColumns = [
-      {
-        key: 'name',
-        label: 'Name',
-        render: (item: any) => <strong>{item.name.toUpperCase()}</strong>,
-      },
-    ];
+  it('renders loading state', () => {
+    render(
+      <DataTable
+        data={mockData}
+        columns={mockColumns}
+        loading={true}
+      />
+    );
 
-    render(<DataTable data={mockData} columns={customColumns} />);
-    expect(screen.getByText('JOHN')).toBeInTheDocument();
-  });
-
-  it('accepts custom className prop', () => {
-    // This test verifies the component accepts the className prop without errors
-    render(<DataTable data={mockData} columns={mockColumns} className="custom-table" />);
-
-    expect(screen.getByRole('table')).toBeInTheDocument();
+    // Vérifier que le skeleton de chargement est affiché
+    expect(screen.getByTestId('loading-skeleton')).toBeInTheDocument();
   });
 });

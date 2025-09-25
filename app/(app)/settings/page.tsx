@@ -1,47 +1,105 @@
 'use client';
+import { useState } from 'react';
 import PageLayout from '../components/PageLayout';
+import { ProfileModal, StripeModal, WorkspaceModal, AppearanceModal } from '../components';
+import type { ProfileData, StripeData, WorkspaceData, AppearanceData } from '../components';
 
 export default function SettingsPage() {
+  // État des modales
+  const [activeModal, setActiveModal] = useState<string | null>(null);
+  
+  // État des données
+  const [profileData, setProfileData] = useState<ProfileData>({
+    email: 'demo@invoicera.dev',
+    userId: 'demo',
+    firstName: 'Demo',
+    lastName: 'User',
+    company: 'Demo Company',
+  });
+
+  const [stripeData, setStripeData] = useState<StripeData>({
+    apiKey: 'sk_test_••••••••••••••••',
+    mode: 'test',
+    webhookSecret: 'whsec_••••••••••••••••',
+    currency: 'EUR',
+    country: 'FR',
+  });
+
+  const [workspaceData, setWorkspaceData] = useState<WorkspaceData>({
+    name: 'Demo Workspace',
+    domain: 'invoicera.dev',
+    timezone: 'Europe/Paris',
+    dateFormat: 'DD/MM/YYYY',
+    currency: 'EUR',
+    address: {
+      street: '123 Rue de la Demo',
+      city: 'Paris',
+      postalCode: '75001',
+      country: 'France',
+    },
+  });
+
+  const [appearanceData, setAppearanceData] = useState<AppearanceData>({
+    theme: 'system',
+    language: 'fr',
+    fontSize: 'medium',
+    accentColor: 'blue',
+    sidebarCollapsed: false,
+    animations: true,
+  });
+
   const settingsPanels = [
     {
       icon: '👤',
       title: 'Profil',
       color: 'from-blue-500 to-purple-600',
       items: [
-        { icon: '📧', label: 'Email', value: 'demo@invoicera.dev' },
-        { icon: '🆔', label: 'ID Utilisateur', value: 'demo' },
+        { icon: '📧', label: 'Email', value: profileData.email },
+        { icon: '🆔', label: 'ID Utilisateur', value: profileData.userId },
+        { icon: '👤', label: 'Nom complet', value: `${profileData.firstName} ${profileData.lastName}` },
+        { icon: '🏢', label: 'Entreprise', value: profileData.company },
       ],
       action: 'Modifier le profil',
+      modalKey: 'profile',
     },
     {
       icon: '💳',
       title: 'Stripe',
       color: 'from-purple-500 to-pink-600',
       items: [
-        { icon: '🔑', label: 'Clé API', value: 'sk_test_••••••••••••••••' },
-        { icon: '🌍', label: 'Mode', value: 'Test (Démo)' },
+        { icon: '🔑', label: 'Clé API', value: stripeData.apiKey },
+        { icon: '🌍', label: 'Mode', value: stripeData.mode === 'test' ? 'Test (Démo)' : 'Production' },
+        { icon: '💰', label: 'Devise', value: stripeData.currency },
+        { icon: '🌐', label: 'Pays', value: stripeData.country },
       ],
       action: 'Configurer Stripe',
+      modalKey: 'stripe',
     },
     {
       icon: '🏢',
       title: 'Workspace',
       color: 'from-green-500 to-emerald-600',
       items: [
-        { icon: '🏷️', label: 'Nom', value: 'Demo Workspace' },
-        { icon: '🌐', label: 'Domaine', value: 'invoicera.dev' },
+        { icon: '🏷️', label: 'Nom', value: workspaceData.name },
+        { icon: '🌐', label: 'Domaine', value: workspaceData.domain },
+        { icon: '🕐', label: 'Fuseau horaire', value: workspaceData.timezone },
+        { icon: '📅', label: 'Format date', value: workspaceData.dateFormat },
       ],
       action: 'Modifier le workspace',
+      modalKey: 'workspace',
     },
     {
       icon: '🎨',
       title: 'Apparence',
       color: 'from-amber-500 to-orange-600',
       items: [
-        { icon: '🌓', label: 'Thème', value: 'Système (Auto)' },
-        { icon: '🔤', label: 'Langue', value: 'Français' },
+        { icon: '🌓', label: 'Thème', value: appearanceData.theme === 'system' ? 'Système (Auto)' : appearanceData.theme === 'light' ? 'Clair' : 'Sombre' },
+        { icon: '🔤', label: 'Langue', value: appearanceData.language === 'fr' ? 'Français' : 'English' },
+        { icon: '📏', label: 'Taille police', value: appearanceData.fontSize === 'small' ? 'Petit' : appearanceData.fontSize === 'large' ? 'Grand' : 'Moyen' },
+        { icon: '🎨', label: 'Couleur accent', value: appearanceData.accentColor },
       ],
       action: 'Personnaliser',
+      modalKey: 'appearance',
     },
   ];
 
@@ -81,6 +139,7 @@ export default function SettingsPage() {
                 </div>
               ))}
               <button
+                onClick={() => setActiveModal(panel.modalKey)}
                 className={`w-full mt-4 px-4 py-2 bg-gradient-to-r ${panel.color} text-white rounded-xl font-medium hover:opacity-90 transition-all duration-200`}
               >
                 {panel.action}
@@ -89,6 +148,47 @@ export default function SettingsPage() {
           </div>
         ))}
       </div>
+
+      {/* Modales */}
+      <ProfileModal
+        isOpen={activeModal === 'profile'}
+        onClose={() => setActiveModal(null)}
+        onSave={(data) => {
+          setProfileData(data);
+          setActiveModal(null);
+        }}
+        initialData={profileData}
+      />
+
+      <StripeModal
+        isOpen={activeModal === 'stripe'}
+        onClose={() => setActiveModal(null)}
+        onSave={(data) => {
+          setStripeData(data);
+          setActiveModal(null);
+        }}
+        initialData={stripeData}
+      />
+
+      <WorkspaceModal
+        isOpen={activeModal === 'workspace'}
+        onClose={() => setActiveModal(null)}
+        onSave={(data) => {
+          setWorkspaceData(data);
+          setActiveModal(null);
+        }}
+        initialData={workspaceData}
+      />
+
+      <AppearanceModal
+        isOpen={activeModal === 'appearance'}
+        onClose={() => setActiveModal(null)}
+        onSave={(data) => {
+          setAppearanceData(data);
+          setActiveModal(null);
+        }}
+        initialData={appearanceData}
+      />
     </PageLayout>
   );
 }
