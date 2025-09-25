@@ -42,7 +42,7 @@ type Invoice = {
 export default function InvoiceDetailsPage() {
   const params = useParams();
   const router = useRouter();
-  const { showToast } = useToast();
+  const { addToast } = useToast();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -105,7 +105,7 @@ export default function InvoiceDetailsPage() {
   const handleStatusChange = (newStatus: string) => {
     if (invoice) {
       setInvoice({ ...invoice, status: newStatus });
-      showToast('Statut de la facture mis à jour', 'success');
+      addToast('success', 'Statut de la facture mis à jour');
     }
   };
 
@@ -169,7 +169,7 @@ export default function InvoiceDetailsPage() {
       change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '💰',
       color: 'green' as const,
-      trend: { value: 0, direction: 'neutral' as const },
+      trend: { value: 0, direction: 'stable' as const },
       description: 'Montant de la facture',
     },
     {
@@ -187,8 +187,8 @@ export default function InvoiceDetailsPage() {
           ? ('green' as const)
           : invoice.status === 'open'
             ? ('orange' as const)
-            : ('gray' as const),
-      trend: { value: 0, direction: 'neutral' as const },
+            : ('blue' as const),
+      trend: { value: 0, direction: 'stable' as const },
       description: 'État actuel',
     },
     {
@@ -197,7 +197,7 @@ export default function InvoiceDetailsPage() {
       change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '📅',
       color: 'blue' as const,
-      trend: { value: 0, direction: 'neutral' as const },
+      trend: { value: 0, direction: 'stable' as const },
       description: "Date d'émission",
     },
     {
@@ -206,7 +206,7 @@ export default function InvoiceDetailsPage() {
       change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '⏰',
       color: 'purple' as const,
-      trend: { value: 0, direction: 'neutral' as const },
+      trend: { value: 0, direction: 'stable' as const },
       description: 'Date limite de paiement',
     },
   ];
