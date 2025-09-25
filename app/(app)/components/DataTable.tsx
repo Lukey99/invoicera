@@ -19,6 +19,7 @@ export interface DataTableProps<T> {
   loading?: boolean;
   sortConfig?: { key: string; direction: 'asc' | 'desc' } | null;
   onSort?: (key: string) => void;
+  onRowClick?: (item: T) => void;
   emptyState?: {
     icon: string;
     title: string;
@@ -37,6 +38,7 @@ export default function DataTable<T>({
   loading = false,
   sortConfig,
   onSort,
+  onRowClick,
   emptyState,
   className = '',
 }: DataTableProps<T>) {
@@ -88,8 +90,9 @@ export default function DataTable<T>({
           return (
             <TableRow
               key={itemId ? `item-${itemId}` : `item-${index}`}
-              className="animate-slide-up"
+              className={`animate-slide-up ${onRowClick ? 'cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors' : ''}`}
               data-delay={index}
+              onClick={onRowClick ? () => onRowClick(item) : undefined}
             >
               {memoizedColumns.map((column, colIndex) => (
                 <TableCell

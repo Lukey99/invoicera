@@ -63,7 +63,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
         className={`
         fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-white to-slate-50 dark:from-slate-900 dark:to-slate-800 
         border-r border-slate-200 dark:border-slate-700 shadow-sm transform transition-transform duration-300 ease-in-out
-        lg:translate-x-0 lg:static lg:inset-0 lg:top-0 lg:h-screen
+        lg:translate-x-0
         ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
       `}
       >
@@ -130,7 +130,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Main content */}
-      <main className="flex-1 bg-gradient-to-br from-slate-50 to-blue-50/30 dark:from-slate-900 dark:to-slate-900 lg:ml-0 custom-scroll overflow-y-auto">
+      <main className="flex-1 bg-gradient-to-br from-slate-50 to-blue-50/30 dark:from-slate-900 dark:to-slate-900 lg:ml-64 custom-scroll overflow-y-auto">
         {/* Mobile header */}
         <div className="lg:hidden flex items-center justify-between p-4 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700">
           <button

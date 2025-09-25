@@ -24,7 +24,7 @@ describe('InvoicesPage Simple', () => {
 
   it('renders search input', () => {
     render(<InvoicesPage />);
-    expect(screen.getByPlaceholderText('Numéro, client...')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Rechercher par numéro, client...')).toBeInTheDocument();
   });
 
   it('renders filter select', () => {

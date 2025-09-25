@@ -19,6 +19,7 @@ export interface TableRowProps {
   children: React.ReactNode;
   className?: string;
   hover?: boolean;
+  onClick?: () => void;
 }
 
 export interface TableCellProps {
@@ -51,9 +52,13 @@ export function TableBody({ children, className = '' }: TableBodyProps) {
   );
 }
 
-export function TableRow({ children, className = '', hover = true }: TableRowProps) {
+export function TableRow({ children, className = '', hover = true, onClick }: TableRowProps) {
   const hoverClass = hover ? 'hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors' : '';
-  return <tr className={`${hoverClass} ${className}`}>{children}</tr>;
+  return (
+    <tr className={`${hoverClass} ${className}`} onClick={onClick}>
+      {children}
+    </tr>
+  );
 }
 
 export function TableCell({ children, className = '', align = 'left' }: TableCellProps) {

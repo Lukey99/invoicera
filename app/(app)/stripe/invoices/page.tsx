@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
+import PageLayout from '../../components/PageLayout';
 import StatusPill from '../../components/StatusPill';
 import DataTable from '../../components/DataTable';
 import { Pagination, MetricsGrid, Select } from '../../components';
@@ -63,6 +64,11 @@ export default function InvoicesPage() {
   const handleStatusFilter = (status: string) => {
     setStatusFilter(status);
     // Le filtrage est géré par le composant Select lui-même
+  };
+
+  // Gestion de la navigation vers les détails
+  const handleRowClick = (invoice: Invoice) => {
+    window.location.href = `/stripe/invoices/${invoice.id}`;
   };
 
   // Gestion de la création de livraison
@@ -187,23 +193,15 @@ export default function InvoicesPage() {
         align: 'center' as const,
         width: 'w-32',
         render: (invoice: Invoice) => (
-          <div className="flex items-center gap-2">
-            <a
-              href={`/stripe/invoices/${invoice.id}`}
-              className="inline-flex items-center justify-center w-8 h-8 text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded-lg transition-all"
-              title="Voir détails"
-              aria-label="Voir détails de la facture"
-            >
-              👁️
-            </a>
+          <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
             {invoice.status === 'paid' && !hasDelivery(invoice.id) && (
               <button
                 onClick={() => handleCreateDelivery(invoice)}
-                className="inline-flex items-center justify-center px-3 py-1 text-green-600 dark:text-green-400 hover:text-green-700 dark:hover:text-green-300 hover:bg-green-50 dark:hover:bg-green-900/20 rounded-lg transition-all text-sm font-medium"
-                title="Créer livraison"
-                aria-label="Créer livraison pour cette facture"
+                className="inline-flex items-center justify-center px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-md transition-all text-xs font-medium shadow-sm hover:shadow-md whitespace-nowrap"
+                title="Créer une livraison"
+                aria-label="Créer une livraison pour cette facture"
               >
-                Créer livraison
+                Créer une livraison
               </button>
             )}
             {invoice.status === 'paid' && hasDelivery(invoice.id) && (
@@ -219,50 +217,45 @@ export default function InvoicesPage() {
   );
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Factures Stripe</h1>
-            <p className="text-slate-600 dark:text-slate-400 mt-1">
-              Gérez vos factures et paiements
-            </p>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="text-sm text-slate-500 dark:text-slate-400">
-              {mockInvoices.length} factures
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <PageLayout
+      title="Factures Stripe"
+      description="Gérez vos factures et paiements"
+      stats={{
+        label: 'facture' + (mockInvoices.length > 1 ? 's' : ''),
+        value: mockInvoices.length,
+      }}
+    >
+      {/* Métriques financières */}
       <div className="mb-6">
         <MetricsGrid metrics={financialMetrics} columns={4} />
       </div>
 
       {/* Barre de recherche et filtres */}
-      <div className="flex flex-col sm:flex-row gap-4">
-        <div className="flex-1">
-          <input
-            type="text"
-            placeholder="Numéro, client..."
-            className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            data-testid="search-input"
-          />
-        </div>
-        <div className="flex gap-2">
-          <Select
-            value={statusFilter}
-            onChange={e => handleStatusFilter(e.target.value)}
-            selectClassName="w-40"
-            aria-label="Filtrer par statut"
-            data-testid="filter-select"
-          >
-            <option value="">Tous les statuts</option>
-            <option value="paid">Payées</option>
-            <option value="open">En attente</option>
-            <option value="draft">Brouillon</option>
-          </Select>
+      <div className="mb-6">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <input
+                data-testid="search-input"
+                type="text"
+                placeholder="Rechercher par numéro, client..."
+                className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div className="sm:w-48">
+              <Select
+                value={statusFilter}
+                onChange={e => handleStatusFilter(e.target.value)}
+                aria-label="Filtrer par statut"
+                data-testid="filter-select"
+              >
+                <option value="">Tous les statuts</option>
+                <option value="paid">Payées</option>
+                <option value="open">En attente</option>
+                <option value="draft">Brouillon</option>
+              </Select>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -273,6 +266,7 @@ export default function InvoicesPage() {
           loading={loading}
           sortConfig={sortConfig}
           onSort={handleSort}
+          onRowClick={handleRowClick}
           emptyState={{
             icon: '🧾',
             title: 'Aucune facture trouvée',
@@ -300,6 +294,6 @@ export default function InvoicesPage() {
         onSave={handleDeliverySave}
         invoiceData={selectedInvoice || undefined}
       />
-    </div>
+    </PageLayout>
   );
 }

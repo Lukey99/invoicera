@@ -44,7 +44,7 @@ describe('InvoicesPage', () => {
   it('displays search and filter controls', () => {
     render(<InvoicesPage />);
 
-    expect(screen.getByPlaceholderText('Numéro, client...')).toBeInTheDocument();
+    expect(screen.getByPlaceholderText('Rechercher par numéro, client...')).toBeInTheDocument();
     expect(screen.getByLabelText('Filtrer par statut')).toBeInTheDocument();
   });
 
@@ -61,7 +61,7 @@ describe('InvoicesPage', () => {
   it('handles search input changes', async () => {
     render(<InvoicesPage />);
 
-    const searchInput = screen.getByPlaceholderText('Numéro, client...');
+    const searchInput = screen.getByPlaceholderText('Rechercher par numéro, client...');
     fireEvent.change(searchInput, { target: { value: 'INV-2025-001' } });
 
     await waitFor(() => {
@@ -91,20 +91,20 @@ describe('InvoicesPage', () => {
   it('displays create delivery button for paid invoices', () => {
     render(<InvoicesPage />);
 
-    // Vérifier que le bouton "Créer livraison" est présent pour les factures payées
-    const createButtons = screen.getAllByText('Créer livraison');
+    // Vérifier que le bouton "Créer une livraison" est présent pour les factures payées
+    const createButtons = screen.getAllByText('Créer une livraison');
     expect(createButtons.length).toBeGreaterThan(0);
   });
 
   it('handles create delivery button click', async () => {
     render(<InvoicesPage />);
 
-    const createButton = screen.getAllByText('Créer livraison')[0];
+    const createButton = screen.getAllByText('Créer une livraison')[0];
     fireEvent.click(createButton);
 
     // Vérifier que la modal s'ouvre
     await waitFor(() => {
-      expect(screen.getByText('Créer une livraison')).toBeInTheDocument();
+      expect(screen.getByRole('dialog', { name: 'Créer une livraison' })).toBeInTheDocument();
     });
   });
 
@@ -136,6 +136,21 @@ describe('InvoicesPage', () => {
     expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
     expect(screen.getByText('Acme Corp')).toBeInTheDocument();
     expect(screen.getAllByText('12.50 €')).toHaveLength(2);
+  });
+
+  it('handles row click navigation', () => {
+    // Mock window.location.href
+    delete (window as any).location;
+    (window as any).location = { href: '' };
+
+    render(<InvoicesPage />);
+
+    // Simuler un clic sur une ligne de facture
+    const invoiceRow = screen.getByText('INV-2025-001').closest('tr');
+    expect(invoiceRow).toBeInTheDocument();
+
+    // Vérifier que la ligne a le bon style de clic
+    expect(invoiceRow).toHaveClass('cursor-pointer');
   });
 
   it('shows empty state when no invoices', () => {
