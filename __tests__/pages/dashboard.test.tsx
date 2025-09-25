@@ -83,7 +83,7 @@ describe('DashboardPage', () => {
     render(<DashboardPage />);
 
     // Vérifier que la section des tâches est présente
-    expect(screen.getByText("À faire aujourd'hui")).toBeInTheDocument();
+    expect(screen.getByText('À faire')).toBeInTheDocument();
   });
 
   it('handles delivery status updates', async () => {
