@@ -61,18 +61,12 @@ describe('LoginPage', () => {
     fireEvent.click(demoButton);
 
     await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith(
-        'demo_auth_token',
-        'mock-token'
-      );
+      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
     });
 
     // Vérifier que le localStorage a été mis à jour
     await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith(
-        'demo_auth_token',
-        'mock-token'
-      );
+      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
     });
   });
 
@@ -102,10 +96,7 @@ describe('LoginPage', () => {
 
     // Vérifier que le localStorage a été mis à jour
     await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith(
-        'demo_auth_token',
-        'mock-token'
-      );
+      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
     });
   });
 
@@ -172,7 +163,7 @@ describe('LoginPage', () => {
     );
 
     const demoButton = screen.getByText('Connexion démo');
-    
+
     // Simuler plusieurs clics rapides
     fireEvent.click(demoButton);
     fireEvent.click(demoButton);

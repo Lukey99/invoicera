@@ -82,7 +82,8 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
           <div className="flex items-center gap-2">
             <span className="text-amber-600 dark:text-amber-400">⚠️</span>
             <p className="text-sm text-amber-800 dark:text-amber-200">
-              <strong>Attention :</strong> Ne partagez jamais vos clés secrètes. Utilisez les clés de test en développement.
+              <strong>Attention :</strong> Ne partagez jamais vos clés secrètes. Utilisez les clés
+              de test en développement.
             </p>
           </div>
         </div>
@@ -98,7 +99,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
                 name="mode"
                 value="test"
                 checked={formData.mode === 'test'}
-                onChange={(e) => handleChange('mode', e.target.value)}
+                onChange={e => handleChange('mode', e.target.value)}
                 className="mr-2"
               />
               <span className="text-slate-700 dark:text-slate-300">Test (Démo)</span>
@@ -109,7 +110,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
                 name="mode"
                 value="live"
                 checked={formData.mode === 'live'}
-                onChange={(e) => handleChange('mode', e.target.value)}
+                onChange={e => handleChange('mode', e.target.value)}
                 className="mr-2"
               />
               <span className="text-slate-700 dark:text-slate-300">Production</span>
@@ -125,7 +126,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
             <input
               type={showApiKey ? 'text' : 'password'}
               value={formData.apiKey}
-              onChange={(e) => handleChange('apiKey', e.target.value)}
+              onChange={e => handleChange('apiKey', e.target.value)}
               className={`w-full px-3 py-2 pr-20 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.apiKey ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -152,7 +153,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
             <input
               type={showWebhookSecret ? 'text' : 'password'}
               value={formData.webhookSecret}
-              onChange={(e) => handleChange('webhookSecret', e.target.value)}
+              onChange={e => handleChange('webhookSecret', e.target.value)}
               className={`w-full px-3 py-2 pr-20 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.webhookSecret ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -178,7 +179,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
             </label>
             <Select
               value={formData.currency}
-              onChange={(e) => handleChange('currency', e.target.value)}
+              onChange={e => handleChange('currency', e.target.value)}
             >
               {currencies.map(currency => (
                 <option key={currency.value} value={currency.value}>
@@ -194,7 +195,7 @@ export default function StripeModal({ isOpen, onClose, onSave, initialData }: St
             </label>
             <Select
               value={formData.country}
-              onChange={(e) => handleChange('country', e.target.value)}
+              onChange={e => handleChange('country', e.target.value)}
             >
               {countries.map(country => (
                 <option key={country.value} value={country.value}>

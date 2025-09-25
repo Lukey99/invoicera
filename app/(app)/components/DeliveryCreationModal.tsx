@@ -96,7 +96,7 @@ export default function DeliveryCreationModal({
     }
 
     if (!formData.address.street.trim()) {
-      newErrors['address.street'] = 'L\'adresse est requise';
+      newErrors['address.street'] = "L'adresse est requise";
     }
 
     if (!formData.address.city.trim()) {
@@ -113,7 +113,7 @@ export default function DeliveryCreationModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (validateForm()) {
       onSave(formData);
       onClose();
@@ -125,19 +125,16 @@ export default function DeliveryCreationModal({
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
-    
+    const random = Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, '0');
+
     const reference = `LIV-${year}-${month}${day}-${random}`;
     setFormData(prev => ({ ...prev, reference }));
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Créer une livraison"
-      size="lg"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Créer une livraison" size="lg">
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Informations de la facture */}
         {invoiceData && (
@@ -169,7 +166,7 @@ export default function DeliveryCreationModal({
             <input
               type="text"
               value={formData.reference}
-              onChange={(e) => handleInputChange('reference', e.target.value)}
+              onChange={e => handleInputChange('reference', e.target.value)}
               className={`flex-1 px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
                 errors.reference
                   ? 'border-red-300 dark:border-red-600'
@@ -199,7 +196,7 @@ export default function DeliveryCreationModal({
             <input
               type="text"
               value={formData.clientName}
-              onChange={(e) => handleInputChange('clientName', e.target.value)}
+              onChange={e => handleInputChange('clientName', e.target.value)}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
                 errors.clientName
                   ? 'border-red-300 dark:border-red-600'
@@ -219,7 +216,7 @@ export default function DeliveryCreationModal({
             <input
               type="email"
               value={formData.clientEmail}
-              onChange={(e) => handleInputChange('clientEmail', e.target.value)}
+              onChange={e => handleInputChange('clientEmail', e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
               placeholder="client@example.com"
             />
@@ -239,7 +236,7 @@ export default function DeliveryCreationModal({
               <input
                 type="text"
                 value={formData.address.street}
-                onChange={(e) => handleInputChange('address.street', e.target.value)}
+                onChange={e => handleInputChange('address.street', e.target.value)}
                 className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
                   errors['address.street']
                     ? 'border-red-300 dark:border-red-600'
@@ -248,7 +245,9 @@ export default function DeliveryCreationModal({
                 placeholder="123 Rue de la Paix"
               />
               {errors['address.street'] && (
-                <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors['address.street']}</p>
+                <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                  {errors['address.street']}
+                </p>
               )}
             </div>
 
@@ -260,7 +259,7 @@ export default function DeliveryCreationModal({
                 <input
                   type="text"
                   value={formData.address.city}
-                  onChange={(e) => handleInputChange('address.city', e.target.value)}
+                  onChange={e => handleInputChange('address.city', e.target.value)}
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
                     errors['address.city']
                       ? 'border-red-300 dark:border-red-600'
@@ -269,7 +268,9 @@ export default function DeliveryCreationModal({
                   placeholder="Paris"
                 />
                 {errors['address.city'] && (
-                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors['address.city']}</p>
+                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {errors['address.city']}
+                  </p>
                 )}
               </div>
 
@@ -280,7 +281,7 @@ export default function DeliveryCreationModal({
                 <input
                   type="text"
                   value={formData.address.postalCode}
-                  onChange={(e) => handleInputChange('address.postalCode', e.target.value)}
+                  onChange={e => handleInputChange('address.postalCode', e.target.value)}
                   className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent ${
                     errors['address.postalCode']
                       ? 'border-red-300 dark:border-red-600'
@@ -289,7 +290,9 @@ export default function DeliveryCreationModal({
                   placeholder="75001"
                 />
                 {errors['address.postalCode'] && (
-                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">{errors['address.postalCode']}</p>
+                  <p className="mt-1 text-sm text-red-600 dark:text-red-400">
+                    {errors['address.postalCode']}
+                  </p>
                 )}
               </div>
 
@@ -300,7 +303,7 @@ export default function DeliveryCreationModal({
                 <input
                   type="text"
                   value={formData.address.country}
-                  onChange={(e) => handleInputChange('address.country', e.target.value)}
+                  onChange={e => handleInputChange('address.country', e.target.value)}
                   className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
                   placeholder="France"
                 />
@@ -317,7 +320,7 @@ export default function DeliveryCreationModal({
             </label>
             <Select
               value={formData.priority}
-              onChange={(e) => handleInputChange('priority', e.target.value)}
+              onChange={e => handleInputChange('priority', e.target.value)}
             >
               <option value="low">Faible</option>
               <option value="normal">Normale</option>
@@ -332,7 +335,7 @@ export default function DeliveryCreationModal({
             <input
               type="text"
               value={formData.notes}
-              onChange={(e) => handleInputChange('notes', e.target.value)}
+              onChange={e => handleInputChange('notes', e.target.value)}
               className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
               placeholder="Instructions spéciales..."
             />

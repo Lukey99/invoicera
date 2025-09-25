@@ -43,7 +43,13 @@ export default function PageLayout({
 }: PageLayoutProps) {
   return (
     <div className={`space-y-8 ${className}`}>
-      <PageHeader title={title} description={description} stats={stats} actions={actions} backButton={backButton} />
+      <PageHeader
+        title={title}
+        description={description}
+        stats={stats}
+        actions={actions}
+        backButton={backButton}
+      />
 
       {(search || filters.length > 0) && (
         <Toolbar search={search} filters={filters} actions={actions} />

@@ -205,69 +205,69 @@ export default function DeliveriesPage() {
   );
 
   return (
-        <PageLayout
-          title="Livraisons"
-          description="Gérez vos livraisons et statuts de stock"
-          stats={{ label: 'livraison' + (deliveries.length > 1 ? 's' : ''), value: deliveries.length }}
-        >
-          {/* Métriques de livraison */}
-          <div className="mb-6">
-            <MetricsGrid metrics={deliveryMetrics} columns={4} />
-          </div>
-          
-          {/* Barre de recherche et filtres */}
-          <div className="mb-6">
-            <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-              <div className="flex flex-col sm:flex-row gap-4">
-                <div className="flex-1">
-                  <input
-                    data-testid="search-input"
-                    type="text"
-                    placeholder="Rechercher par référence, ID ou facture..."
-                    className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-                    onChange={(e) => handleSearch(e.target.value)}
-                  />
-                </div>
-                <div className="sm:w-48">
-                  <Select
-                    data-testid="filter-select"
-                    onChange={(e) => handleStatusFilter(e.target.value)}
-                    aria-label="Filtrer par statut"
-                  >
-                    <option value="">Tous les statuts</option>
-                    <option value="pending">En attente</option>
-                    <option value="in_transit">En transit</option>
-                    <option value="delivered">Livré</option>
-                  </Select>
-                </div>
-              </div>
+    <PageLayout
+      title="Livraisons"
+      description="Gérez vos livraisons et statuts de stock"
+      stats={{ label: 'livraison' + (deliveries.length > 1 ? 's' : ''), value: deliveries.length }}
+    >
+      {/* Métriques de livraison */}
+      <div className="mb-6">
+        <MetricsGrid metrics={deliveryMetrics} columns={4} />
+      </div>
+
+      {/* Barre de recherche et filtres */}
+      <div className="mb-6">
+        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex-1">
+              <input
+                data-testid="search-input"
+                type="text"
+                placeholder="Rechercher par référence, ID ou facture..."
+                className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                onChange={e => handleSearch(e.target.value)}
+              />
+            </div>
+            <div className="sm:w-48">
+              <Select
+                data-testid="filter-select"
+                onChange={e => handleStatusFilter(e.target.value)}
+                aria-label="Filtrer par statut"
+              >
+                <option value="">Tous les statuts</option>
+                <option value="pending">En attente</option>
+                <option value="in_transit">En transit</option>
+                <option value="delivered">Livré</option>
+              </Select>
             </div>
           </div>
-          
-          <div className="space-y-4">
-            <DataTable
-              data={paginatedDeliveries}
-              columns={columns}
-              loading={loading}
-              sortConfig={sortConfig}
-              onSort={handleSort}
-              emptyState={{
-                icon: '🚚',
-                title: 'Aucune livraison',
-                description: 'Créez votre première livraison pour commencer',
-                action: { label: 'Créer une livraison', onClick: () => console.log('Créer livraison') },
-              }}
-            />
-            
-            <Pagination
-              currentPage={pagination.page}
-              totalPages={Math.ceil(pagination.total / pagination.pageSize)}
-              totalItems={pagination.total}
-              pageSize={pagination.pageSize}
-              onPageChange={handlePageChange}
-              onPageSizeChange={handlePageSizeChange}
-            />
-          </div>
-        </PageLayout>
+        </div>
+      </div>
+
+      <div className="space-y-4">
+        <DataTable
+          data={paginatedDeliveries}
+          columns={columns}
+          loading={loading}
+          sortConfig={sortConfig}
+          onSort={handleSort}
+          emptyState={{
+            icon: '🚚',
+            title: 'Aucune livraison',
+            description: 'Créez votre première livraison pour commencer',
+            action: { label: 'Créer une livraison', onClick: () => console.log('Créer livraison') },
+          }}
+        />
+
+        <Pagination
+          currentPage={pagination.page}
+          totalPages={Math.ceil(pagination.total / pagination.pageSize)}
+          totalItems={pagination.total}
+          pageSize={pagination.pageSize}
+          onPageChange={handlePageChange}
+          onPageSizeChange={handlePageSizeChange}
+        />
+      </div>
+    </PageLayout>
   );
 }

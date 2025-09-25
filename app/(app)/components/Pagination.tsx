@@ -33,7 +33,11 @@ export default function Pagination({
     const range = [];
     const rangeWithDots = [];
 
-    for (let i = Math.max(2, currentPage - delta); i <= Math.min(totalPages - 1, currentPage + delta); i++) {
+    for (
+      let i = Math.max(2, currentPage - delta);
+      i <= Math.min(totalPages - 1, currentPage + delta);
+      i++
+    ) {
       range.push(i);
     }
 
@@ -60,8 +64,8 @@ export default function Pagination({
     <div className={`flex flex-col sm:flex-row items-center justify-between gap-4 ${className}`}>
       {/* Informations */}
       <div className="text-sm text-slate-600 dark:text-slate-400">
-        Affichage de <span className="font-medium text-slate-900 dark:text-white">{startItem}</span> à{' '}
-        <span className="font-medium text-slate-900 dark:text-white">{endItem}</span> sur{' '}
+        Affichage de <span className="font-medium text-slate-900 dark:text-white">{startItem}</span>{' '}
+        à <span className="font-medium text-slate-900 dark:text-white">{endItem}</span> sur{' '}
         <span className="font-medium text-slate-900 dark:text-white">{totalItems}</span> résultats
       </div>
 
@@ -69,12 +73,10 @@ export default function Pagination({
         {/* Sélecteur de taille de page */}
         {showPageSizeSelector && (
           <div className="flex items-center gap-2">
-            <label className="text-sm text-slate-600 dark:text-slate-400">
-              Afficher :
-            </label>
+            <label className="text-sm text-slate-600 dark:text-slate-400">Afficher :</label>
             <Select
               value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              onChange={e => onPageSizeChange(Number(e.target.value))}
               selectClassName="px-2 py-1 text-sm"
             >
               {pageSizeOptions.map(size => (

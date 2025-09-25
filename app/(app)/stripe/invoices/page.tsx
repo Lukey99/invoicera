@@ -21,7 +21,7 @@ export default function InvoicesPage() {
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [statusFilter, setStatusFilter] = useState('');
-  
+
   // Hook pour les notifications de livraison
   const { createDelivery, deliveries } = useDeliveryNotifications();
 
@@ -223,9 +223,7 @@ export default function InvoicesPage() {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
-              Factures Stripe
-            </h1>
+            <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Factures Stripe</h1>
             <p className="text-slate-600 dark:text-slate-400 mt-1">
               Gérez vos factures et paiements
             </p>
@@ -255,7 +253,7 @@ export default function InvoicesPage() {
         <div className="flex gap-2">
           <Select
             value={statusFilter}
-            onChange={(e) => handleStatusFilter(e.target.value)}
+            onChange={e => handleStatusFilter(e.target.value)}
             selectClassName="w-40"
             aria-label="Filtrer par statut"
             data-testid="filter-select"

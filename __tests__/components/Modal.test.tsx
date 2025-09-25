@@ -106,11 +106,7 @@ describe('Modal', () => {
 
   it('renders with custom content', () => {
     render(
-      <Modal 
-        isOpen={true} 
-        onClose={mockOnClose} 
-        title="Test Modal"
-      >
+      <Modal isOpen={true} onClose={mockOnClose} title="Test Modal">
         <p>Modal content</p>
         <div className="mt-4">
           <button>Save</button>

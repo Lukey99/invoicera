@@ -171,19 +171,22 @@ export function useTableData<T extends Record<string, any>>({
     });
   }, []);
 
-  const handleFilter = useCallback((key: string, value: string, operator: FilterConfig['operator'] = 'contains') => {
-    setFilters(prev => {
-      const existingFilter = prev.find(f => f.key === key);
-      if (existingFilter) {
-        if (!value) {
-          return prev.filter(f => f.key !== key);
+  const handleFilter = useCallback(
+    (key: string, value: string, operator: FilterConfig['operator'] = 'contains') => {
+      setFilters(prev => {
+        const existingFilter = prev.find(f => f.key === key);
+        if (existingFilter) {
+          if (!value) {
+            return prev.filter(f => f.key !== key);
+          }
+          return prev.map(f => (f.key === key ? { ...f, value, operator } : f));
         }
-        return prev.map(f => f.key === key ? { ...f, value, operator } : f);
-      }
-      if (!value) return prev;
-      return [...prev, { key, value, operator }];
-    });
-  }, []);
+        if (!value) return prev;
+        return [...prev, { key, value, operator }];
+      });
+    },
+    []
+  );
 
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
@@ -214,12 +217,12 @@ export function useTableData<T extends Record<string, any>>({
     data: paginatedData,
     allData: processedData,
     pagination,
-    
+
     // État
     sortConfig,
     filters,
     searchQuery,
-    
+
     // Actions
     handleSort,
     handleFilter,

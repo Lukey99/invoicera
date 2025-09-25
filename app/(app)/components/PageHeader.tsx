@@ -32,7 +32,7 @@ export default function PageHeader({
           <BackButton onClick={backButton.onClick} label={backButton.label} />
         </div>
       )}
-      
+
       {/* Titre et description */}
       <div className="flex items-center justify-between">
         <div>

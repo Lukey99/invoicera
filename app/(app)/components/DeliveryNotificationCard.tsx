@@ -57,7 +57,7 @@ export default function DeliveryNotificationCard({
   };
 
   return (
-    <div 
+    <div
       className="bg-white dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-3 hover:shadow-md hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-all duration-200 hover:scale-[1.02] cursor-pointer"
       onClick={() => onViewDetails(notification.id)}
     >
@@ -96,7 +96,7 @@ export default function DeliveryNotificationCard({
         {/* Statut et actions */}
         <div className="flex items-center gap-2">
           {status !== 'delivered' && (
-            <div onClick={(e) => e.stopPropagation()}>
+            <div onClick={e => e.stopPropagation()}>
               <Select
                 value={status}
                 onChange={e => {
@@ -112,7 +112,6 @@ export default function DeliveryNotificationCard({
               </Select>
             </div>
           )}
-
         </div>
       </div>
     </div>

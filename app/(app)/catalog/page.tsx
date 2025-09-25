@@ -170,21 +170,21 @@ export default function CatalogPage() {
   );
 
   return (
-        <PageLayout
-          title="Catalogue"
-          description="Gérez vos produits et services"
-          stats={{ label: 'produit' + (items.length > 1 ? 's' : ''), value: items.length }}
-          actions={
-            <button className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-medium hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
-              + Nouveau produit
-            </button>
-          }
-        >
+    <PageLayout
+      title="Catalogue"
+      description="Gérez vos produits et services"
+      stats={{ label: 'produit' + (items.length > 1 ? 's' : ''), value: items.length }}
+      actions={
+        <button className="px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-xl font-medium hover:from-green-600 hover:to-emerald-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+          + Nouveau produit
+        </button>
+      }
+    >
       {/* Métriques produits */}
       <div className="mb-6">
         <MetricsGrid metrics={productMetrics} columns={4} />
       </div>
-      
+
       {/* Barre de recherche */}
       <div className="mb-6">
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
@@ -193,11 +193,11 @@ export default function CatalogPage() {
             type="text"
             placeholder="Nom, SKU..."
             className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-green-500 focus:border-transparent"
-            onChange={(e) => handleSearch(e.target.value)}
+            onChange={e => handleSearch(e.target.value)}
           />
         </div>
       </div>
-      
+
       <div className="space-y-4">
         <DataTable
           data={paginatedItems}
@@ -212,7 +212,7 @@ export default function CatalogPage() {
             action: { label: 'Ajouter un produit', onClick: () => console.log('Ajouter produit') },
           }}
         />
-        
+
         <Pagination
           currentPage={pagination.page}
           totalPages={Math.ceil(pagination.total / pagination.pageSize)}

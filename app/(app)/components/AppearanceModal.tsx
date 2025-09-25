@@ -18,7 +18,12 @@ export interface AppearanceData {
   animations: boolean;
 }
 
-export default function AppearanceModal({ isOpen, onClose, onSave, initialData }: AppearanceModalProps) {
+export default function AppearanceModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData,
+}: AppearanceModalProps) {
   const [formData, setFormData] = useState<AppearanceData>({
     theme: initialData?.theme || 'system',
     language: initialData?.language || 'fr',
@@ -88,7 +93,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
                   name="theme"
                   value={theme.value}
                   checked={formData.theme === theme.value}
-                  onChange={(e) => handleChange('theme', e.target.value)}
+                  onChange={e => handleChange('theme', e.target.value)}
                   className="sr-only"
                 />
                 <span className="text-2xl mb-2">{theme.icon}</span>
@@ -119,7 +124,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
                   name="language"
                   value={lang.value}
                   checked={formData.language === lang.value}
-                  onChange={(e) => handleChange('language', e.target.value)}
+                  onChange={e => handleChange('language', e.target.value)}
                   className="sr-only"
                 />
                 <span className="text-lg mr-3">{lang.flag}</span>
@@ -150,7 +155,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
                   name="fontSize"
                   value={size.value}
                   checked={formData.fontSize === size.value}
-                  onChange={(e) => handleChange('fontSize', e.target.value)}
+                  onChange={e => handleChange('fontSize', e.target.value)}
                   className="sr-only"
                 />
                 <div className="flex-1">
@@ -185,7 +190,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
                   name="accentColor"
                   value={color.value}
                   checked={formData.accentColor === color.value}
-                  onChange={(e) => handleChange('accentColor', e.target.value)}
+                  onChange={e => handleChange('accentColor', e.target.value)}
                   className="sr-only"
                 />
                 <div className={`w-8 h-8 rounded-full ${color.color} mb-2`}></div>
@@ -202,7 +207,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
             <input
               type="checkbox"
               checked={formData.sidebarCollapsed}
-              onChange={(e) => handleChange('sidebarCollapsed', e.target.checked)}
+              onChange={e => handleChange('sidebarCollapsed', e.target.checked)}
               className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded"
             />
             <span className="text-sm text-slate-700 dark:text-slate-300">
@@ -214,7 +219,7 @@ export default function AppearanceModal({ isOpen, onClose, onSave, initialData }
             <input
               type="checkbox"
               checked={formData.animations}
-              onChange={(e) => handleChange('animations', e.target.checked)}
+              onChange={e => handleChange('animations', e.target.checked)}
               className="mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-slate-300 rounded"
             />
             <span className="text-sm text-slate-700 dark:text-slate-300">

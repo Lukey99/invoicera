@@ -92,7 +92,9 @@ export default function useDeliveryNotifications() {
   const notifications = useMemo((): DeliveryNotifications => {
     const pendingCount = deliveries.filter(d => d.status === 'pending').length;
     const inTransitCount = deliveries.filter(d => d.status === 'in_transit').length;
-    const urgentCount = deliveries.filter(d => d.priority === 'high' && d.status !== 'delivered').length;
+    const urgentCount = deliveries.filter(
+      d => d.priority === 'high' && d.status !== 'delivered'
+    ).length;
     const totalCount = pendingCount + inTransitCount;
 
     // Trier par priorité et date de création
@@ -119,11 +121,7 @@ export default function useDeliveryNotifications() {
 
   const updateDeliveryStatus = (id: string, status: 'pending' | 'in_transit' | 'delivered') => {
     setDeliveries(prev =>
-      prev.map(d =>
-        d.id === id
-          ? { ...d, status, updatedAt: new Date().toISOString() }
-          : d
-      )
+      prev.map(d => (d.id === id ? { ...d, status, updatedAt: new Date().toISOString() } : d))
     );
   };
 

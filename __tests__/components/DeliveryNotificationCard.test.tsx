@@ -47,7 +47,12 @@ describe('DeliveryNotificationCard', () => {
     );
 
     const priorityBadge = screen.getByText('Élevée');
-    expect(priorityBadge).toHaveClass('text-red-600', 'dark:text-red-400', 'bg-red-100', 'dark:bg-red-900/30');
+    expect(priorityBadge).toHaveClass(
+      'text-red-600',
+      'dark:text-red-400',
+      'bg-red-100',
+      'dark:bg-red-900/30'
+    );
   });
 
   // The status badge has been removed in favor of a compact select only

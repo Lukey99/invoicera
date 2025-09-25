@@ -105,11 +105,13 @@ export default function DeliveryDetailsPage() {
 
   const handleStatusChange = async (newStatus: 'pending' | 'in_transit' | 'delivered') => {
     if (!delivery) return;
-    
+
     setSaving(true);
     try {
       await updateDeliveryStatus(delivery.id, newStatus);
-      setDelivery(prev => prev ? { ...prev, status: newStatus, updatedAt: new Date().toISOString() } : null);
+      setDelivery(prev =>
+        prev ? { ...prev, status: newStatus, updatedAt: new Date().toISOString() } : null
+      );
     } catch (error) {
       console.error('Erreur lors de la mise à jour du statut:', error);
     } finally {
@@ -119,13 +121,17 @@ export default function DeliveryDetailsPage() {
 
   const handleStockStatusChange = (itemId: string, newStatus: 'in_stock' | 'out_of_stock') => {
     if (!delivery) return;
-    
-    setDelivery(prev => prev ? {
-      ...prev,
-      items: prev.items.map(item => 
-        item.id === itemId ? { ...item, stockStatus: newStatus } : item
-      )
-    } : null);
+
+    setDelivery(prev =>
+      prev
+        ? {
+            ...prev,
+            items: prev.items.map(item =>
+              item.id === itemId ? { ...item, stockStatus: newStatus } : item
+            ),
+          }
+        : null
+    );
   };
 
   const getStatusColor = (status: string) => {
@@ -214,10 +220,7 @@ export default function DeliveryDetailsPage() {
 
   if (loading) {
     return (
-      <PageLayout
-        title="Chargement..."
-        description="Récupération des détails de la livraison"
-      >
+      <PageLayout title="Chargement..." description="Récupération des détails de la livraison">
         <div className="animate-pulse space-y-6">
           <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded w-1/3"></div>
           <div className="h-32 bg-slate-200 dark:bg-slate-700 rounded"></div>
@@ -229,10 +232,7 @@ export default function DeliveryDetailsPage() {
 
   if (!delivery) {
     return (
-      <PageLayout
-        title="Livraison introuvable"
-        description="La livraison demandée n'existe pas"
-      >
+      <PageLayout title="Livraison introuvable" description="La livraison demandée n'existe pas">
         <div className="text-center py-12">
           <div className="text-6xl mb-4">📦</div>
           <h2 className="text-2xl font-semibold text-slate-900 dark:text-white mb-2">
@@ -285,7 +285,7 @@ export default function DeliveryDetailsPage() {
       description={`Détails de la livraison pour ${delivery.clientName}`}
       backButton={{
         label: 'Retour aux livraisons',
-        onClick: () => router.push('/deliveries')
+        onClick: () => router.push('/deliveries'),
       }}
     >
       {/* Métriques */}
@@ -300,17 +300,21 @@ export default function DeliveryDetailsPage() {
           <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
             <div className="flex items-center justify-between mb-6">
               <div className="flex items-center gap-4">
-                <span className={`px-3 py-2 rounded-full text-sm font-medium ${getStatusColor(delivery.status)}`}>
+                <span
+                  className={`px-3 py-2 rounded-full text-sm font-medium ${getStatusColor(delivery.status)}`}
+                >
                   {getStatusLabel(delivery.status)}
                 </span>
-                <span className={`px-3 py-2 rounded-full text-sm font-medium ${getPriorityColor(delivery.priority)}`}>
+                <span
+                  className={`px-3 py-2 rounded-full text-sm font-medium ${getPriorityColor(delivery.priority)}`}
+                >
                   {getPriorityLabel(delivery.priority)}
                 </span>
               </div>
               <div className="flex items-center gap-3">
                 <Select
                   value={delivery.status}
-                  onChange={(e) => handleStatusChange(e.target.value as any)}
+                  onChange={e => handleStatusChange(e.target.value as any)}
                   disabled={saving}
                 >
                   <option value="pending">En attente</option>
@@ -322,19 +326,31 @@ export default function DeliveryDetailsPage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Référence</h3>
-                <p className="text-lg font-semibold text-slate-900 dark:text-white">{delivery.reference}</p>
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Référence
+                </h3>
+                <p className="text-lg font-semibold text-slate-900 dark:text-white">
+                  {delivery.reference}
+                </p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Client</h3>
-                <p className="text-lg font-semibold text-slate-900 dark:text-white">{delivery.clientName}</p>
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Client
+                </h3>
+                <p className="text-lg font-semibold text-slate-900 dark:text-white">
+                  {delivery.clientName}
+                </p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Email</h3>
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Email
+                </h3>
                 <p className="text-slate-900 dark:text-white">{delivery.clientEmail}</p>
               </div>
               <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Créée le</h3>
+                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Créée le
+                </h3>
                 <p className="text-slate-900 dark:text-white">{formatDate(delivery.createdAt)}</p>
               </div>
             </div>
@@ -360,23 +376,34 @@ export default function DeliveryDetailsPage() {
               <span>📦</span>Articles ({delivery.items.length})
             </h3>
             <div className="space-y-4">
-              {delivery.items.map((item) => (
-                <div key={item.id} className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg">
+              {delivery.items.map(item => (
+                <div
+                  key={item.id}
+                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
+                >
                   <div className="flex-1">
-                    <h4 className="font-medium text-slate-900 dark:text-white">{item.productName}</h4>
+                    <h4 className="font-medium text-slate-900 dark:text-white">
+                      {item.productName}
+                    </h4>
                     <div className="flex items-center gap-4 mt-2 text-sm text-slate-600 dark:text-slate-400">
                       <span>Quantité: {item.quantity}</span>
-                      <span>Prix unitaire: {item.unitPrice.toFixed(2)} {delivery.currency}</span>
-                      <span className="font-medium">Total: {item.totalPrice.toFixed(2)} {delivery.currency}</span>
+                      <span>
+                        Prix unitaire: {item.unitPrice.toFixed(2)} {delivery.currency}
+                      </span>
+                      <span className="font-medium">
+                        Total: {item.totalPrice.toFixed(2)} {delivery.currency}
+                      </span>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`px-2 py-1 rounded text-xs font-medium ${getStockStatusColor(item.stockStatus)}`}>
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-medium ${getStockStatusColor(item.stockStatus)}`}
+                    >
                       {getStockStatusLabel(item.stockStatus)}
                     </span>
                     <Select
                       value={item.stockStatus}
-                      onChange={(e) => handleStockStatusChange(item.id, e.target.value as any)}
+                      onChange={e => handleStockStatusChange(item.id, e.target.value as any)}
                       selectClassName="text-xs px-2 py-1"
                     >
                       <option value="in_stock">En stock</option>
@@ -399,18 +426,28 @@ export default function DeliveryDetailsPage() {
             <div className="space-y-3">
               {delivery.trackingNumber && (
                 <div>
-                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Numéro de suivi</h4>
-                  <p className="text-slate-900 dark:text-white font-mono">{delivery.trackingNumber}</p>
+                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                    Numéro de suivi
+                  </h4>
+                  <p className="text-slate-900 dark:text-white font-mono">
+                    {delivery.trackingNumber}
+                  </p>
                 </div>
               )}
               {delivery.estimatedDelivery && (
                 <div>
-                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Livraison estimée</h4>
-                  <p className="text-slate-900 dark:text-white">{formatDate(delivery.estimatedDelivery)}</p>
+                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                    Livraison estimée
+                  </h4>
+                  <p className="text-slate-900 dark:text-white">
+                    {formatDate(delivery.estimatedDelivery)}
+                  </p>
                 </div>
               )}
               <div>
-                <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Dernière mise à jour</h4>
+                <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
+                  Dernière mise à jour
+                </h4>
                 <p className="text-slate-900 dark:text-white">{formatDate(delivery.updatedAt)}</p>
               </div>
             </div>
@@ -423,7 +460,9 @@ export default function DeliveryDetailsPage() {
                 <span>🧾</span>Facture
               </h3>
               <div className="space-y-2">
-                <p className="text-slate-900 dark:text-white font-medium">{delivery.invoiceNumber}</p>
+                <p className="text-slate-900 dark:text-white font-medium">
+                  {delivery.invoiceNumber}
+                </p>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
                   Montant: {delivery.totalAmount.toFixed(2)} {delivery.currency}
                 </p>

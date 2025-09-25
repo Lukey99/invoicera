@@ -62,7 +62,7 @@ export default function DataTable<T>({
     <Table className={className}>
       <TableHeader>
         <TableRow>
-          {memoizedColumns.map(column => 
+          {memoizedColumns.map(column =>
             column.sortable && onSort ? (
               <SortableHeader
                 key={column.key}

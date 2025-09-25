@@ -7,11 +7,7 @@ export interface BackButtonProps {
   className?: string;
 }
 
-export default function BackButton({ 
-  onClick, 
-  label = 'Retour', 
-  className = '' 
-}: BackButtonProps) {
+export default function BackButton({ onClick, label = 'Retour', className = '' }: BackButtonProps) {
   return (
     <button
       onClick={onClick}
@@ -28,18 +24,13 @@ export default function BackButton({
       `}
       aria-label={label}
     >
-      <svg 
-        className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" 
-        fill="none" 
-        stroke="currentColor" 
+      <svg
+        className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5"
+        fill="none"
+        stroke="currentColor"
         viewBox="0 0 24 24"
       >
-        <path 
-          strokeLinecap="round" 
-          strokeLinejoin="round" 
-          strokeWidth={2} 
-          d="M15 19l-7-7 7-7" 
-        />
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
       </svg>
       <span className="text-sm font-medium">{label}</span>
     </button>

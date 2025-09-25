@@ -24,7 +24,12 @@ export interface WorkspaceData {
   };
 }
 
-export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }: WorkspaceModalProps) {
+export default function WorkspaceModal({
+  isOpen,
+  onClose,
+  onSave,
+  initialData,
+}: WorkspaceModalProps) {
   const [formData, setFormData] = useState<WorkspaceData>({
     name: initialData?.name || 'Demo Workspace',
     domain: initialData?.domain || 'invoicera.dev',
@@ -73,7 +78,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
   const handleAddressChange = (field: keyof WorkspaceData['address'], value: string) => {
     setFormData(prev => ({
       ...prev,
-      address: { ...prev.address, [field]: value }
+      address: { ...prev.address, [field]: value },
     }));
   };
 
@@ -109,7 +114,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
             <input
               type="text"
               value={formData.name}
-              onChange={(e) => handleChange('name', e.target.value)}
+              onChange={e => handleChange('name', e.target.value)}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.name ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -127,7 +132,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
             <input
               type="text"
               value={formData.domain}
-              onChange={(e) => handleChange('domain', e.target.value)}
+              onChange={e => handleChange('domain', e.target.value)}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.domain ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -146,7 +151,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
             </label>
             <Select
               value={formData.timezone}
-              onChange={(e) => handleChange('timezone', e.target.value)}
+              onChange={e => handleChange('timezone', e.target.value)}
             >
               {timezones.map(tz => (
                 <option key={tz.value} value={tz.value}>
@@ -162,7 +167,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
             </label>
             <Select
               value={formData.dateFormat}
-              onChange={(e) => handleChange('dateFormat', e.target.value)}
+              onChange={e => handleChange('dateFormat', e.target.value)}
             >
               {dateFormats.map(format => (
                 <option key={format.value} value={format.value}>
@@ -178,7 +183,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
             </label>
             <Select
               value={formData.currency}
-              onChange={(e) => handleChange('currency', e.target.value)}
+              onChange={e => handleChange('currency', e.target.value)}
             >
               {currencies.map(currency => (
                 <option key={currency.value} value={currency.value}>
@@ -190,7 +195,9 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
         </div>
 
         <div className="border-t border-slate-200 dark:border-slate-700 pt-4">
-          <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-4">Adresse de l'entreprise</h3>
+          <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-4">
+            Adresse de l'entreprise
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
@@ -199,7 +206,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
               <input
                 type="text"
                 value={formData.address.street}
-                onChange={(e) => handleAddressChange('street', e.target.value)}
+                onChange={e => handleAddressChange('street', e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
                 placeholder="123 Rue de la Paix"
               />
@@ -212,7 +219,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
               <input
                 type="text"
                 value={formData.address.city}
-                onChange={(e) => handleAddressChange('city', e.target.value)}
+                onChange={e => handleAddressChange('city', e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
                 placeholder="Paris"
               />
@@ -225,7 +232,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
               <input
                 type="text"
                 value={formData.address.postalCode}
-                onChange={(e) => handleAddressChange('postalCode', e.target.value)}
+                onChange={e => handleAddressChange('postalCode', e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
                 placeholder="75001"
               />
@@ -238,7 +245,7 @@ export default function WorkspaceModal({ isOpen, onClose, onSave, initialData }:
               <input
                 type="text"
                 value={formData.address.country}
-                onChange={(e) => handleAddressChange('country', e.target.value)}
+                onChange={e => handleAddressChange('country', e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
                 placeholder="France"
               />

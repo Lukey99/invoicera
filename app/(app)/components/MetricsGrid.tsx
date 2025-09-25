@@ -8,11 +8,7 @@ export interface MetricsGridProps {
   className?: string;
 }
 
-export default function MetricsGrid({ 
-  metrics, 
-  columns = 4, 
-  className = '' 
-}: MetricsGridProps) {
+export default function MetricsGrid({ metrics, columns = 4, className = '' }: MetricsGridProps) {
   const gridClasses = {
     2: 'grid-cols-1 md:grid-cols-2',
     3: 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
@@ -22,10 +18,7 @@ export default function MetricsGrid({
   return (
     <div className={`grid gap-6 ${gridClasses[columns]} ${className}`}>
       {metrics.map((metric, index) => (
-        <MetricCard
-          key={index}
-          {...metric}
-        />
+        <MetricCard key={index} {...metric} />
       ))}
     </div>
   );

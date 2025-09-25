@@ -21,7 +21,7 @@ export default function DashboardPage() {
 
   // Hook pour les notifications de livraison
   const { notifications, updateDeliveryStatus } = useDeliveryNotifications();
-  
+
   // Calculer les totaux pour la compatibilité
   const totalCount = notifications?.totalCount || 0;
   const urgentCount = notifications?.urgentCount || 0;
@@ -93,10 +93,7 @@ export default function DashboardPage() {
         icon: '🚚',
         color: totalCount > 0 ? ('orange' as const) : ('green' as const),
         trend: { value: 15, direction: 'up' as const },
-        description:
-          totalCount > 0
-            ? `${urgentCount} urgentes`
-            : 'Aucune livraison en cours',
+        description: totalCount > 0 ? `${urgentCount} urgentes` : 'Aucune livraison en cours',
       },
       {
         title: 'Clients actifs',
@@ -171,24 +168,24 @@ export default function DashboardPage() {
           {totalCount > 0 ? (
             <>
               {/* Grille horizontale compacte */}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-                    {notifications.notifications.slice(0, 6).map(notification => (
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+                {notifications.notifications.slice(0, 6).map(notification => (
                   <DeliveryNotificationCard
                     key={notification.id}
                     notification={notification}
-                        onUpdateStatus={updateDeliveryStatus}
+                    onUpdateStatus={updateDeliveryStatus}
                     onViewDetails={id => (window.location.href = `/deliveries/${id}`)}
                   />
                 ))}
               </div>
 
-                  {notifications.notifications.length > 6 && (
+              {notifications.notifications.length > 6 && (
                 <div className="text-center pt-3 mt-3 border-t border-slate-200 dark:border-slate-700">
                   <a
                     href="/deliveries"
                     className="text-sm text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium"
                   >
-                        +{notifications.notifications.length - 6} autres livraisons →
+                    +{notifications.notifications.length - 6} autres livraisons →
                   </a>
                 </div>
               )}

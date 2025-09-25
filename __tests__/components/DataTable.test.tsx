@@ -14,13 +14,7 @@ const mockColumns = [
 
 describe('DataTable', () => {
   it('renders table with data', () => {
-    render(
-      <DataTable
-        data={mockData}
-        columns={mockColumns}
-        loading={false}
-      />
-    );
+    render(<DataTable data={mockData} columns={mockColumns} loading={false} />);
 
     expect(screen.getByText('Name')).toBeInTheDocument();
     expect(screen.getByText('Status')).toBeInTheDocument();
@@ -47,13 +41,7 @@ describe('DataTable', () => {
   });
 
   it('renders loading state', () => {
-    render(
-      <DataTable
-        data={mockData}
-        columns={mockColumns}
-        loading={true}
-      />
-    );
+    render(<DataTable data={mockData} columns={mockColumns} loading={true} />);
 
     // Vérifier que le skeleton de chargement est affiché
     expect(screen.getByTestId('loading-skeleton')).toBeInTheDocument();

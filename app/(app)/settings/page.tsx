@@ -7,7 +7,7 @@ import type { ProfileData, StripeData, WorkspaceData, AppearanceData } from '../
 export default function SettingsPage() {
   // État des modales
   const [activeModal, setActiveModal] = useState<string | null>(null);
-  
+
   // État des données
   const [profileData, setProfileData] = useState<ProfileData>({
     email: 'demo@invoicera.dev',
@@ -56,7 +56,11 @@ export default function SettingsPage() {
       items: [
         { icon: '📧', label: 'Email', value: profileData.email },
         { icon: '🆔', label: 'ID Utilisateur', value: profileData.userId },
-        { icon: '👤', label: 'Nom complet', value: `${profileData.firstName} ${profileData.lastName}` },
+        {
+          icon: '👤',
+          label: 'Nom complet',
+          value: `${profileData.firstName} ${profileData.lastName}`,
+        },
         { icon: '🏢', label: 'Entreprise', value: profileData.company },
       ],
       action: 'Modifier le profil',
@@ -68,7 +72,11 @@ export default function SettingsPage() {
       color: 'from-purple-500 to-pink-600',
       items: [
         { icon: '🔑', label: 'Clé API', value: stripeData.apiKey },
-        { icon: '🌍', label: 'Mode', value: stripeData.mode === 'test' ? 'Test (Démo)' : 'Production' },
+        {
+          icon: '🌍',
+          label: 'Mode',
+          value: stripeData.mode === 'test' ? 'Test (Démo)' : 'Production',
+        },
         { icon: '💰', label: 'Devise', value: stripeData.currency },
         { icon: '🌐', label: 'Pays', value: stripeData.country },
       ],
@@ -93,9 +101,31 @@ export default function SettingsPage() {
       title: 'Apparence',
       color: 'from-amber-500 to-orange-600',
       items: [
-        { icon: '🌓', label: 'Thème', value: appearanceData.theme === 'system' ? 'Système (Auto)' : appearanceData.theme === 'light' ? 'Clair' : 'Sombre' },
-        { icon: '🔤', label: 'Langue', value: appearanceData.language === 'fr' ? 'Français' : 'English' },
-        { icon: '📏', label: 'Taille police', value: appearanceData.fontSize === 'small' ? 'Petit' : appearanceData.fontSize === 'large' ? 'Grand' : 'Moyen' },
+        {
+          icon: '🌓',
+          label: 'Thème',
+          value:
+            appearanceData.theme === 'system'
+              ? 'Système (Auto)'
+              : appearanceData.theme === 'light'
+                ? 'Clair'
+                : 'Sombre',
+        },
+        {
+          icon: '🔤',
+          label: 'Langue',
+          value: appearanceData.language === 'fr' ? 'Français' : 'English',
+        },
+        {
+          icon: '📏',
+          label: 'Taille police',
+          value:
+            appearanceData.fontSize === 'small'
+              ? 'Petit'
+              : appearanceData.fontSize === 'large'
+                ? 'Grand'
+                : 'Moyen',
+        },
         { icon: '🎨', label: 'Couleur accent', value: appearanceData.accentColor },
       ],
       action: 'Personnaliser',
@@ -153,7 +183,7 @@ export default function SettingsPage() {
       <ProfileModal
         isOpen={activeModal === 'profile'}
         onClose={() => setActiveModal(null)}
-        onSave={(data) => {
+        onSave={data => {
           setProfileData(data);
           setActiveModal(null);
         }}
@@ -163,7 +193,7 @@ export default function SettingsPage() {
       <StripeModal
         isOpen={activeModal === 'stripe'}
         onClose={() => setActiveModal(null)}
-        onSave={(data) => {
+        onSave={data => {
           setStripeData(data);
           setActiveModal(null);
         }}
@@ -173,7 +203,7 @@ export default function SettingsPage() {
       <WorkspaceModal
         isOpen={activeModal === 'workspace'}
         onClose={() => setActiveModal(null)}
-        onSave={(data) => {
+        onSave={data => {
           setWorkspaceData(data);
           setActiveModal(null);
         }}
@@ -183,7 +213,7 @@ export default function SettingsPage() {
       <AppearanceModal
         isOpen={activeModal === 'appearance'}
         onClose={() => setActiveModal(null)}
-        onSave={(data) => {
+        onSave={data => {
           setAppearanceData(data);
           setActiveModal(null);
         }}

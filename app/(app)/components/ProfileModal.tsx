@@ -74,7 +74,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData }: P
             <input
               type="text"
               value={formData.firstName}
-              onChange={(e) => handleChange('firstName', e.target.value)}
+              onChange={e => handleChange('firstName', e.target.value)}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.firstName ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -92,7 +92,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData }: P
             <input
               type="text"
               value={formData.lastName}
-              onChange={(e) => handleChange('lastName', e.target.value)}
+              onChange={e => handleChange('lastName', e.target.value)}
               className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
                 errors.lastName ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
               } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -111,7 +111,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData }: P
           <input
             type="email"
             value={formData.email}
-            onChange={(e) => handleChange('email', e.target.value)}
+            onChange={e => handleChange('email', e.target.value)}
             className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
               errors.email ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
             } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -129,7 +129,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData }: P
           <input
             type="text"
             value={formData.userId}
-            onChange={(e) => handleChange('userId', e.target.value)}
+            onChange={e => handleChange('userId', e.target.value)}
             className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all ${
               errors.userId ? 'border-red-500' : 'border-slate-300 dark:border-slate-600'
             } bg-white dark:bg-slate-700 text-slate-900 dark:text-white`}
@@ -147,7 +147,7 @@ export default function ProfileModal({ isOpen, onClose, onSave, initialData }: P
           <input
             type="text"
             value={formData.company}
-            onChange={(e) => handleChange('company', e.target.value)}
+            onChange={e => handleChange('company', e.target.value)}
             className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all bg-white dark:bg-slate-700 text-slate-900 dark:text-white"
             placeholder="Nom de votre entreprise"
           />

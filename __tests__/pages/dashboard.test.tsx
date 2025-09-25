@@ -52,7 +52,7 @@ describe('DashboardPage', () => {
     render(<DashboardPage />);
 
     expect(screen.getByText('Dashboard')).toBeInTheDocument();
-    expect(screen.getByText('Vue d\'overview de votre activité')).toBeInTheDocument();
+    expect(screen.getByText("Vue d'overview de votre activité")).toBeInTheDocument();
   });
 
   it('displays all metric cards', () => {
@@ -73,11 +73,11 @@ describe('DashboardPage', () => {
     expect(screen.getByText('LIV-2025-0101-002')).toBeInTheDocument();
   });
 
-  it('displays today\'s tasks section', () => {
+  it("displays today's tasks section", () => {
     render(<DashboardPage />);
 
     // Vérifier que la section des tâches est présente
-    expect(screen.getByText('À faire aujourd\'hui')).toBeInTheDocument();
+    expect(screen.getByText("À faire aujourd'hui")).toBeInTheDocument();
   });
 
   it('handles delivery status updates', async () => {
@@ -98,7 +98,7 @@ describe('DashboardPage', () => {
     // Vérifier que les cartes de livraison sont cliquables
     const deliveryCard = screen.getByText('LIV-2025-0101-001').closest('div');
     expect(deliveryCard).toBeInTheDocument();
-    
+
     // Simuler un clic sur la carte
     fireEvent.click(deliveryCard!);
   });
@@ -110,7 +110,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('€8,420')).toBeInTheDocument(); // Revenus ce mois
     expect(screen.getByText('24/30')).toBeInTheDocument(); // Factures payées
     expect(screen.getByText('156')).toBeInTheDocument(); // Clients actifs
-    
+
     // Pour les livraisons en cours, vérifier qu'il y a au moins un "2" (peut être dans les métriques ou les tâches)
     const elementsWith2 = screen.getAllByText('2');
     expect(elementsWith2.length).toBeGreaterThan(0);

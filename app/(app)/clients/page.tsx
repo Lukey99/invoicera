@@ -147,21 +147,21 @@ export default function ClientsPage() {
   );
 
   return (
-        <PageLayout
-          title="Clients"
-          description="Gérez votre base de clients"
-          stats={{ label: 'client' + (clients.length > 1 ? 's' : ''), value: clients.length }}
-          actions={
-            <button className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
-              + Nouveau client
-            </button>
-          }
-        >
+    <PageLayout
+      title="Clients"
+      description="Gérez votre base de clients"
+      stats={{ label: 'client' + (clients.length > 1 ? 's' : ''), value: clients.length }}
+      actions={
+        <button className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+          + Nouveau client
+        </button>
+      }
+    >
       {/* Métriques clients */}
       <div className="mb-6">
         <MetricsGrid metrics={clientMetrics} columns={4} />
       </div>
-      
+
       {/* Barre de recherche */}
       <div className="mb-6">
         <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
@@ -170,11 +170,11 @@ export default function ClientsPage() {
             type="text"
             placeholder="Nom, email..."
             className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            onChange={(e) => handleSearch(e.target.value)}
+            onChange={e => handleSearch(e.target.value)}
           />
         </div>
       </div>
-      
+
       <div className="space-y-4">
         <DataTable
           data={paginatedClients}
@@ -189,7 +189,7 @@ export default function ClientsPage() {
             action: { label: 'Ajouter un client', onClick: () => console.log('Ajouter client') },
           }}
         />
-        
+
         <Pagination
           currentPage={pagination.page}
           totalPages={Math.ceil(pagination.total / pagination.pageSize)}

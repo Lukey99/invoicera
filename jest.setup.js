@@ -30,8 +30,6 @@ jest.mock('next/link', () => {
   };
 });
 
-
-
 // Global test utilities
 global.ResizeObserver = jest.fn().mockImplementation(() => ({
   observe: jest.fn(),

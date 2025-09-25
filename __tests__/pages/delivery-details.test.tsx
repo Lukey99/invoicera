@@ -62,7 +62,9 @@ describe('DeliveryDetailsPage', () => {
       expect(screen.getByText('Acme Corp')).toBeInTheDocument();
       expect(screen.getByText('contact@acme.com')).toBeInTheDocument();
       expect(screen.getByText('123 Rue de la Paix')).toBeInTheDocument();
-      expect(screen.getByText('Livraison urgente - Client VIP. Appeler avant livraison.')).toBeInTheDocument();
+      expect(
+        screen.getByText('Livraison urgente - Client VIP. Appeler avant livraison.')
+      ).toBeInTheDocument();
     });
   });
 
