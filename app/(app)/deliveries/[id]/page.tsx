@@ -2,7 +2,8 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import PageLayout from '../../components/PageLayout';
-import { MetricsGrid, Select } from '../../components';
+import { BackButton } from '../../components';
+import { HeroSection, MetricsGrid, DeliveryDetails } from '../../components/DetailPage';
 import useDeliveryNotifications from '../../hooks/useDeliveryNotifications';
 
 type DeliveryItem = {
@@ -134,6 +135,10 @@ export default function DeliveryDetailsPage() {
     );
   };
 
+  const handleViewInvoice = (invoiceId: string) => {
+    router.push(`/stripe/invoices/${invoiceId}`);
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'pending':
@@ -257,25 +262,33 @@ export default function DeliveryDetailsPage() {
       title: 'Montant total',
       value: `${delivery.totalAmount.toFixed(2)} ${delivery.currency}`,
       icon: '💰',
-      color: 'green' as const,
+      gradient: 'from-emerald-500 via-green-500 to-teal-500',
+      bgGradient: 'from-emerald-50 via-green-50 to-teal-50',
+      darkBgGradient: 'from-emerald-900/20 via-green-900/20 to-teal-900/20',
     },
     {
       title: 'Articles',
       value: delivery.items.length.toString(),
       icon: '📦',
-      color: 'blue' as const,
+      gradient: 'from-blue-500 via-indigo-500 to-purple-500',
+      bgGradient: 'from-blue-50 via-indigo-50 to-purple-50',
+      darkBgGradient: 'from-blue-900/20 via-indigo-900/20 to-purple-900/20',
     },
     {
       title: 'En stock',
       value: delivery.items.filter(item => item.stockStatus === 'in_stock').length.toString(),
       icon: '✅',
-      color: 'green' as const,
+      gradient: 'from-green-500 via-emerald-500 to-teal-500',
+      bgGradient: 'from-green-50 via-emerald-50 to-teal-50',
+      darkBgGradient: 'from-green-900/20 via-emerald-900/20 to-teal-900/20',
     },
     {
       title: 'Rupture',
       value: delivery.items.filter(item => item.stockStatus === 'out_of_stock').length.toString(),
       icon: '❌',
-      color: 'red' as const,
+      gradient: 'from-red-500 via-rose-500 to-pink-500',
+      bgGradient: 'from-red-50 via-rose-50 to-pink-50',
+      darkBgGradient: 'from-red-900/20 via-rose-900/20 to-pink-900/20',
     },
   ];
 
@@ -288,207 +301,47 @@ export default function DeliveryDetailsPage() {
         onClick: () => router.push('/deliveries'),
       }}
     >
+      {/* Hero Section avec métriques */}
+      <HeroSection
+        icon="🚚"
+        title={delivery.reference}
+        subtitle={delivery.clientName}
+        amount={`${delivery.totalAmount.toFixed(2)} ${delivery.currency}`}
+        amountLabel="Montant total"
+        badges={
+          <div className="flex items-center gap-3">
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-bold ${getStatusColor(delivery.status)}`}
+            >
+              {getStatusLabel(delivery.status)}
+            </span>
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-bold ${getPriorityColor(delivery.priority)}`}
+            >
+              {getPriorityLabel(delivery.priority)}
+            </span>
+          </div>
+        }
+      />
+
       {/* Métriques */}
-      <section className="mb-8">
-        <MetricsGrid metrics={metrics} columns={4} />
-      </section>
+      <MetricsGrid metrics={metrics} columns={4} className="mb-12" />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Informations principales */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Statut et actions */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <div className="flex items-center gap-4">
-                <span
-                  className={`px-3 py-2 rounded-full text-sm font-medium ${getStatusColor(delivery.status)}`}
-                >
-                  {getStatusLabel(delivery.status)}
-                </span>
-                <span
-                  className={`px-3 py-2 rounded-full text-sm font-medium ${getPriorityColor(delivery.priority)}`}
-                >
-                  {getPriorityLabel(delivery.priority)}
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <Select
-                  value={delivery.status}
-                  onChange={e => handleStatusChange(e.target.value as any)}
-                  disabled={saving}
-                >
-                  <option value="pending">En attente</option>
-                  <option value="in_transit">En transit</option>
-                  <option value="delivered">Livré</option>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Référence
-                </h3>
-                <p className="text-lg font-semibold text-slate-900 dark:text-white">
-                  {delivery.reference}
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Client
-                </h3>
-                <p className="text-lg font-semibold text-slate-900 dark:text-white">
-                  {delivery.clientName}
-                </p>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Email
-                </h3>
-                <p className="text-slate-900 dark:text-white">{delivery.clientEmail}</p>
-              </div>
-              <div>
-                <h3 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Créée le
-                </h3>
-                <p className="text-slate-900 dark:text-white">{formatDate(delivery.createdAt)}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Adresse de livraison */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <span>📍</span>Adresse de livraison
-            </h3>
-            <div className="space-y-2">
-              <p className="text-slate-900 dark:text-white">{delivery.address.street}</p>
-              <p className="text-slate-900 dark:text-white">
-                {delivery.address.postalCode} {delivery.address.city}
-              </p>
-              <p className="text-slate-900 dark:text-white">{delivery.address.country}</p>
-            </div>
-          </div>
-
-          {/* Articles */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <span>📦</span>Articles ({delivery.items.length})
-            </h3>
-            <div className="space-y-4">
-              {delivery.items.map(item => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg"
-                >
-                  <div className="flex-1">
-                    <h4 className="font-medium text-slate-900 dark:text-white">
-                      {item.productName}
-                    </h4>
-                    <div className="flex items-center gap-4 mt-2 text-sm text-slate-600 dark:text-slate-400">
-                      <span>Quantité: {item.quantity}</span>
-                      <span>
-                        Prix unitaire: {item.unitPrice.toFixed(2)} {delivery.currency}
-                      </span>
-                      <span className="font-medium">
-                        Total: {item.totalPrice.toFixed(2)} {delivery.currency}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`px-2 py-1 rounded text-xs font-medium ${getStockStatusColor(item.stockStatus)}`}
-                    >
-                      {getStockStatusLabel(item.stockStatus)}
-                    </span>
-                    <Select
-                      value={item.stockStatus}
-                      onChange={e => handleStockStatusChange(item.id, e.target.value as any)}
-                      selectClassName="text-xs px-2 py-1"
-                    >
-                      <option value="in_stock">En stock</option>
-                      <option value="out_of_stock">Rupture</option>
-                    </Select>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Informations secondaires */}
-        <div className="space-y-6">
-          {/* Informations de suivi */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-            <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-              <span>🚚</span>Suivi
-            </h3>
-            <div className="space-y-3">
-              {delivery.trackingNumber && (
-                <div>
-                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                    Numéro de suivi
-                  </h4>
-                  <p className="text-slate-900 dark:text-white font-mono">
-                    {delivery.trackingNumber}
-                  </p>
-                </div>
-              )}
-              {delivery.estimatedDelivery && (
-                <div>
-                  <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                    Livraison estimée
-                  </h4>
-                  <p className="text-slate-900 dark:text-white">
-                    {formatDate(delivery.estimatedDelivery)}
-                  </p>
-                </div>
-              )}
-              <div>
-                <h4 className="text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">
-                  Dernière mise à jour
-                </h4>
-                <p className="text-slate-900 dark:text-white">{formatDate(delivery.updatedAt)}</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Facture associée */}
-          {delivery.invoiceNumber && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span>🧾</span>Facture
-              </h3>
-              <div className="space-y-2">
-                <p className="text-slate-900 dark:text-white font-medium">
-                  {delivery.invoiceNumber}
-                </p>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Montant: {delivery.totalAmount.toFixed(2)} {delivery.currency}
-                </p>
-                <button
-                  onClick={() => router.push(`/stripe/invoices/${delivery.invoiceId}`)}
-                  className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 text-sm font-medium"
-                >
-                  Voir la facture →
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Notes */}
-          {delivery.notes && (
-            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
-                <span>📝</span>Notes
-              </h3>
-              <p className="text-slate-900 dark:text-white text-sm leading-relaxed">
-                {delivery.notes}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
+      {/* Détails de la livraison */}
+      <DeliveryDetails
+        delivery={delivery}
+        onStatusChange={handleStatusChange}
+        onStockStatusChange={handleStockStatusChange}
+        onViewInvoice={handleViewInvoice}
+        formatDate={formatDate}
+        getStatusColor={getStatusColor}
+        getStatusLabel={getStatusLabel}
+        getPriorityColor={getPriorityColor}
+        getPriorityLabel={getPriorityLabel}
+        getStockStatusColor={getStockStatusColor}
+        getStockStatusLabel={getStockStatusLabel}
+        saving={saving}
+      />
     </PageLayout>
   );
 }

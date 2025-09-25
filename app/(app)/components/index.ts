@@ -57,3 +57,6 @@ export { default as MetricsGrid } from './MetricsGrid';
 // Composants de livraison
 export { default as DeliveryCreationModal } from './DeliveryCreationModal';
 export { default as DeliveryNotificationCard } from './DeliveryNotificationCard';
+
+// Composants de pages de détails
+export * from './DetailPage';

@@ -2,9 +2,10 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import PageLayout from '../../../components/PageLayout';
-import { MetricsGrid, Select, BackButton } from '../../../components';
-import StatusPill from '../../../components/StatusPill';
+import { BackButton } from '../../../components';
+import { HeroSection, MetricsGrid, InvoiceDetails } from '../../../components/DetailPage';
 import { useToast } from '../../../hooks/useToast';
+import StatusPill from '../../../components/StatusPill';
 
 type Invoice = {
   id: string;
@@ -45,7 +46,6 @@ export default function InvoiceDetailsPage() {
   const { addToast } = useToast();
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState('');
 
   useEffect(() => {
     // Simuler le chargement des données
@@ -113,6 +113,25 @@ export default function InvoiceDetailsPage() {
     router.push('/stripe/invoices');
   };
 
+  const handleDownloadPDF = () => {
+    addToast('info', 'Téléchargement du PDF en cours...');
+  };
+
+  const handleSendEmail = () => {
+    addToast('info', "Envoi de l'email en cours...");
+  };
+
+  const handleDuplicate = () => {
+    addToast('info', 'Duplication de la facture...');
+  };
+
+  const handleMarkAsPaid = () => {
+    if (invoice) {
+      setInvoice({ ...invoice, status: 'paid', paidAt: new Date().toISOString() });
+      addToast('success', 'Facture marquée comme payée');
+    }
+  };
+
   const formatCurrency = (amount: number) => {
     return (amount / 100).toFixed(2) + ' €';
   };
@@ -161,15 +180,15 @@ export default function InvoiceDetailsPage() {
     );
   }
 
-  // Métriques de la facture
+  // Métriques de la facture avec design époustouflant
   const invoiceMetrics = [
     {
       title: 'Montant total',
       value: formatCurrency(invoice.total),
-      change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '💰',
-      color: 'green' as const,
-      trend: { value: 0, direction: 'stable' as const },
+      gradient: 'from-emerald-500 via-green-500 to-teal-500',
+      bgGradient: 'from-emerald-50 via-green-50 to-teal-50',
+      darkBgGradient: 'from-emerald-900/20 via-green-900/20 to-teal-900/20',
       description: 'Montant de la facture',
     },
     {
@@ -180,33 +199,43 @@ export default function InvoiceDetailsPage() {
           : invoice.status === 'open'
             ? 'En attente'
             : 'Brouillon',
-      change: { value: 0, type: 'neutral' as const, period: '' },
       icon: invoice.status === 'paid' ? '✅' : invoice.status === 'open' ? '⏳' : '📝',
-      color:
+      gradient:
         invoice.status === 'paid'
-          ? ('green' as const)
+          ? 'from-green-500 via-emerald-500 to-teal-500'
           : invoice.status === 'open'
-            ? ('orange' as const)
-            : ('blue' as const),
-      trend: { value: 0, direction: 'stable' as const },
+            ? 'from-orange-500 via-amber-500 to-yellow-500'
+            : 'from-blue-500 via-indigo-500 to-purple-500',
+      bgGradient:
+        invoice.status === 'paid'
+          ? 'from-green-50 via-emerald-50 to-teal-50'
+          : invoice.status === 'open'
+            ? 'from-orange-50 via-amber-50 to-yellow-50'
+            : 'from-blue-50 via-indigo-50 to-purple-50',
+      darkBgGradient:
+        invoice.status === 'paid'
+          ? 'from-green-900/20 via-emerald-900/20 to-teal-900/20'
+          : invoice.status === 'open'
+            ? 'from-orange-900/20 via-amber-900/20 to-yellow-900/20'
+            : 'from-blue-900/20 via-indigo-900/20 to-purple-900/20',
       description: 'État actuel',
     },
     {
       title: 'Date de création',
       value: formatDate(invoice.createdAt),
-      change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '📅',
-      color: 'blue' as const,
-      trend: { value: 0, direction: 'stable' as const },
+      gradient: 'from-blue-500 via-indigo-500 to-purple-500',
+      bgGradient: 'from-blue-50 via-indigo-50 to-purple-50',
+      darkBgGradient: 'from-blue-900/20 via-indigo-900/20 to-purple-900/20',
       description: "Date d'émission",
     },
     {
       title: 'Échéance',
       value: invoice.dueDate ? formatDate(invoice.dueDate) : 'N/A',
-      change: { value: 0, type: 'neutral' as const, period: '' },
       icon: '⏰',
-      color: 'purple' as const,
-      trend: { value: 0, direction: 'stable' as const },
+      gradient: 'from-purple-500 via-pink-500 to-rose-500',
+      bgGradient: 'from-purple-50 via-pink-50 to-purple-50',
+      darkBgGradient: 'from-purple-900/20 via-pink-900/20 to-rose-900/20',
       description: 'Date limite de paiement',
     },
   ];
@@ -217,216 +246,30 @@ export default function InvoiceDetailsPage() {
       description={`Détails de la facture pour ${invoice.customer}`}
       backButton={{ label: 'Retour aux factures', onClick: handleBack }}
     >
-      {/* Métriques de la facture */}
-      <div className="mb-6">
-        <MetricsGrid metrics={invoiceMetrics} columns={4} />
-      </div>
+      {/* Hero Section avec métriques */}
+      <HeroSection
+        icon="🧾"
+        title={invoice.number || ''}
+        subtitle={invoice.customer}
+        amount={formatCurrency(invoice.total)}
+        amountLabel="Montant total"
+        badges={<StatusPill status={invoice.status} />}
+      />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Informations principales */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Détails de la facture */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold text-slate-900 dark:text-white">
-                Détails de la facture
-              </h2>
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-slate-500 dark:text-slate-400">Statut:</span>
-                <StatusPill status={invoice.status} />
-              </div>
-            </div>
+      {/* Métriques */}
+      <MetricsGrid metrics={invoiceMetrics} columns={4} className="mb-12" />
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Numéro de facture
-                </label>
-                <p className="text-slate-900 dark:text-white font-mono">{invoice.number}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Date de création
-                </label>
-                <p className="text-slate-900 dark:text-white">{formatDate(invoice.createdAt)}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Date d'échéance
-                </label>
-                <p className="text-slate-900 dark:text-white">
-                  {invoice.dueDate ? formatDate(invoice.dueDate) : 'Non définie'}
-                </p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Date de paiement
-                </label>
-                <p className="text-slate-900 dark:text-white">
-                  {invoice.paidAt ? formatDate(invoice.paidAt) : 'Non payée'}
-                </p>
-              </div>
-            </div>
-
-            {invoice.description && (
-              <div className="mt-4">
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Description
-                </label>
-                <p className="text-slate-900 dark:text-white">{invoice.description}</p>
-              </div>
-            )}
-          </div>
-
-          {/* Articles de la facture */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-6">Articles</h2>
-            <div className="overflow-x-auto">
-              <table className="w-full">
-                <thead>
-                  <tr className="border-b border-slate-200 dark:border-slate-700">
-                    <th className="text-left py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
-                      Description
-                    </th>
-                    <th className="text-center py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
-                      Quantité
-                    </th>
-                    <th className="text-right py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
-                      Prix unitaire
-                    </th>
-                    <th className="text-right py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
-                      Total
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {invoice.items.map(item => (
-                    <tr key={item.id} className="border-b border-slate-100 dark:border-slate-700">
-                      <td className="py-3 px-4 text-slate-900 dark:text-white">
-                        {item.description}
-                      </td>
-                      <td className="py-3 px-4 text-center text-slate-900 dark:text-white">
-                        {item.quantity}
-                      </td>
-                      <td className="py-3 px-4 text-right text-slate-900 dark:text-white">
-                        {formatCurrency(item.unitPrice)}
-                      </td>
-                      <td className="py-3 px-4 text-right font-medium text-slate-900 dark:text-white">
-                        {formatCurrency(item.total)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t-2 border-slate-200 dark:border-slate-600">
-                    <td
-                      colSpan={3}
-                      className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-white"
-                    >
-                      Total
-                    </td>
-                    <td className="py-3 px-4 text-right font-bold text-lg text-slate-900 dark:text-white">
-                      {formatCurrency(invoice.total)}
-                    </td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          </div>
-        </div>
-
-        {/* Informations client et paiement */}
-        <div className="space-y-6">
-          {/* Informations client */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">Client</h2>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Nom
-                </label>
-                <p className="text-slate-900 dark:text-white">{invoice.customerInfo.name}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Email
-                </label>
-                <p className="text-slate-900 dark:text-white">{invoice.customerInfo.email}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Adresse
-                </label>
-                <p className="text-slate-900 dark:text-white">
-                  {invoice.customerInfo.address}
-                  <br />
-                  {invoice.customerInfo.postalCode} {invoice.customerInfo.city}
-                  <br />
-                  {invoice.customerInfo.country}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Informations de paiement */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">Paiement</h2>
-            <div className="space-y-3">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Méthode
-                </label>
-                <p className="text-slate-900 dark:text-white capitalize">
-                  {invoice.paymentInfo.method === 'card'
-                    ? 'Carte bancaire'
-                    : invoice.paymentInfo.method}
-                </p>
-              </div>
-              {invoice.paymentInfo.transactionId && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Transaction ID
-                  </label>
-                  <p className="text-slate-900 dark:text-white font-mono text-sm">
-                    {invoice.paymentInfo.transactionId}
-                  </p>
-                </div>
-              )}
-              {invoice.paymentInfo.last4 && (
-                <div>
-                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">
-                    Derniers 4 chiffres
-                  </label>
-                  <p className="text-slate-900 dark:text-white font-mono">
-                    •••• {invoice.paymentInfo.last4}
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Actions */}
-          <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-6">
-            <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-4">Actions</h2>
-            <div className="space-y-3">
-              <button className="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
-                Télécharger PDF
-              </button>
-              <button className="w-full px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors">
-                Envoyer par email
-              </button>
-              <button className="w-full px-4 py-2 bg-slate-600 hover:bg-slate-700 text-white rounded-lg transition-colors">
-                Dupliquer
-              </button>
-              {invoice.status !== 'paid' && (
-                <button className="w-full px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors">
-                  Marquer comme payée
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Détails de la facture */}
+      <InvoiceDetails
+        invoice={invoice}
+        onStatusChange={handleStatusChange}
+        onDownloadPDF={handleDownloadPDF}
+        onSendEmail={handleSendEmail}
+        onDuplicate={handleDuplicate}
+        onMarkAsPaid={handleMarkAsPaid}
+        formatCurrency={formatCurrency}
+        formatDate={formatDate}
+      />
     </PageLayout>
   );
 }

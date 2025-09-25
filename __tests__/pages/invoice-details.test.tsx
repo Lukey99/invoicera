@@ -59,7 +59,7 @@ describe('InvoiceDetailsPage', () => {
     render(<InvoiceDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Montant total')).toBeInTheDocument();
+      expect(screen.getAllByText('Montant total')).toHaveLength(2);
       expect(screen.getByText('Statut')).toBeInTheDocument();
       expect(screen.getAllByText('Date de création')).toHaveLength(2);
       expect(screen.getByText('Échéance')).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe('InvoiceDetailsPage', () => {
     render(<InvoiceDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
+      expect(screen.getAllByText('INV-2025-001')).toHaveLength(2);
       expect(screen.getByText('Services de développement web et maintenance')).toBeInTheDocument();
     });
   });
@@ -89,7 +89,7 @@ describe('InvoiceDetailsPage', () => {
     render(<InvoiceDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Acme Corp')).toBeInTheDocument();
+      expect(screen.getAllByText('Acme Corp')).toHaveLength(2);
       expect(screen.getByText('contact@acme.com')).toBeInTheDocument();
       expect(screen.getByText(/123 Rue de la Paix/)).toBeInTheDocument();
     });
@@ -109,9 +109,9 @@ describe('InvoiceDetailsPage', () => {
     render(<InvoiceDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Télécharger PDF')).toBeInTheDocument();
-      expect(screen.getByText('Envoyer par email')).toBeInTheDocument();
-      expect(screen.getByText('Dupliquer')).toBeInTheDocument();
+      expect(screen.getByText('📄 Télécharger PDF')).toBeInTheDocument();
+      expect(screen.getByText('📧 Envoyer par email')).toBeInTheDocument();
+      expect(screen.getByText('📋 Dupliquer')).toBeInTheDocument();
     });
   });
 

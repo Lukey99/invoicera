@@ -59,7 +59,7 @@ describe('DeliveryDetailsPage', () => {
     render(<DeliveryDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Acme Corp')).toBeInTheDocument();
+      expect(screen.getAllByText('Acme Corp')).toHaveLength(2);
       expect(screen.getByText('contact@acme.com')).toBeInTheDocument();
       expect(screen.getByText('123 Rue de la Paix')).toBeInTheDocument();
       expect(
@@ -115,7 +115,7 @@ describe('DeliveryDetailsPage', () => {
     render(<DeliveryDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('2869.93 EUR')).toBeInTheDocument();
+      expect(screen.getAllByText('2869.93 EUR')).toHaveLength(2);
     });
   });
 
@@ -123,7 +123,7 @@ describe('DeliveryDetailsPage', () => {
     render(<DeliveryDetailsPage />);
 
     await waitFor(() => {
-      expect(screen.getByText('Facture')).toBeInTheDocument();
+      expect(screen.getAllByText('Facture')).toHaveLength(2);
       expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
     });
   });
