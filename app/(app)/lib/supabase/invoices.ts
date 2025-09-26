@@ -55,11 +55,7 @@ export class InvoiceService {
 
   // Récupérer une facture par ID
   static async getById(id: string): Promise<Invoice | null> {
-    const { data, error } = await supabase
-      .from('invoices')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('invoices').select('*').eq('id', id).single();
 
     if (error) {
       console.error('Erreur lors de la récupération de la facture:', error);
@@ -71,11 +67,7 @@ export class InvoiceService {
 
   // Créer une nouvelle facture
   static async create(invoiceData: CreateInvoiceData): Promise<Invoice> {
-    const { data, error } = await supabase
-      .from('invoices')
-      .insert([invoiceData])
-      .select()
-      .single();
+    const { data, error } = await supabase.from('invoices').insert([invoiceData]).select().single();
 
     if (error) {
       console.error('Erreur lors de la création de la facture:', error);
@@ -104,10 +96,7 @@ export class InvoiceService {
 
   // Supprimer une facture
   static async delete(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('invoices')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('invoices').delete().eq('id', id);
 
     if (error) {
       console.error('Erreur lors de la suppression de la facture:', error);

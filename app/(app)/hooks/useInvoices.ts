@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { InvoiceService, Invoice, CreateInvoiceData, UpdateInvoiceData } from '../lib/supabase/invoices';
+import {
+  InvoiceService,
+  Invoice,
+  CreateInvoiceData,
+  UpdateInvoiceData,
+} from '../lib/supabase/invoices';
 
 export interface UseInvoicesReturn {
   invoices: Invoice[];
@@ -48,27 +53,30 @@ export function useInvoices(): UseInvoicesReturn {
       setInvoices(prev => [newInvoice, ...prev]);
       return newInvoice;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la création de la facture';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la création de la facture';
       setError(errorMessage);
       throw err;
     }
   }, []);
 
   // Mettre à jour une facture
-  const updateInvoice = useCallback(async (id: string, data: UpdateInvoiceData): Promise<Invoice> => {
-    try {
-      setError(null);
-      const updatedInvoice = await InvoiceService.update(id, data);
-      setInvoices(prev => prev.map(invoice => 
-        invoice.id === id ? updatedInvoice : invoice
-      ));
-      return updatedInvoice;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la facture';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const updateInvoice = useCallback(
+    async (id: string, data: UpdateInvoiceData): Promise<Invoice> => {
+      try {
+        setError(null);
+        const updatedInvoice = await InvoiceService.update(id, data);
+        setInvoices(prev => prev.map(invoice => (invoice.id === id ? updatedInvoice : invoice)));
+        return updatedInvoice;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la facture';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   // Supprimer une facture
   const deleteInvoice = useCallback(async (id: string): Promise<void> => {
@@ -77,7 +85,8 @@ export function useInvoices(): UseInvoicesReturn {
       await InvoiceService.delete(id);
       setInvoices(prev => prev.filter(invoice => invoice.id !== id));
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la suppression de la facture';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la suppression de la facture';
       setError(errorMessage);
       throw err;
     }
@@ -89,7 +98,8 @@ export function useInvoices(): UseInvoicesReturn {
       setError(null);
       return await InvoiceService.getById(id);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération de la facture';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération de la facture';
       setError(errorMessage);
       return null;
     }
@@ -101,7 +111,8 @@ export function useInvoices(): UseInvoicesReturn {
       setError(null);
       return await InvoiceService.getPaid();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des factures payées';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération des factures payées';
       setError(errorMessage);
       return [];
     }
@@ -113,7 +124,10 @@ export function useInvoices(): UseInvoicesReturn {
       setError(null);
       return await InvoiceService.getWithoutDelivery();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des factures sans livraison';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des factures sans livraison';
       setError(errorMessage);
       return [];
     }
@@ -125,7 +139,8 @@ export function useInvoices(): UseInvoicesReturn {
       setError(null);
       return await InvoiceService.search(query);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la recherche de factures';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la recherche de factures';
       setError(errorMessage);
       return [];
     }

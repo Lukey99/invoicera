@@ -2,33 +2,33 @@ const http = require('http');
 
 function testPage(url, expectedContent) {
   return new Promise((resolve, reject) => {
-    const req = http.get(url, (res) => {
+    const req = http.get(url, res => {
       let data = '';
-      
-      res.on('data', (chunk) => {
+
+      res.on('data', chunk => {
         data += chunk;
       });
-      
+
       res.on('end', () => {
         if (res.statusCode === 200) {
           const found = expectedContent.filter(content => data.includes(content));
-          resolve({ 
-            success: true, 
-            statusCode: res.statusCode, 
+          resolve({
+            success: true,
+            statusCode: res.statusCode,
             found: found,
             total: expectedContent.length,
-            percentage: Math.round((found.length / expectedContent.length) * 100)
+            percentage: Math.round((found.length / expectedContent.length) * 100),
           });
         } else {
           resolve({ success: false, statusCode: res.statusCode, message: 'Erreur HTTP' });
         }
       });
     });
-    
-    req.on('error', (err) => {
+
+    req.on('error', err => {
       resolve({ success: false, error: err.message });
     });
-    
+
     req.setTimeout(10000, () => {
       req.destroy();
       resolve({ success: false, error: 'Timeout' });
@@ -38,9 +38,9 @@ function testPage(url, expectedContent) {
 
 async function testDashboardRedesign() {
   console.log('🎨 Test du nouveau design du dashboard...\n');
-  
+
   const baseUrl = 'http://localhost:3000';
-  
+
   const dashboardTests = [
     {
       name: 'Graphique de revenus',
@@ -51,8 +51,8 @@ async function testDashboardRedesign() {
         '€',
         'vs mois dernier',
         'Début du mois',
-        'Aujourd\'hui'
-      ]
+        "Aujourd'hui",
+      ],
     },
     {
       name: 'Actions rapides',
@@ -62,8 +62,8 @@ async function testDashboardRedesign() {
         'Nouvelle facture',
         'Nouveau ticket',
         'Nouveau client',
-        'Analytics'
-      ]
+        'Analytics',
+      ],
     },
     {
       name: 'Métriques clés',
@@ -73,8 +73,8 @@ async function testDashboardRedesign() {
         'Factures en attente',
         'Livraisons en cours',
         'Clients actifs',
-        'Taux de paiement'
-      ]
+        'Taux de paiement',
+      ],
     },
     {
       name: 'Effets visuels',
@@ -84,24 +84,24 @@ async function testDashboardRedesign() {
         'rounded-3xl',
         'gradient-to-br',
         'hover:scale',
-        'transition-all'
-      ]
-    }
+        'transition-all',
+      ],
+    },
   ];
-  
+
   let successCount = 0;
   let totalTests = dashboardTests.length;
   let totalScore = 0;
-  
+
   console.log('📊 RÉSULTATS DU REDESIGN');
   console.log('========================\n');
-  
+
   for (const test of dashboardTests) {
     console.log(`🔄 Test de ${test.name}...`);
-    
+
     try {
       const result = await testPage(`${baseUrl}${test.url}`, test.expectedContent);
-      
+
       if (result.success) {
         console.log(`✅ ${test.name}: SUCCÈS (${result.percentage}%)`);
         console.log(`   Éléments trouvés: ${result.found.length}/${result.total}`);
@@ -110,22 +110,24 @@ async function testDashboardRedesign() {
         totalScore += result.percentage;
       } else {
         console.log(`❌ ${test.name}: ÉCHEC`);
-        console.log(`   Erreur: ${result.message || result.error || 'Code HTTP ' + result.statusCode}`);
+        console.log(
+          `   Erreur: ${result.message || result.error || 'Code HTTP ' + result.statusCode}`
+        );
       }
     } catch (error) {
       console.log(`❌ ${test.name}: ERREUR - ${error.message}`);
     }
-    
+
     console.log(''); // Ligne vide
   }
-  
+
   const averageScore = Math.round(totalScore / totalTests);
-  
+
   console.log('🎯 RÉSUMÉ DU REDESIGN');
   console.log('=====================');
   console.log(`📊 Tests réussis: ${successCount}/${totalTests}`);
   console.log(`📈 Score moyen: ${averageScore}%`);
-  
+
   if (successCount === totalTests && averageScore >= 80) {
     console.log('\n🎉 PARFAIT ! Le nouveau dashboard est opérationnel');
     console.log('✅ Graphique de revenus avec courbe smooth');
@@ -145,7 +147,7 @@ async function testDashboardRedesign() {
     console.log('\n❌ PROBLÈME ! Le dashboard nécessite des corrections');
     console.log('🚨 Intervention requise');
   }
-  
+
   console.log('\n🌐 URL du dashboard: http://localhost:3000/dashboard');
   console.log('📱 Testez manuellement pour voir le nouveau design');
 }

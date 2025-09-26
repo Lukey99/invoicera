@@ -79,7 +79,9 @@ describe('InvoicesPage', () => {
     render(<InvoicesPage />);
 
     expect(screen.getByText('Factures Stripe')).toBeInTheDocument();
-    expect(screen.getByText('Gérez vos factures Stripe et créez des tickets de livraison')).toBeInTheDocument();
+    expect(
+      screen.getByText('Gérez vos factures Stripe et créez des tickets de livraison')
+    ).toBeInTheDocument();
   });
 
   it('displays metrics grid', () => {

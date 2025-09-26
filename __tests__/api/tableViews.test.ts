@@ -1,10 +1,81 @@
-import { TableViewService } from '../../app/(app)/lib/supabase/tableViews';
-import { mockSupabaseClient, mockTableViews } from '../setup/supabase-mock';
-
 // Mock du client Supabase
+const mockSupabaseClient = {
+  from: jest.fn(() => ({
+    select: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        single: jest.fn(() => ({
+          data: null,
+          error: null,
+        })),
+        order: jest.fn(() => ({
+          data: [],
+          error: null,
+        })),
+        limit: jest.fn(() => ({
+          data: [],
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      order: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      limit: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    insert: jest.fn(() => ({
+      select: jest.fn(() => ({
+        single: jest.fn(() => ({
+          data: null,
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    update: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        select: jest.fn(() => ({
+          single: jest.fn(() => ({
+            data: null,
+            error: null,
+          })),
+          data: [],
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    delete: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    data: [],
+    error: null,
+  })),
+};
+
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
-  supabase: mockSupabaseClient
+  supabase: mockSupabaseClient,
 }));
+
+import { TableViewService } from '../../app/(app)/lib/supabase/tableViews';
+import { mockTableViews } from '../setup/supabase-mock';
 
 describe('TableViewService', () => {
   beforeEach(() => {
@@ -21,10 +92,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: mockData,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -45,14 +116,16 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: null,
-              error: mockError
-            })
-          })
-        })
+              error: mockError,
+            }),
+          }),
+        }),
       });
 
       // Act & Assert
-      await expect(TableViewService.getByTableId(tableId)).rejects.toThrow('Erreur de base de données');
+      await expect(TableViewService.getByTableId(tableId)).rejects.toThrow(
+        'Erreur de base de données'
+      );
     });
   });
 
@@ -66,10 +139,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: mockView,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -80,7 +153,7 @@ describe('TableViewService', () => {
       expect(result).toEqual(mockView);
     });
 
-    it('devrait retourner null si la vue n\'existe pas', async () => {
+    it("devrait retourner null si la vue n'existe pas", async () => {
       // Arrange
       const viewId = 'non-existent-id';
       mockSupabaseClient.from.mockReturnValue({
@@ -88,10 +161,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -121,15 +194,15 @@ describe('TableViewService', () => {
           pageSize: 10,
           density: 'normal',
           showRowNumbers: false,
-          stripedRows: true
-        }
+          stripedRows: true,
+        },
       };
       const createdView = {
         id: '850e8400-e29b-41d4-a716-446655440002',
         ...newViewData,
         created_by: null,
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -137,10 +210,10 @@ describe('TableViewService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: createdView,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -166,8 +239,8 @@ describe('TableViewService', () => {
           pageSize: 10,
           density: 'normal',
           showRowNumbers: false,
-          stripedRows: true
-        }
+          stripedRows: true,
+        },
       };
       const mockError = new Error('Erreur de création');
       mockSupabaseClient.from.mockReturnValue({
@@ -175,10 +248,10 @@ describe('TableViewService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: mockError
-            })
-          })
-        })
+              error: mockError,
+            }),
+          }),
+        }),
       });
 
       // Act & Assert
@@ -192,12 +265,12 @@ describe('TableViewService', () => {
       const viewId = '850e8400-e29b-41d4-a716-446655440001';
       const updateData = {
         name: 'Vue mise à jour',
-        description: 'Description mise à jour'
+        description: 'Description mise à jour',
       };
       const updatedView = {
         ...mockTableViews[0],
         ...updateData,
-        updated_at: '2025-01-25T15:00:00Z'
+        updated_at: '2025-01-25T15:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -206,11 +279,11 @@ describe('TableViewService', () => {
             select: jest.fn().mockReturnValue({
               single: jest.fn().mockResolvedValue({
                 data: updatedView,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -230,9 +303,9 @@ describe('TableViewService', () => {
         delete: jest.fn().mockReturnValue({
           eq: jest.fn().mockResolvedValue({
             data: null,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -253,10 +326,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: defaultView,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -267,7 +340,7 @@ describe('TableViewService', () => {
       expect(result).toEqual(defaultView);
     });
 
-    it('devrait retourner null si aucune vue par défaut n\'existe', async () => {
+    it("devrait retourner null si aucune vue par défaut n'existe", async () => {
       // Arrange
       const tableId = 'invoices';
       mockSupabaseClient.from.mockReturnValue({
@@ -275,10 +348,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -294,17 +367,17 @@ describe('TableViewService', () => {
       // Arrange
       const viewId = '850e8400-e29b-41d4-a716-446655440001';
       const tableId = 'invoices';
-      
+
       // Mock pour désactiver les autres vues par défaut
       mockSupabaseClient.from.mockReturnValueOnce({
         update: jest.fn().mockReturnValue({
           eq: jest.fn().mockReturnValue({
             eq: jest.fn().mockResolvedValue({
               data: null,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Mock pour définir la nouvelle vue par défaut
@@ -312,9 +385,9 @@ describe('TableViewService', () => {
         update: jest.fn().mockReturnValue({
           eq: jest.fn().mockResolvedValue({
             data: null,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -337,11 +410,11 @@ describe('TableViewService', () => {
             eq: jest.fn().mockReturnValue({
               order: jest.fn().mockResolvedValue({
                 data: publicViews,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -366,7 +439,7 @@ describe('TableViewService', () => {
         is_default: false,
         is_public: false,
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       // Mock pour récupérer la vue originale
@@ -375,10 +448,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: originalView,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Mock pour créer la vue dupliquée
@@ -387,10 +460,10 @@ describe('TableViewService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: duplicatedView,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -401,7 +474,7 @@ describe('TableViewService', () => {
       expect(result).toEqual(duplicatedView);
     });
 
-    it('devrait gérer les erreurs si la vue à dupliquer n\'existe pas', async () => {
+    it("devrait gérer les erreurs si la vue à dupliquer n'existe pas", async () => {
       // Arrange
       const viewId = 'non-existent-id';
       const newName = 'Vue dupliquée';
@@ -410,10 +483,10 @@ describe('TableViewService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act & Assert
@@ -425,18 +498,16 @@ describe('TableViewService', () => {
     it('devrait rechercher des vues', async () => {
       // Arrange
       const query = 'Toutes';
-      const searchResults = mockTableViews.filter(view => 
-        view.name.includes(query)
-      );
+      const searchResults = mockTableViews.filter(view => view.name.includes(query));
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
           or: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: searchResults,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -451,8 +522,8 @@ describe('TableViewService', () => {
       // Arrange
       const query = 'Toutes';
       const tableId = 'invoices';
-      const searchResults = mockTableViews.filter(view => 
-        view.name.includes(query) && view.table_id === tableId
+      const searchResults = mockTableViews.filter(
+        view => view.name.includes(query) && view.table_id === tableId
       );
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
@@ -460,11 +531,11 @@ describe('TableViewService', () => {
             eq: jest.fn().mockReturnValue({
               order: jest.fn().mockResolvedValue({
                 data: searchResults,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act

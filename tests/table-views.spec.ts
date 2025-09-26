@@ -15,7 +15,8 @@ test.describe('Système de vues de table', () => {
     // Attendre que le sélecteur de vues soit visible
     const viewSelector = page
       .locator('button')
-      .filter({ hasText: /Sélectionner une vue|Vue par défaut/ });
+      .filter({ hasText: /Sélectionner une vue|Vue par défaut/ })
+      .first();
     await expect(viewSelector).toBeVisible({ timeout: 10000 });
   });
 
@@ -23,7 +24,8 @@ test.describe('Système de vues de table', () => {
     // Attendre que le sélecteur de vues soit visible
     const viewSelector = page
       .locator('button')
-      .filter({ hasText: /Sélectionner une vue|Vue par défaut/ });
+      .filter({ hasText: /Sélectionner une vue|Vue par défaut/ })
+      .first();
     await expect(viewSelector).toBeVisible({ timeout: 10000 });
 
     // Cliquer sur le sélecteur de vues

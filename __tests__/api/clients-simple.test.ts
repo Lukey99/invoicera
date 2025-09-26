@@ -2,7 +2,7 @@ import { mockSupabaseClient, mockClients } from '../setup/supabase-mock-simple';
 
 // Mock du client Supabase
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
-  supabase: mockSupabaseClient
+  supabase: mockSupabaseClient,
 }));
 
 import { ClientService } from '../../app/(app)/lib/supabase/clients';
@@ -20,9 +20,9 @@ describe('ClientService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: mockData,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -41,9 +41,9 @@ describe('ClientService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: null,
-            error: mockError
-          })
-        })
+            error: mockError,
+          }),
+        }),
       });
 
       // Act & Assert
@@ -61,10 +61,10 @@ describe('ClientService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: mockClient,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -75,7 +75,7 @@ describe('ClientService', () => {
       expect(result).toEqual(mockClient);
     });
 
-    it('devrait retourner null si le client n\'existe pas', async () => {
+    it("devrait retourner null si le client n'existe pas", async () => {
       // Arrange
       const clientId = 'non-existent-id';
       mockSupabaseClient.from.mockReturnValue({
@@ -83,10 +83,10 @@ describe('ClientService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -106,7 +106,7 @@ describe('ClientService', () => {
         type: 'Boutique',
         category: 'Femme',
         city: 'Lille',
-        country: 'France'
+        country: 'France',
       };
       const createdClient = {
         id: '750e8400-e29b-41d4-a716-446655440004',
@@ -115,7 +115,7 @@ describe('ClientService', () => {
         total_value: 0,
         status: 'active',
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -123,10 +123,10 @@ describe('ClientService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: createdClient,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -148,10 +148,10 @@ describe('ClientService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: activeClients,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -174,10 +174,10 @@ describe('ClientService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: boutiqueClients,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -194,18 +194,16 @@ describe('ClientService', () => {
     it('devrait rechercher des clients', async () => {
       // Arrange
       const query = 'Paris';
-      const searchResults = mockClients.filter(client => 
-        client.city?.includes(query)
-      );
+      const searchResults = mockClients.filter(client => client.city?.includes(query));
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
           or: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: searchResults,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -221,16 +219,18 @@ describe('ClientService', () => {
     it('devrait récupérer les clients les plus actifs', async () => {
       // Arrange
       const limit = 5;
-      const mostActiveClients = mockClients.sort((a, b) => b.total_value - a.total_value).slice(0, limit);
+      const mostActiveClients = mockClients
+        .sort((a, b) => b.total_value - a.total_value)
+        .slice(0, limit);
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockReturnValue({
             limit: jest.fn().mockResolvedValue({
               data: mostActiveClients,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act

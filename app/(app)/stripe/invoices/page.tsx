@@ -17,27 +17,27 @@ export default function InvoicesPage() {
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
 
   // Hook pour les factures Supabase
-  const { 
-    invoices, 
-    loading, 
-    error, 
+  const {
+    invoices,
+    loading,
+    error,
     refetch: refetchInvoices,
     updateInvoice,
-    getInvoicesWithoutDelivery 
+    getInvoicesWithoutDelivery,
   } = useInvoices();
 
   // Hook pour les notifications de livraison
   const { createDelivery, deliveries } = useDeliveryNotifications();
 
   // Hook pour les vues de table
-  const { 
-    views, 
-    loading: viewsLoading, 
-    createView, 
-    updateView, 
-    deleteView, 
-    duplicateView, 
-    setAsDefault 
+  const {
+    views,
+    loading: viewsLoading,
+    createView,
+    updateView,
+    deleteView,
+    duplicateView,
+    setAsDefault,
   } = useTableViews('invoices');
 
   // Configuration par défaut des vues
@@ -212,7 +212,7 @@ export default function InvoicesPage() {
         icon: '💰',
         color: 'green' as const,
         trend: { value: 18.5, direction: 'up' as const },
-        description: 'Chiffre d\'affaires total',
+        description: "Chiffre d'affaires total",
       },
       {
         title: 'Factures impayées',
@@ -332,7 +332,7 @@ export default function InvoicesPage() {
           if (invoice.status !== 'paid') {
             return <span className="text-sm text-slate-400">—</span>;
           }
-          
+
           if (invoice.delivery_id) {
             return (
               <a
@@ -343,7 +343,7 @@ export default function InvoicesPage() {
               </a>
             );
           }
-          
+
           return (
             <button
               onClick={() => handleCreateDelivery(invoice)}
@@ -456,7 +456,7 @@ export default function InvoicesPage() {
         onDuplicateView: duplicateView,
         onSetDefault: (id: string) => setAsDefault(id, 'invoices'),
         canCreateView: true,
-        canDeleteView: (view) => !view.isDefault,
+        canDeleteView: view => !view.isDefault,
       }}
     >
       {/* Métriques financières */}

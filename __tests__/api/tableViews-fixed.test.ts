@@ -4,7 +4,7 @@ const mockSupabaseClient = {
 };
 
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
-  supabase: mockSupabaseClient
+  supabase: mockSupabaseClient,
 }));
 
 import { TableViewService } from '../../app/(app)/lib/supabase/tableViews';
@@ -104,7 +104,7 @@ describe('TableViewService', () => {
       });
     });
 
-    it('devrait retourner null si la vue n\'existe pas', async () => {
+    it("devrait retourner null si la vue n'existe pas", async () => {
       // Arrange
       const viewId = 'non-existent-id';
       mockSupabaseClient.from.mockReturnValue({

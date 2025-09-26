@@ -51,7 +51,7 @@ npm run dev
 ### Tables Créées
 
 - **`invoices`** - Factures Stripe
-- **`deliveries`** - Tickets de livraison  
+- **`deliveries`** - Tickets de livraison
 - **`clients`** - Clients
 - **`table_views`** - Vues de table sauvegardées
 
@@ -83,21 +83,25 @@ npm run dev
 ## 🚨 Dépannage
 
 ### Erreur "Variables d'environnement manquantes"
+
 - Vérifiez que le fichier `.env.local` existe
 - Vérifiez que les variables sont correctement nommées
 
 ### Erreur "Impossible de se connecter à Supabase"
+
 - Vérifiez que vos clés API sont correctes
 - Vérifiez que votre projet Supabase est actif
 - Vérifiez votre connexion internet
 
 ### Erreur "Table doesn't exist"
+
 - Exécutez le script `init-database.sql` dans l'éditeur SQL
 - Vérifiez que le script s'est exécuté sans erreur
 
 ## 📊 Données de Test
 
 Le script d'initialisation inclut des données de test :
+
 - 3 factures (2 payées, 1 en attente)
 - 3 livraisons (1 en cours, 1 livrée, 1 en attente)
 - 3 clients (boutiques mode)

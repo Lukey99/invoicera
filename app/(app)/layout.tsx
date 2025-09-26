@@ -113,7 +113,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     : item.href === '/stripe/invoices'
                       ? 'Factures'
                       : item.href === '/deliveries'
-                        ? 'Tickets'
+                        ? 'Livraisons'
                         : item.href === '/clients'
                           ? 'Clients'
                           : item.href === '/settings'

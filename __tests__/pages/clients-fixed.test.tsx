@@ -144,7 +144,7 @@ describe('ClientsPage', () => {
 
   it('renders clients page with correct title', () => {
     render(<ClientsPage />);
-    
+
     expect(screen.getByText('Clients Mode')).toBeInTheDocument();
   });
 
@@ -161,9 +161,9 @@ describe('ClientsPage', () => {
     render(<ClientsPage />);
 
     const searchInput = screen.getByTestId('search-input');
-    
+
     fireEvent.change(searchInput, { target: { value: 'Paris' } });
-    
+
     expect(searchInput).toHaveValue('Paris');
   });
 

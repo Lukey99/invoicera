@@ -60,11 +60,7 @@ export class ClientService {
 
   // Récupérer un client par ID
   static async getById(id: string): Promise<Client | null> {
-    const { data, error } = await supabase
-      .from('clients')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('clients').select('*').eq('id', id).single();
 
     if (error) {
       console.error('Erreur lors de la récupération du client:', error);
@@ -76,11 +72,7 @@ export class ClientService {
 
   // Créer un nouveau client
   static async create(clientData: CreateClientData): Promise<Client> {
-    const { data, error } = await supabase
-      .from('clients')
-      .insert([clientData])
-      .select()
-      .single();
+    const { data, error } = await supabase.from('clients').insert([clientData]).select().single();
 
     if (error) {
       console.error('Erreur lors de la création du client:', error);
@@ -109,10 +101,7 @@ export class ClientService {
 
   // Supprimer un client
   static async delete(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('clients')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('clients').delete().eq('id', id);
 
     if (error) {
       console.error('Erreur lors de la suppression du client:', error);
@@ -185,7 +174,12 @@ export class ClientService {
   }
 
   // Mettre à jour les statistiques d'un client
-  static async updateStats(id: string, totalOrders: number, totalValue: number, lastOrderDate?: string): Promise<Client> {
+  static async updateStats(
+    id: string,
+    totalOrders: number,
+    totalValue: number,
+    lastOrderDate?: string
+  ): Promise<Client> {
     return this.update(id, {
       total_orders: totalOrders,
       total_value: totalValue,

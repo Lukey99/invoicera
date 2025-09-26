@@ -25,16 +25,16 @@ function getClasses(status: string): string {
 
 function translateStatus(status: string): string {
   const translations: Record<string, string> = {
-    'paid': 'Payée',
-    'open': 'En attente',
-    'void': 'Annulée',
-    'uncollectible': 'Impayable',
-    'pending': 'En cours',
-    'in_transit': 'En transit',
-    'delivered': 'Livrée',
-    'draft': 'Brouillon',
+    paid: 'Payée',
+    open: 'En attente',
+    void: 'Annulée',
+    uncollectible: 'Impayable',
+    pending: 'En cours',
+    in_transit: 'En transit',
+    delivered: 'Livrée',
+    draft: 'Brouillon',
   };
-  
+
   return translations[status] || status;
 }
 
@@ -46,7 +46,7 @@ export interface StatusPillProps {
 export default function StatusPill({ status, className }: StatusPillProps) {
   const classes = getClasses(String(status));
   const translatedStatus = translateStatus(String(status));
-  
+
   return (
     <span
       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${classes} ${className ?? ''}`.trim()}

@@ -11,22 +11,17 @@ import { Client } from '../lib/supabase/clients';
 
 export default function ClientsPage() {
   // Hook pour les clients Supabase
-  const { 
-    clients, 
-    loading, 
-    error, 
-    refetch: refetchClients 
-  } = useClients();
+  const { clients, loading, error, refetch: refetchClients } = useClients();
 
   // Hook pour les vues de table
-  const { 
-    views, 
-    loading: viewsLoading, 
-    createView, 
-    updateView, 
-    deleteView, 
-    duplicateView, 
-    setAsDefault 
+  const {
+    views,
+    loading: viewsLoading,
+    createView,
+    updateView,
+    deleteView,
+    duplicateView,
+    setAsDefault,
   } = useTableViews('clients');
 
   // Configuration par défaut des vues
@@ -119,11 +114,13 @@ export default function ClientsPage() {
         icon: '💰',
         color: 'green' as const,
         trend: { value: 18, direction: 'up' as const },
-        description: 'Chiffre d\'affaires total',
+        description: "Chiffre d'affaires total",
       },
       {
         title: 'Commandes moyennes',
-        value: Math.round(clients.reduce((sum, c) => sum + (c.total_orders || 0), 0) / clients.length),
+        value: Math.round(
+          clients.reduce((sum, c) => sum + (c.total_orders || 0), 0) / clients.length
+        ),
         change: { value: 3, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '📦',
         color: 'orange' as const,
@@ -268,7 +265,7 @@ export default function ClientsPage() {
         onDuplicateView: duplicateView,
         onSetDefault: (id: string) => setAsDefault(id, 'clients'),
         canCreateView: true,
-        canDeleteView: (view) => !view.isDefault,
+        canDeleteView: view => !view.isDefault,
       }}
     >
       {/* Métriques clients */}

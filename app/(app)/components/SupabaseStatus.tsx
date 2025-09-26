@@ -28,9 +28,7 @@ export default function SupabaseStatus() {
     <div className="flex items-center gap-2 text-sm text-red-600 dark:text-red-400">
       <XCircle className="w-4 h-4" />
       <span>Supabase déconnecté</span>
-      {error && (
-        <span className="text-xs opacity-75">({error})</span>
-      )}
+      {error && <span className="text-xs opacity-75">({error})</span>}
     </div>
   );
 }

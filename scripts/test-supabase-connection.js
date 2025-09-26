@@ -16,7 +16,7 @@ async function testSupabaseConnection() {
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
-    console.error('❌ Variables d\'environnement manquantes !');
+    console.error("❌ Variables d'environnement manquantes !");
     console.error('Veuillez créer un fichier .env.local avec :');
     console.error('NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url');
     console.error('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY=your_supabase_anon_key');
@@ -28,7 +28,7 @@ async function testSupabaseConnection() {
     process.exit(1);
   }
 
-  console.log('✅ Variables d\'environnement trouvées');
+  console.log("✅ Variables d'environnement trouvées");
   console.log(`   URL: ${supabaseUrl}`);
   console.log(`   Key: ${supabaseKey.substring(0, 20)}...`);
 
@@ -39,28 +39,28 @@ async function testSupabaseConnection() {
 
     // Tester la connexion en récupérant les informations du projet
     const { data, error } = await supabase.from('_supabase_migrations').select('*').limit(1);
-    
+
     if (error) {
       // Si la table n'existe pas, c'est normal, on teste autre chose
       console.log('ℹ️  Table _supabase_migrations non accessible (normal)');
-      
+
       // Tester avec une requête simple
       const { data: healthCheck, error: healthError } = await supabase
         .from('information_schema.tables')
         .select('table_name')
         .limit(1);
-      
+
       if (healthError) {
         console.log('ℹ️  Test alternatif...');
-        
+
         // Dernier test : vérifier l'URL
         const response = await fetch(`${supabaseUrl}/rest/v1/`, {
           headers: {
-            'apikey': supabaseKey,
-            'Authorization': `Bearer ${supabaseKey}`
-          }
+            apikey: supabaseKey,
+            Authorization: `Bearer ${supabaseKey}`,
+          },
         });
-        
+
         if (response.ok) {
           console.log('✅ Connexion Supabase réussie !');
           console.log('🎉 Votre projet est prêt à être utilisé');
@@ -75,7 +75,6 @@ async function testSupabaseConnection() {
       console.log('✅ Connexion Supabase réussie !');
       console.log('🎉 Votre projet est prêt à être utilisé');
     }
-
   } catch (error) {
     console.error('❌ Erreur de connexion Supabase :');
     console.error(`   ${error.message}`);

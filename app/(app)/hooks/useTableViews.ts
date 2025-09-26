@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { TableViewService, TableView, CreateTableViewData, UpdateTableViewData } from '../lib/supabase/tableViews';
+import {
+  TableViewService,
+  TableView,
+  CreateTableViewData,
+  UpdateTableViewData,
+} from '../lib/supabase/tableViews';
 
 export interface UseTableViewsReturn {
   views: TableView[];
@@ -50,27 +55,30 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setViews(prev => [newView, ...prev]);
       return newView;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la création de la vue';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la création de la vue';
       setError(errorMessage);
       throw err;
     }
   }, []);
 
   // Mettre à jour une vue
-  const updateView = useCallback(async (id: string, data: UpdateTableViewData): Promise<TableView> => {
-    try {
-      setError(null);
-      const updatedView = await TableViewService.update(id, data);
-      setViews(prev => prev.map(view => 
-        view.id === id ? updatedView : view
-      ));
-      return updatedView;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la vue';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const updateView = useCallback(
+    async (id: string, data: UpdateTableViewData): Promise<TableView> => {
+      try {
+        setError(null);
+        const updatedView = await TableViewService.update(id, data);
+        setViews(prev => prev.map(view => (view.id === id ? updatedView : view)));
+        return updatedView;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la vue';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   // Supprimer une vue
   const deleteView = useCallback(async (id: string): Promise<void> => {
@@ -79,7 +87,8 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       await TableViewService.delete(id);
       setViews(prev => prev.filter(view => view.id !== id));
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la suppression de la vue';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la suppression de la vue';
       setError(errorMessage);
       throw err;
     }
@@ -91,7 +100,8 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setError(null);
       return await TableViewService.getById(id);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération de la vue';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération de la vue';
       setError(errorMessage);
       return null;
     }
@@ -103,25 +113,30 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setError(null);
       return await TableViewService.getDefaultByTableId(tableId);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération de la vue par défaut';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération de la vue par défaut';
       setError(errorMessage);
       return null;
     }
   }, []);
 
   // Définir une vue comme par défaut
-  const setAsDefault = useCallback(async (id: string, tableId: string): Promise<void> => {
-    try {
-      setError(null);
-      await TableViewService.setAsDefault(id, tableId);
-      // Recharger les vues pour mettre à jour les statuts
-      await loadViews();
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la définition de la vue par défaut';
-      setError(errorMessage);
-      throw err;
-    }
-  }, [loadViews]);
+  const setAsDefault = useCallback(
+    async (id: string, tableId: string): Promise<void> => {
+      try {
+        setError(null);
+        await TableViewService.setAsDefault(id, tableId);
+        // Recharger les vues pour mettre à jour les statuts
+        await loadViews();
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Erreur lors de la définition de la vue par défaut';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    [loadViews]
+  );
 
   // Récupérer les vues publiques
   const getPublicViews = useCallback(async (tableId: string): Promise<TableView[]> => {
@@ -129,7 +144,8 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setError(null);
       return await TableViewService.getPublicByTableId(tableId);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des vues publiques';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération des vues publiques';
       setError(errorMessage);
       return [];
     }
@@ -143,7 +159,8 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setViews(prev => [duplicatedView, ...prev]);
       return duplicatedView;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la duplication de la vue';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la duplication de la vue';
       setError(errorMessage);
       throw err;
     }
@@ -155,7 +172,8 @@ export function useTableViews(tableId: string): UseTableViewsReturn {
       setError(null);
       return await TableViewService.search(query, tableId);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la recherche de vues';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la recherche de vues';
       setError(errorMessage);
       return [];
     }

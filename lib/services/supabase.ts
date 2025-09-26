@@ -22,22 +22,14 @@ export class SupabaseService {
   }
 
   async getInvoice(id: string) {
-    const { data, error } = await this.supabase
-      .from('invoices')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await this.supabase.from('invoices').select('*').eq('id', id).single();
 
     if (error) throw error;
     return data;
   }
 
   async createInvoice(invoice: Database['public']['Tables']['invoices']['Insert']) {
-    const { data, error } = await this.supabase
-      .from('invoices')
-      .insert(invoice)
-      .select()
-      .single();
+    const { data, error } = await this.supabase.from('invoices').insert(invoice).select().single();
 
     if (error) throw error;
     return data;
@@ -56,10 +48,7 @@ export class SupabaseService {
   }
 
   async deleteInvoice(id: string) {
-    const { error } = await this.supabase
-      .from('invoices')
-      .delete()
-      .eq('id', id);
+    const { error } = await this.supabase.from('invoices').delete().eq('id', id);
 
     if (error) throw error;
   }
@@ -110,10 +99,7 @@ export class SupabaseService {
   }
 
   async deleteDelivery(id: string) {
-    const { error } = await this.supabase
-      .from('deliveries')
-      .delete()
-      .eq('id', id);
+    const { error } = await this.supabase.from('deliveries').delete().eq('id', id);
 
     if (error) throw error;
   }
@@ -130,22 +116,14 @@ export class SupabaseService {
   }
 
   async getClient(id: string) {
-    const { data, error } = await this.supabase
-      .from('clients')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await this.supabase.from('clients').select('*').eq('id', id).single();
 
     if (error) throw error;
     return data;
   }
 
   async createClient(client: Database['public']['Tables']['clients']['Insert']) {
-    const { data, error } = await this.supabase
-      .from('clients')
-      .insert(client)
-      .select()
-      .single();
+    const { data, error } = await this.supabase.from('clients').insert(client).select().single();
 
     if (error) throw error;
     return data;
@@ -164,10 +142,7 @@ export class SupabaseService {
   }
 
   async deleteClient(id: string) {
-    const { error } = await this.supabase
-      .from('clients')
-      .delete()
-      .eq('id', id);
+    const { error } = await this.supabase.from('clients').delete().eq('id', id);
 
     if (error) throw error;
   }
@@ -185,17 +160,16 @@ export class SupabaseService {
   }
 
   async createTableView(view: Database['public']['Tables']['table_views']['Insert']) {
-    const { data, error } = await this.supabase
-      .from('table_views')
-      .insert(view)
-      .select()
-      .single();
+    const { data, error } = await this.supabase.from('table_views').insert(view).select().single();
 
     if (error) throw error;
     return data;
   }
 
-  async updateTableView(id: string, updates: Database['public']['Tables']['table_views']['Update']) {
+  async updateTableView(
+    id: string,
+    updates: Database['public']['Tables']['table_views']['Update']
+  ) {
     const { data, error } = await this.supabase
       .from('table_views')
       .update({ ...updates, updated_at: new Date().toISOString() })
@@ -208,10 +182,7 @@ export class SupabaseService {
   }
 
   async deleteTableView(id: string) {
-    const { error } = await this.supabase
-      .from('table_views')
-      .delete()
-      .eq('id', id);
+    const { error } = await this.supabase.from('table_views').delete().eq('id', id);
 
     if (error) throw error;
   }
@@ -232,9 +203,9 @@ export class SupabaseService {
 
       return { isConnected: true, error: null };
     } catch (error) {
-      return { 
-        isConnected: false, 
-        error: error instanceof Error ? error.message : 'Erreur inconnue' 
+      return {
+        isConnected: false,
+        error: error instanceof Error ? error.message : 'Erreur inconnue',
       };
     }
   }

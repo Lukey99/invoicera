@@ -25,11 +25,11 @@ test('login démo → dashboard → factures → edit statut livraison', async (
 
   // Naviguer vers les livraisons
   await page.getByRole('link', { name: 'Livraisons' }).click();
-  await expect(page.getByRole('heading', { name: 'Livraisons' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tickets de Livraison' })).toBeVisible();
 
   // Attendre que la page se charge
   await page.waitForLoadState('networkidle');
 
   // Vérifier que la page des livraisons est bien chargée
-  await expect(page.getByRole('heading', { name: 'Livraisons' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tickets de Livraison' })).toBeVisible();
 });

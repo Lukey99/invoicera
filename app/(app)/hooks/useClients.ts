@@ -15,7 +15,12 @@ export interface UseClientsReturn {
   getClientsByCategory: (category: string) => Promise<Client[]>;
   searchClients: (query: string) => Promise<Client[]>;
   getMostActiveClients: (limit?: number) => Promise<Client[]>;
-  updateClientStats: (id: string, totalOrders: number, totalValue: number, lastOrderDate?: string) => Promise<Client>;
+  updateClientStats: (
+    id: string,
+    totalOrders: number,
+    totalValue: number,
+    lastOrderDate?: string
+  ) => Promise<Client>;
 }
 
 export function useClients(): UseClientsReturn {
@@ -51,7 +56,8 @@ export function useClients(): UseClientsReturn {
       setClients(prev => [newClient, ...prev]);
       return newClient;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la création du client';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la création du client';
       setError(errorMessage);
       throw err;
     }
@@ -62,12 +68,11 @@ export function useClients(): UseClientsReturn {
     try {
       setError(null);
       const updatedClient = await ClientService.update(id, data);
-      setClients(prev => prev.map(client => 
-        client.id === id ? updatedClient : client
-      ));
+      setClients(prev => prev.map(client => (client.id === id ? updatedClient : client)));
       return updatedClient;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour du client';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la mise à jour du client';
       setError(errorMessage);
       throw err;
     }
@@ -80,7 +85,8 @@ export function useClients(): UseClientsReturn {
       await ClientService.delete(id);
       setClients(prev => prev.filter(client => client.id !== id));
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la suppression du client';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la suppression du client';
       setError(errorMessage);
       throw err;
     }
@@ -92,7 +98,8 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.getById(id);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération du client';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération du client';
       setError(errorMessage);
       return null;
     }
@@ -104,7 +111,10 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.getByStatus(status);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des clients par statut';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des clients par statut';
       setError(errorMessage);
       return [];
     }
@@ -116,7 +126,8 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.getByType(type);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des clients par type';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération des clients par type';
       setError(errorMessage);
       return [];
     }
@@ -128,7 +139,10 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.getByCategory(category);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des clients par catégorie';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des clients par catégorie';
       setError(errorMessage);
       return [];
     }
@@ -140,7 +154,8 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.search(query);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la recherche de clients';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la recherche de clients';
       setError(errorMessage);
       return [];
     }
@@ -152,32 +167,44 @@ export function useClients(): UseClientsReturn {
       setError(null);
       return await ClientService.getMostActive(limit);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des clients les plus actifs';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des clients les plus actifs';
       setError(errorMessage);
       return [];
     }
   }, []);
 
   // Mettre à jour les statistiques d'un client
-  const updateClientStats = useCallback(async (
-    id: string, 
-    totalOrders: number, 
-    totalValue: number, 
-    lastOrderDate?: string
-  ): Promise<Client> => {
-    try {
-      setError(null);
-      const updatedClient = await ClientService.updateStats(id, totalOrders, totalValue, lastOrderDate);
-      setClients(prev => prev.map(client => 
-        client.id === id ? updatedClient : client
-      ));
-      return updatedClient;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour des statistiques du client';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const updateClientStats = useCallback(
+    async (
+      id: string,
+      totalOrders: number,
+      totalValue: number,
+      lastOrderDate?: string
+    ): Promise<Client> => {
+      try {
+        setError(null);
+        const updatedClient = await ClientService.updateStats(
+          id,
+          totalOrders,
+          totalValue,
+          lastOrderDate
+        );
+        setClients(prev => prev.map(client => (client.id === id ? updatedClient : client)));
+        return updatedClient;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Erreur lors de la mise à jour des statistiques du client';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   return {
     clients,

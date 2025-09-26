@@ -5,112 +5,112 @@ const mockSupabaseClient = {
       eq: jest.fn(() => ({
         single: jest.fn(() => ({
           data: null,
-          error: null
+          error: null,
         })),
         order: jest.fn(() => ({
           data: [],
-          error: null
+          error: null,
         })),
         limit: jest.fn(() => ({
           data: [],
-          error: null
+          error: null,
         })),
         data: [],
-        error: null
+        error: null,
       })),
       order: jest.fn(() => ({
         data: [],
-        error: null
+        error: null,
       })),
       limit: jest.fn(() => ({
         data: [],
-        error: null
+        error: null,
       })),
       not: jest.fn(() => ({
         order: jest.fn(() => ({
           data: [],
-          error: null
+          error: null,
         })),
         is: jest.fn(() => ({
           order: jest.fn(() => ({
             data: [],
-            error: null
-          }))
-        }))
+            error: null,
+          })),
+        })),
       })),
       or: jest.fn(() => ({
         order: jest.fn(() => ({
           data: [],
-          error: null
+          error: null,
         })),
         eq: jest.fn(() => ({
           order: jest.fn(() => ({
             data: [],
-            error: null
-          }))
-        }))
+            error: null,
+          })),
+        })),
       })),
       lt: jest.fn(() => ({
         neq: jest.fn(() => ({
           order: jest.fn(() => ({
             data: [],
-            error: null
-          }))
-        }))
+            error: null,
+          })),
+        })),
       })),
       data: [],
-      error: null
+      error: null,
     })),
     insert: jest.fn(() => ({
       select: jest.fn(() => ({
         single: jest.fn(() => ({
           data: null,
-          error: null
+          error: null,
         })),
         data: [],
-        error: null
+        error: null,
       })),
       data: [],
-      error: null
+      error: null,
     })),
     update: jest.fn(() => ({
       eq: jest.fn(() => ({
         select: jest.fn(() => ({
           single: jest.fn(() => ({
             data: null,
-            error: null
+            error: null,
           })),
           data: [],
-          error: null
+          error: null,
         })),
         data: [],
-        error: null
+        error: null,
       })),
       data: [],
-      error: null
+      error: null,
     })),
     delete: jest.fn(() => ({
       eq: jest.fn(() => ({
         data: [],
-        error: null
+        error: null,
       })),
       data: [],
-      error: null
+      error: null,
     })),
     data: [],
-    error: null
-  }))
+    error: null,
+  })),
 };
 
 // Mock du module @supabase/supabase-js
 jest.mock('@supabase/supabase-js', () => ({
-  createClient: jest.fn(() => mockSupabaseClient)
+  createClient: jest.fn(() => mockSupabaseClient),
 }));
 
 // Mock du client Supabase
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
   supabase: mockSupabaseClient,
-  testConnection: jest.fn(() => Promise.resolve(true))
+  testConnection: jest.fn(() => Promise.resolve(true)),
 }));
 
 // Données de test
@@ -127,7 +127,7 @@ export const mockInvoices = [
     delivery_id: '650e8400-e29b-41d4-a716-446655440001',
     stripe_invoice_id: 'stripe_in_001',
     created_by: null,
-    updated_at: '2025-01-16T14:30:00Z'
+    updated_at: '2025-01-16T14:30:00Z',
   },
   {
     id: '550e8400-e29b-41d4-a716-446655440002',
@@ -141,8 +141,8 @@ export const mockInvoices = [
     delivery_id: null,
     stripe_invoice_id: 'stripe_in_002',
     created_by: null,
-    updated_at: '2025-01-10T09:00:00Z'
-  }
+    updated_at: '2025-01-10T09:00:00Z',
+  },
 ];
 
 export const mockDeliveries = [
@@ -161,7 +161,7 @@ export const mockDeliveries = [
     assignee: 'Marie Dubois',
     created_by: null,
     created_at: '2025-01-15T10:00:00Z',
-    updated_at: '2025-01-15T10:00:00Z'
+    updated_at: '2025-01-15T10:00:00Z',
   },
   {
     id: '650e8400-e29b-41d4-a716-446655440002',
@@ -178,8 +178,8 @@ export const mockDeliveries = [
     assignee: 'Alexandre Petit',
     created_by: null,
     created_at: '2025-01-18T16:45:00Z',
-    updated_at: '2025-01-20T09:00:00Z'
-  }
+    updated_at: '2025-01-20T09:00:00Z',
+  },
 ];
 
 export const mockClients = [
@@ -196,7 +196,7 @@ export const mockClients = [
     city: 'Paris',
     country: 'France',
     created_at: '2025-01-01T00:00:00Z',
-    updated_at: '2025-01-15T10:00:00Z'
+    updated_at: '2025-01-15T10:00:00Z',
   },
   {
     id: '750e8400-e29b-41d4-a716-446655440002',
@@ -211,8 +211,8 @@ export const mockClients = [
     city: 'Lyon',
     country: 'France',
     created_at: '2025-01-01T00:00:00Z',
-    updated_at: '2025-01-10T09:00:00Z'
-  }
+    updated_at: '2025-01-10T09:00:00Z',
+  },
 ];
 
 export const mockTableViews = [
@@ -233,12 +233,12 @@ export const mockTableViews = [
       pageSize: 10,
       density: 'normal',
       showRowNumbers: false,
-      stripedRows: true
+      stripedRows: true,
     },
     created_by: null,
     created_at: '2025-01-01T00:00:00Z',
-    updated_at: '2025-01-01T00:00:00Z'
-  }
+    updated_at: '2025-01-01T00:00:00Z',
+  },
 ];
 
 export { mockSupabaseClient };

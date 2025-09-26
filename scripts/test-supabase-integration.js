@@ -5,14 +5,14 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Variables d\'environnement Supabase manquantes');
+  console.error("❌ Variables d'environnement Supabase manquantes");
   process.exit(1);
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function testSupabaseIntegration() {
-  console.log('🧪 Test de l\'intégration Supabase...\n');
+  console.log("🧪 Test de l'intégration Supabase...\n");
 
   try {
     // Test 1: Connexion de base
@@ -21,7 +21,7 @@ async function testSupabaseIntegration() {
       .from('invoices')
       .select('count')
       .limit(1);
-    
+
     if (connectionError) {
       console.error('❌ Erreur de connexion:', connectionError.message);
       return;
@@ -34,7 +34,7 @@ async function testSupabaseIntegration() {
       .from('invoices')
       .select('*')
       .limit(5);
-    
+
     if (invoicesError) {
       console.error('❌ Erreur lors de la récupération des factures:', invoicesError.message);
     } else {
@@ -44,7 +44,7 @@ async function testSupabaseIntegration() {
           id: invoices[0].id,
           number: invoices[0].number,
           customer: invoices[0].customer,
-          status: invoices[0].status
+          status: invoices[0].status,
         });
       }
     }
@@ -55,7 +55,7 @@ async function testSupabaseIntegration() {
       .from('deliveries')
       .select('*')
       .limit(5);
-    
+
     if (deliveriesError) {
       console.error('❌ Erreur lors de la récupération des livraisons:', deliveriesError.message);
     } else {
@@ -64,7 +64,7 @@ async function testSupabaseIntegration() {
         console.log('   Exemple:', {
           id: deliveries[0].id,
           reference: deliveries[0].reference,
-          status: deliveries[0].status
+          status: deliveries[0].status,
         });
       }
     }
@@ -75,7 +75,7 @@ async function testSupabaseIntegration() {
       .from('clients')
       .select('*')
       .limit(5);
-    
+
     if (clientsError) {
       console.error('❌ Erreur lors de la récupération des clients:', clientsError.message);
     } else {
@@ -84,7 +84,7 @@ async function testSupabaseIntegration() {
         console.log('   Exemple:', {
           id: clients[0].id,
           name: clients[0].name,
-          email: clients[0].email
+          email: clients[0].email,
         });
       }
     }
@@ -95,7 +95,7 @@ async function testSupabaseIntegration() {
       .from('table_views')
       .select('*')
       .limit(5);
-    
+
     if (viewsError) {
       console.error('❌ Erreur lors de la récupération des vues:', viewsError.message);
     } else {
@@ -104,20 +104,20 @@ async function testSupabaseIntegration() {
         console.log('   Exemple:', {
           id: views[0].id,
           name: views[0].name,
-          table_id: views[0].table_id
+          table_id: views[0].table_id,
         });
       }
     }
 
     // Test 6: Test de création d'une facture
-    console.log('\n6️⃣ Test de création d\'une facture...');
+    console.log("\n6️⃣ Test de création d'une facture...");
     const testInvoice = {
       number: 'TEST-' + Date.now(),
       status: 'open',
       customer: 'Test Client',
       total: 10000, // 100€ en centimes
       currency: 'eur',
-      stripe_invoice_id: 'test_stripe_' + Date.now()
+      stripe_invoice_id: 'test_stripe_' + Date.now(),
     };
 
     const { data: newInvoice, error: createError } = await supabase
@@ -132,7 +132,7 @@ async function testSupabaseIntegration() {
       console.log('✅ Facture créée avec succès:', {
         id: newInvoice.id,
         number: newInvoice.number,
-        customer: newInvoice.customer
+        customer: newInvoice.customer,
       });
 
       // Nettoyer la facture de test
@@ -141,8 +141,7 @@ async function testSupabaseIntegration() {
     }
 
     console.log('\n🎉 Tous les tests sont passés avec succès !');
-    console.log('✅ L\'intégration Supabase est fonctionnelle');
-
+    console.log("✅ L'intégration Supabase est fonctionnelle");
   } catch (error) {
     console.error('❌ Erreur générale:', error.message);
   }

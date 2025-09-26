@@ -51,52 +51,59 @@ export default function DashboardPage() {
   }, [clients]);
 
   // Métriques principales
-  const metrics = useMemo(() => [
-    {
-      title: 'Chiffre d\'affaires',
-      value: `€${totalRevenue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`,
-      description: 'Total des factures',
-      icon: '💰',
-      bgClass: 'bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/20 dark:to-green-800/20',
-      borderClass: 'border-emerald-200/50 dark:border-emerald-700/50',
-      textClass: 'text-emerald-600 dark:text-emerald-400',
-      iconBgClass: 'bg-gradient-to-br from-emerald-500 to-green-600',
-      trend: { value: 12.5, direction: 'up' as const },
-    },
-    {
-      title: 'Taux de paiement',
-      value: `${paymentRate}%`,
-      description: `${paidInvoices}/${invoices?.length || 0} factures payées`,
-      icon: '✅',
-      bgClass: 'bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-800/20',
-      borderClass: 'border-blue-200/50 dark:border-blue-700/50',
-      textClass: 'text-blue-600 dark:text-blue-400',
-      iconBgClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
-      trend: { value: 2.1, direction: 'up' as const },
-    },
-    {
-      title: 'Livraisons en cours',
-      value: inTransitDeliveries.toString(),
-      description: 'Tickets actifs',
-      icon: '🚚',
-      bgClass: 'bg-gradient-to-br from-orange-50 to-red-100 dark:from-orange-900/20 dark:to-red-800/20',
-      borderClass: 'border-orange-200/50 dark:border-orange-700/50',
-      textClass: 'text-orange-600 dark:text-orange-400',
-      iconBgClass: 'bg-gradient-to-br from-orange-500 to-red-600',
-      trend: { value: 5, direction: 'up' as const },
-    },
-    {
-      title: 'Clients',
-      value: totalClients.toString(),
-      description: 'Base clients',
-      icon: '👥',
-      bgClass: 'bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-900/20 dark:to-pink-800/20',
-      borderClass: 'border-purple-200/50 dark:border-purple-700/50',
-      textClass: 'text-purple-600 dark:text-purple-400',
-      iconBgClass: 'bg-gradient-to-br from-purple-500 to-pink-600',
-      trend: { value: 8, direction: 'up' as const },
-    },
-  ], [totalRevenue, paymentRate, paidInvoices, invoices, inTransitDeliveries, totalClients]);
+  const metrics = useMemo(
+    () => [
+      {
+        title: "Chiffre d'affaires",
+        value: `€${totalRevenue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`,
+        description: 'Total des factures',
+        icon: '💰',
+        bgClass:
+          'bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/20 dark:to-green-800/20',
+        borderClass: 'border-emerald-200/50 dark:border-emerald-700/50',
+        textClass: 'text-emerald-600 dark:text-emerald-400',
+        iconBgClass: 'bg-gradient-to-br from-emerald-500 to-green-600',
+        trend: { value: 12.5, direction: 'up' as const },
+      },
+      {
+        title: 'Taux de paiement',
+        value: `${paymentRate}%`,
+        description: `${paidInvoices}/${invoices?.length || 0} factures payées`,
+        icon: '✅',
+        bgClass:
+          'bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-800/20',
+        borderClass: 'border-blue-200/50 dark:border-blue-700/50',
+        textClass: 'text-blue-600 dark:text-blue-400',
+        iconBgClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+        trend: { value: 2.1, direction: 'up' as const },
+      },
+      {
+        title: 'Livraisons en cours',
+        value: inTransitDeliveries.toString(),
+        description: 'Tickets actifs',
+        icon: '🚚',
+        bgClass:
+          'bg-gradient-to-br from-orange-50 to-red-100 dark:from-orange-900/20 dark:to-red-800/20',
+        borderClass: 'border-orange-200/50 dark:border-orange-700/50',
+        textClass: 'text-orange-600 dark:text-orange-400',
+        iconBgClass: 'bg-gradient-to-br from-orange-500 to-red-600',
+        trend: { value: 5, direction: 'up' as const },
+      },
+      {
+        title: 'Clients',
+        value: totalClients.toString(),
+        description: 'Base clients',
+        icon: '👥',
+        bgClass:
+          'bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-900/20 dark:to-pink-800/20',
+        borderClass: 'border-purple-200/50 dark:border-purple-700/50',
+        textClass: 'text-purple-600 dark:text-purple-400',
+        iconBgClass: 'bg-gradient-to-br from-purple-500 to-pink-600',
+        trend: { value: 8, direction: 'up' as const },
+      },
+    ],
+    [totalRevenue, paymentRate, paidInvoices, invoices, inTransitDeliveries, totalClients]
+  );
 
   if (loading) {
     return (
@@ -123,9 +130,7 @@ export default function DashboardPage() {
             >
               <div className="flex items-center justify-between">
                 <div className="flex-1">
-                  <p className={`text-sm font-medium ${metric.textClass}`}>
-                    {metric.title}
-                  </p>
+                  <p className={`text-sm font-medium ${metric.textClass}`}>{metric.title}</p>
                   <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
                     {metric.value}
                   </p>
@@ -133,15 +138,19 @@ export default function DashboardPage() {
                     {metric.description}
                   </p>
                   <div className="flex items-center gap-1 mt-2">
-                    <span className={`text-xs font-medium ${
-                      metric.trend.direction === 'up' ? 'text-green-600' : 'text-red-600'
-                    }`}>
+                    <span
+                      className={`text-xs font-medium ${
+                        metric.trend.direction === 'up' ? 'text-green-600' : 'text-red-600'
+                      }`}
+                    >
                       {metric.trend.direction === 'up' ? '↗' : '↘'} {metric.trend.value}%
                     </span>
                     <span className="text-xs text-slate-500">vs mois dernier</span>
                   </div>
                 </div>
-                <div className={`w-12 h-12 ${metric.iconBgClass} rounded-xl flex items-center justify-center text-white text-xl shadow-lg`}>
+                <div
+                  className={`w-12 h-12 ${metric.iconBgClass} rounded-xl flex items-center justify-center text-white text-xl shadow-lg`}
+                >
                   {metric.icon}
                 </div>
               </div>
@@ -155,10 +164,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
           {/* Graphique de revenus */}
           <div className="xl:col-span-2">
-            <RevenueChart 
-              data={revenueData} 
-              className="w-full"
-            />
+            <RevenueChart data={revenueData} className="w-full" />
           </div>
 
           {/* Actions rapides */}
@@ -195,7 +201,7 @@ export default function DashboardPage() {
 
           {deliveries && deliveries.length > 0 ? (
             <div className="space-y-3">
-              {deliveries.slice(0, 5).map((delivery) => (
+              {deliveries.slice(0, 5).map(delivery => (
                 <div
                   key={delivery.id}
                   className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
@@ -214,22 +220,26 @@ export default function DashboardPage() {
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      delivery.status === 'delivered' 
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        : delivery.status === 'in_transit'
-                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                        : delivery.status === 'late'
-                        ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        delivery.status === 'delivered'
+                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                          : delivery.status === 'in_transit'
+                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                            : delivery.status === 'late'
+                              ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                      }`}
+                    >
                       {delivery.status === 'delivered' && '✅ Livré'}
                       {delivery.status === 'in_transit' && '🚚 En cours'}
                       {delivery.status === 'late' && '⚠️ En retard'}
                       {delivery.status === 'pending' && '⏳ En attente'}
                     </span>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {delivery.updated_at ? new Date(delivery.updated_at).toLocaleDateString('fr-FR') : 'N/A'}
+                      {delivery.updated_at
+                        ? new Date(delivery.updated_at).toLocaleDateString('fr-FR')
+                        : 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -238,9 +248,7 @@ export default function DashboardPage() {
           ) : (
             <div className="text-center py-8">
               <div className="text-4xl mb-3 opacity-50">📦</div>
-              <p className="text-slate-600 dark:text-slate-400">
-                Aucune livraison trouvée
-              </p>
+              <p className="text-slate-600 dark:text-slate-400">Aucune livraison trouvée</p>
             </div>
           )}
         </div>
@@ -273,7 +281,7 @@ export default function DashboardPage() {
 
           {invoices && invoices.length > 0 ? (
             <div className="space-y-3">
-              {invoices.slice(0, 5).map((invoice) => (
+              {invoices.slice(0, 5).map(invoice => (
                 <div
                   key={invoice.id}
                   className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
@@ -293,22 +301,29 @@ export default function DashboardPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-medium text-slate-900 dark:text-white">
-                      {(invoice.total / 100).toLocaleString('fr-FR', { style: 'currency', currency: invoice.currency })}
+                      {(invoice.total / 100).toLocaleString('fr-FR', {
+                        style: 'currency',
+                        currency: invoice.currency,
+                      })}
                     </p>
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                      invoice.status === 'paid' 
-                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                        : invoice.status === 'open'
-                        ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-                    }`}>
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                        invoice.status === 'paid'
+                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                          : invoice.status === 'open'
+                            ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                            : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                      }`}
+                    >
                       {invoice.status === 'paid' && '✅ Payée'}
                       {invoice.status === 'open' && '⏳ Ouverte'}
                       {invoice.status === 'void' && '❌ Annulée'}
                       {invoice.status === 'uncollectible' && '⚠️ Irrécupérable'}
                     </span>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString('fr-FR') : 'N/A'}
+                      {invoice.created_at
+                        ? new Date(invoice.created_at).toLocaleDateString('fr-FR')
+                        : 'N/A'}
                     </p>
                   </div>
                 </div>
@@ -317,9 +332,7 @@ export default function DashboardPage() {
           ) : (
             <div className="text-center py-8">
               <div className="text-4xl mb-3 opacity-50">📄</div>
-              <p className="text-slate-600 dark:text-slate-400">
-                Aucune facture trouvée
-              </p>
+              <p className="text-slate-600 dark:text-slate-400">Aucune facture trouvée</p>
             </div>
           )}
         </div>

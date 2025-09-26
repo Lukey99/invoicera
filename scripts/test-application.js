@@ -5,24 +5,24 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Variables d\'environnement Supabase manquantes');
+  console.error("❌ Variables d'environnement Supabase manquantes");
   process.exit(1);
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function testApplication() {
-  console.log('🧪 Test de l\'application Invoicera...\n');
+  console.log("🧪 Test de l'application Invoicera...\n");
 
   try {
     // Test 1: Vérification des données de base
     console.log('1️⃣ Vérification des données de base...');
-    
+
     const { data: invoices, error: invoicesError } = await supabase
       .from('invoices')
       .select('*')
       .limit(5);
-    
+
     if (invoicesError) {
       console.error('❌ Erreur factures:', invoicesError.message);
     } else {
@@ -32,7 +32,7 @@ async function testApplication() {
           number: invoices[0].number,
           customer: invoices[0].customer,
           status: invoices[0].status,
-          total: `${(invoices[0].total / 100).toFixed(2)}€`
+          total: `${(invoices[0].total / 100).toFixed(2)}€`,
         });
       }
     }
@@ -41,7 +41,7 @@ async function testApplication() {
       .from('deliveries')
       .select('*')
       .limit(5);
-    
+
     if (deliveriesError) {
       console.error('❌ Erreur livraisons:', deliveriesError.message);
     } else {
@@ -50,7 +50,7 @@ async function testApplication() {
         console.log('   Exemple:', {
           reference: deliveries[0].reference,
           status: deliveries[0].status,
-          supplier: deliveries[0].supplier
+          supplier: deliveries[0].supplier,
         });
       }
     }
@@ -59,7 +59,7 @@ async function testApplication() {
       .from('clients')
       .select('*')
       .limit(5);
-    
+
     if (clientsError) {
       console.error('❌ Erreur clients:', clientsError.message);
     } else {
@@ -68,25 +68,25 @@ async function testApplication() {
         console.log('   Exemple:', {
           name: clients[0].name,
           email: clients[0].email,
-          type: clients[0].type
+          type: clients[0].type,
         });
       }
     }
 
     // Test 2: Test des métriques
     console.log('\n2️⃣ Test des métriques...');
-    
+
     const { data: allInvoices, error: allInvoicesError } = await supabase
       .from('invoices')
       .select('total, status');
-    
+
     if (allInvoicesError) {
       console.error('❌ Erreur métriques factures:', allInvoicesError.message);
     } else {
       const totalRevenue = allInvoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
       const paidInvoices = allInvoices.filter(inv => inv.status === 'paid').length;
       const paymentRate = ((paidInvoices / allInvoices.length) * 100).toFixed(1);
-      
+
       console.log(`✅ CA total: ${(totalRevenue / 100).toFixed(2)}€`);
       console.log(`✅ Factures payées: ${paidInvoices}/${allInvoices.length} (${paymentRate}%)`);
     }
@@ -94,7 +94,7 @@ async function testApplication() {
     const { data: allDeliveries, error: allDeliveriesError } = await supabase
       .from('deliveries')
       .select('status');
-    
+
     if (allDeliveriesError) {
       console.error('❌ Erreur métriques livraisons:', allDeliveriesError.message);
     } else {
@@ -107,11 +107,9 @@ async function testApplication() {
 
     // Test 3: Test des vues de table
     console.log('\n3️⃣ Test des vues de table...');
-    
-    const { data: views, error: viewsError } = await supabase
-      .from('table_views')
-      .select('*');
-    
+
+    const { data: views, error: viewsError } = await supabase.from('table_views').select('*');
+
     if (viewsError) {
       console.error('❌ Erreur vues:', viewsError.message);
     } else {
@@ -123,8 +121,8 @@ async function testApplication() {
 
     // Test 4: Test de création d'une vue (si pas de vues existantes)
     if (views.length === 0) {
-      console.log('\n4️⃣ Création d\'une vue de test...');
-      
+      console.log("\n4️⃣ Création d'une vue de test...");
+
       const testView = {
         name: 'Vue par défaut - Factures',
         description: 'Vue standard des factures',
@@ -142,7 +140,7 @@ async function testApplication() {
           density: 'normal',
           showRowNumbers: false,
           stripedRows: true,
-        }
+        },
       };
 
       const { data: newView, error: createViewError } = await supabase
@@ -160,13 +158,13 @@ async function testApplication() {
 
     // Test 5: Test de recherche
     console.log('\n5️⃣ Test de recherche...');
-    
+
     const { data: searchResults, error: searchError } = await supabase
       .from('invoices')
       .select('*')
       .or('number.ilike.%INV%,customer.ilike.%Mode%')
       .limit(3);
-    
+
     if (searchError) {
       console.error('❌ Erreur recherche:', searchError.message);
     } else {
@@ -181,10 +179,9 @@ async function testApplication() {
     console.log('✅ Métriques: Calculées avec succès');
     console.log('✅ Vues: Système opérationnel');
     console.log('✅ Recherche: Fonctionnelle');
-    console.log('\n🚀 L\'application Invoicera est prête !');
-    console.log('📱 Vous pouvez maintenant utiliser l\'interface web');
+    console.log("\n🚀 L'application Invoicera est prête !");
+    console.log("📱 Vous pouvez maintenant utiliser l'interface web");
     console.log('🌐 Ouvrez http://localhost:3000 dans votre navigateur');
-
   } catch (error) {
     console.error('❌ Erreur générale:', error.message);
   }

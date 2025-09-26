@@ -11,23 +11,23 @@ import { Delivery } from '../lib/supabase/deliveries';
 
 export default function DeliveriesPage() {
   // Hook pour les livraisons Supabase
-  const { 
-    deliveries, 
-    loading, 
-    error, 
+  const {
+    deliveries,
+    loading,
+    error,
     refetch: refetchDeliveries,
-    updateDeliveryStatus 
+    updateDeliveryStatus,
   } = useDeliveries();
 
   // Hook pour les vues de table
-  const { 
-    views, 
-    loading: viewsLoading, 
-    createView, 
-    updateView, 
-    deleteView, 
-    duplicateView, 
-    setAsDefault 
+  const {
+    views,
+    loading: viewsLoading,
+    createView,
+    updateView,
+    deleteView,
+    duplicateView,
+    setAsDefault,
   } = useTableViews('deliveries');
 
   // Configuration par défaut des vues
@@ -197,15 +197,31 @@ export default function DeliveriesPage() {
         sortable: true,
         render: (delivery: Delivery) => {
           const statusConfig = {
-            'En attente': { color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200', icon: '⏳' },
-            'En transit': { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200', icon: '🚚' },
-            'Livré': { color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', icon: '✅' },
-            'En retard': { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: '⚠️' },
+            'En attente': {
+              color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+              icon: '⏳',
+            },
+            'En transit': {
+              color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+              icon: '🚚',
+            },
+            Livré: {
+              color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+              icon: '✅',
+            },
+            'En retard': {
+              color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+              icon: '⚠️',
+            },
           };
-          const config = statusConfig[delivery.status as keyof typeof statusConfig] || statusConfig['En attente'];
-          
+          const config =
+            statusConfig[delivery.status as keyof typeof statusConfig] ||
+            statusConfig['En attente'];
+
           return (
-            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}>
+            <span
+              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${config.color}`}
+            >
               {config.icon} {delivery.status}
             </span>
           );
@@ -236,7 +252,9 @@ export default function DeliveriesPage() {
         sortable: true,
         render: (delivery: Delivery) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {delivery.delivery_date ? new Date(delivery.delivery_date).toLocaleDateString('fr-FR') : 'N/A'}
+            {delivery.delivery_date
+              ? new Date(delivery.delivery_date).toLocaleDateString('fr-FR')
+              : 'N/A'}
           </span>
         ),
       },
@@ -402,7 +420,7 @@ export default function DeliveriesPage() {
         onDuplicateView: duplicateView,
         onSetDefault: (id: string) => setAsDefault(id, 'deliveries'),
         canCreateView: true,
-        canDeleteView: (view) => !view.isDefault,
+        canDeleteView: view => !view.isDefault,
       }}
     >
       {/* Métriques de livraison */}

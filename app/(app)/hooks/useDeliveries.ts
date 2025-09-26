@@ -1,5 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { DeliveryService, Delivery, CreateDeliveryData, UpdateDeliveryData } from '../lib/supabase/deliveries';
+import {
+  DeliveryService,
+  Delivery,
+  CreateDeliveryData,
+  UpdateDeliveryData,
+} from '../lib/supabase/deliveries';
 
 export interface UseDeliveriesReturn {
   deliveries: Delivery[];
@@ -13,7 +18,10 @@ export interface UseDeliveriesReturn {
   getDeliveriesByStatus: (status: string) => Promise<Delivery[]>;
   getOverdueDeliveries: () => Promise<Delivery[]>;
   searchDeliveries: (query: string) => Promise<Delivery[]>;
-  createDeliveryFromInvoice: (invoiceId: string, data: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>) => Promise<Delivery>;
+  createDeliveryFromInvoice: (
+    invoiceId: string,
+    data: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>
+  ) => Promise<Delivery>;
   updateDeliveryStatus: (id: string, status: string) => Promise<Delivery>;
 }
 
@@ -50,27 +58,32 @@ export function useDeliveries(): UseDeliveriesReturn {
       setDeliveries(prev => [newDelivery, ...prev]);
       return newDelivery;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la création de la livraison';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la création de la livraison';
       setError(errorMessage);
       throw err;
     }
   }, []);
 
   // Mettre à jour une livraison
-  const updateDelivery = useCallback(async (id: string, data: UpdateDeliveryData): Promise<Delivery> => {
-    try {
-      setError(null);
-      const updatedDelivery = await DeliveryService.update(id, data);
-      setDeliveries(prev => prev.map(delivery => 
-        delivery.id === id ? updatedDelivery : delivery
-      ));
-      return updatedDelivery;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la livraison';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const updateDelivery = useCallback(
+    async (id: string, data: UpdateDeliveryData): Promise<Delivery> => {
+      try {
+        setError(null);
+        const updatedDelivery = await DeliveryService.update(id, data);
+        setDeliveries(prev =>
+          prev.map(delivery => (delivery.id === id ? updatedDelivery : delivery))
+        );
+        return updatedDelivery;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error ? err.message : 'Erreur lors de la mise à jour de la livraison';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   // Supprimer une livraison
   const deleteDelivery = useCallback(async (id: string): Promise<void> => {
@@ -79,7 +92,8 @@ export function useDeliveries(): UseDeliveriesReturn {
       await DeliveryService.delete(id);
       setDeliveries(prev => prev.filter(delivery => delivery.id !== id));
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la suppression de la livraison';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la suppression de la livraison';
       setError(errorMessage);
       throw err;
     }
@@ -91,7 +105,8 @@ export function useDeliveries(): UseDeliveriesReturn {
       setError(null);
       return await DeliveryService.getById(id);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération de la livraison';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la récupération de la livraison';
       setError(errorMessage);
       return null;
     }
@@ -103,7 +118,10 @@ export function useDeliveries(): UseDeliveriesReturn {
       setError(null);
       return await DeliveryService.getByStatus(status);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des livraisons par statut';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des livraisons par statut';
       setError(errorMessage);
       return [];
     }
@@ -115,7 +133,10 @@ export function useDeliveries(): UseDeliveriesReturn {
       setError(null);
       return await DeliveryService.getOverdue();
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la récupération des livraisons en retard';
+      const errorMessage =
+        err instanceof Error
+          ? err.message
+          : 'Erreur lors de la récupération des livraisons en retard';
       setError(errorMessage);
       return [];
     }
@@ -127,44 +148,57 @@ export function useDeliveries(): UseDeliveriesReturn {
       setError(null);
       return await DeliveryService.search(query);
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la recherche de livraisons';
+      const errorMessage =
+        err instanceof Error ? err.message : 'Erreur lors de la recherche de livraisons';
       setError(errorMessage);
       return [];
     }
   }, []);
 
   // Créer une livraison à partir d'une facture
-  const createDeliveryFromInvoice = useCallback(async (
-    invoiceId: string, 
-    data: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>
-  ): Promise<Delivery> => {
-    try {
-      setError(null);
-      const newDelivery = await DeliveryService.createFromInvoice(invoiceId, data);
-      setDeliveries(prev => [newDelivery, ...prev]);
-      return newDelivery;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la création de la livraison à partir de la facture';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const createDeliveryFromInvoice = useCallback(
+    async (
+      invoiceId: string,
+      data: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>
+    ): Promise<Delivery> => {
+      try {
+        setError(null);
+        const newDelivery = await DeliveryService.createFromInvoice(invoiceId, data);
+        setDeliveries(prev => [newDelivery, ...prev]);
+        return newDelivery;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Erreur lors de la création de la livraison à partir de la facture';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   // Mettre à jour le statut d'une livraison
-  const updateDeliveryStatus = useCallback(async (id: string, status: string): Promise<Delivery> => {
-    try {
-      setError(null);
-      const updatedDelivery = await DeliveryService.updateStatus(id, status);
-      setDeliveries(prev => prev.map(delivery => 
-        delivery.id === id ? updatedDelivery : delivery
-      ));
-      return updatedDelivery;
-    } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : 'Erreur lors de la mise à jour du statut de la livraison';
-      setError(errorMessage);
-      throw err;
-    }
-  }, []);
+  const updateDeliveryStatus = useCallback(
+    async (id: string, status: string): Promise<Delivery> => {
+      try {
+        setError(null);
+        const updatedDelivery = await DeliveryService.updateStatus(id, status);
+        setDeliveries(prev =>
+          prev.map(delivery => (delivery.id === id ? updatedDelivery : delivery))
+        );
+        return updatedDelivery;
+      } catch (err) {
+        const errorMessage =
+          err instanceof Error
+            ? err.message
+            : 'Erreur lors de la mise à jour du statut de la livraison';
+        setError(errorMessage);
+        throw err;
+      }
+    },
+    []
+  );
 
   return {
     deliveries,

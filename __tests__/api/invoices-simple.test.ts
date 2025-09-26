@@ -2,7 +2,7 @@ import { mockSupabaseClient, mockInvoices } from '../setup/supabase-mock-simple'
 
 // Mock du client Supabase
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
-  supabase: mockSupabaseClient
+  supabase: mockSupabaseClient,
 }));
 
 import { InvoiceService } from '../../app/(app)/lib/supabase/invoices';
@@ -20,9 +20,9 @@ describe('InvoiceService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: mockData,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -41,9 +41,9 @@ describe('InvoiceService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: null,
-            error: mockError
-          })
-        })
+            error: mockError,
+          }),
+        }),
       });
 
       // Act & Assert
@@ -61,10 +61,10 @@ describe('InvoiceService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: mockInvoice,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -75,7 +75,7 @@ describe('InvoiceService', () => {
       expect(result).toEqual(mockInvoice);
     });
 
-    it('devrait retourner null si la facture n\'existe pas', async () => {
+    it("devrait retourner null si la facture n'existe pas", async () => {
       // Arrange
       const invoiceId = 'non-existent-id';
       mockSupabaseClient.from.mockReturnValue({
@@ -83,10 +83,10 @@ describe('InvoiceService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -105,13 +105,13 @@ describe('InvoiceService', () => {
         status: 'open',
         customer: 'Nouveau Client',
         total: 50000,
-        currency: 'eur'
+        currency: 'eur',
       };
       const createdInvoice = {
         id: '550e8400-e29b-41d4-a716-446655440004',
         ...newInvoiceData,
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -119,10 +119,10 @@ describe('InvoiceService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: createdInvoice,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -144,10 +144,10 @@ describe('InvoiceService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: paidInvoices,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -164,18 +164,16 @@ describe('InvoiceService', () => {
     it('devrait rechercher des factures', async () => {
       // Arrange
       const query = 'Boutique';
-      const searchResults = mockInvoices.filter(invoice => 
-        invoice.customer?.includes(query)
-      );
+      const searchResults = mockInvoices.filter(invoice => invoice.customer?.includes(query));
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
           or: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: searchResults,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act

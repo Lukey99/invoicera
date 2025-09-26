@@ -22,11 +22,14 @@ export function useInvoices() {
     }
   };
 
-  const updateInvoice = async (id: string, updates: Partial<Omit<Invoice, 'id' | 'created_at' | 'updated_at'>>) => {
+  const updateInvoice = async (
+    id: string,
+    updates: Partial<Omit<Invoice, 'id' | 'created_at' | 'updated_at'>>
+  ) => {
     try {
       const updatedInvoice = await InvoiceService.update(id, updates);
       if (updatedInvoice) {
-        setInvoices(prev => prev.map(inv => inv.id === id ? updatedInvoice : inv));
+        setInvoices(prev => prev.map(inv => (inv.id === id ? updatedInvoice : inv)));
       }
       return updatedInvoice;
     } catch (err) {

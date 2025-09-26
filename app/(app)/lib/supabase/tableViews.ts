@@ -55,11 +55,7 @@ export class TableViewService {
 
   // Récupérer une vue par ID
   static async getById(id: string): Promise<TableView | null> {
-    const { data, error } = await supabase
-      .from('table_views')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('table_views').select('*').eq('id', id).single();
 
     if (error) {
       console.error('Erreur lors de la récupération de la vue de table:', error);
@@ -71,11 +67,7 @@ export class TableViewService {
 
   // Créer une nouvelle vue
   static async create(viewData: CreateTableViewData): Promise<TableView> {
-    const { data, error } = await supabase
-      .from('table_views')
-      .insert([viewData])
-      .select()
-      .single();
+    const { data, error } = await supabase.from('table_views').insert([viewData]).select().single();
 
     if (error) {
       console.error('Erreur lors de la création de la vue de table:', error);
@@ -104,10 +96,7 @@ export class TableViewService {
 
   // Supprimer une vue
   static async delete(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('table_views')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('table_views').delete().eq('id', id);
 
     if (error) {
       console.error('Erreur lors de la suppression de la vue de table:', error);
@@ -142,10 +131,7 @@ export class TableViewService {
       .eq('is_default', true);
 
     // Ensuite, définir cette vue comme par défaut
-    const { error } = await supabase
-      .from('table_views')
-      .update({ is_default: true })
-      .eq('id', id);
+    const { error } = await supabase.from('table_views').update({ is_default: true }).eq('id', id);
 
     if (error) {
       console.error('Erreur lors de la définition de la vue par défaut:', error);

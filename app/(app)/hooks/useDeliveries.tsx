@@ -26,7 +26,7 @@ export function useDeliveries() {
     try {
       const updatedDelivery = await DeliveryService.updateStatus(id, status);
       if (updatedDelivery) {
-        setDeliveries(prev => prev.map(del => del.id === id ? updatedDelivery : del));
+        setDeliveries(prev => prev.map(del => (del.id === id ? updatedDelivery : del)));
       }
       return updatedDelivery;
     } catch (err) {

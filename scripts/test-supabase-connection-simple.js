@@ -5,7 +5,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Variables d\'environnement Supabase manquantes');
+  console.error("❌ Variables d'environnement Supabase manquantes");
   process.exit(1);
 }
 
@@ -23,7 +23,7 @@ async function testSupabaseConnectionSimple() {
 
     if (invoicesError) {
       console.log('❌ Erreur avec invoices:', invoicesError.message);
-      
+
       console.log('\n2️⃣ Test de connexion avec la table deliveries...');
       const { data: deliveries, error: deliveriesError } = await supabase
         .from('deliveries')
@@ -42,7 +42,6 @@ async function testSupabaseConnectionSimple() {
       console.log('✅ Connexion réussie avec invoices');
       return true;
     }
-
   } catch (error) {
     console.error('❌ Erreur générale:', error.message);
     return false;

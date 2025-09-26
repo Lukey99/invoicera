@@ -5,14 +5,14 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Variables d\'environnement Supabase manquantes');
+  console.error("❌ Variables d'environnement Supabase manquantes");
   process.exit(1);
 }
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
 async function testApplicationFinal() {
-  console.log('🧪 Test final de l\'application Invoicera...\n');
+  console.log("🧪 Test final de l'application Invoicera...\n");
 
   const results = {
     database: false,
@@ -21,7 +21,7 @@ async function testApplicationFinal() {
     clients: false,
     views: false,
     search: false,
-    metrics: false
+    metrics: false,
   };
 
   try {
@@ -31,7 +31,7 @@ async function testApplicationFinal() {
       .from('invoices')
       .select('count')
       .limit(1);
-    
+
     if (testError) {
       console.log('❌ Erreur de connexion:', testError.message);
     } else {
@@ -45,7 +45,7 @@ async function testApplicationFinal() {
       .from('invoices')
       .select('*')
       .limit(5);
-    
+
     if (invoicesError) {
       console.log('❌ Erreur factures:', invoicesError.message);
     } else {
@@ -62,7 +62,7 @@ async function testApplicationFinal() {
       .from('deliveries')
       .select('*')
       .limit(5);
-    
+
     if (deliveriesError) {
       console.log('❌ Erreur livraisons:', deliveriesError.message);
     } else {
@@ -79,7 +79,7 @@ async function testApplicationFinal() {
       .from('clients')
       .select('*')
       .limit(5);
-    
+
     if (clientsError) {
       console.log('❌ Erreur clients:', clientsError.message);
     } else {
@@ -96,7 +96,7 @@ async function testApplicationFinal() {
       .from('table_views')
       .select('*')
       .limit(5);
-    
+
     if (viewsError) {
       console.log('❌ Erreur vues:', viewsError.message);
     } else {
@@ -111,7 +111,7 @@ async function testApplicationFinal() {
       .select('*')
       .or('number.ilike.%INV%,customer.ilike.%Mode%')
       .limit(3);
-    
+
     if (searchError) {
       console.log('❌ Erreur recherche:', searchError.message);
     } else {
@@ -124,14 +124,14 @@ async function testApplicationFinal() {
     const { data: allInvoices, error: metricsError } = await supabase
       .from('invoices')
       .select('total, status');
-    
+
     if (metricsError) {
       console.log('❌ Erreur métriques:', metricsError.message);
     } else {
       const totalRevenue = allInvoices.reduce((sum, inv) => sum + (inv.total || 0), 0);
       const paidInvoices = allInvoices.filter(inv => inv.status === 'paid').length;
       const paymentRate = ((paidInvoices / allInvoices.length) * 100).toFixed(1);
-      
+
       console.log(`✅ Métriques calculées:`);
       console.log(`   CA total: ${(totalRevenue / 100).toFixed(2)}€`);
       console.log(`   Factures payées: ${paidInvoices}/${allInvoices.length} (${paymentRate}%)`);
@@ -141,14 +141,14 @@ async function testApplicationFinal() {
     // Résumé final
     console.log('\n🎯 RÉSUMÉ FINAL');
     console.log('================');
-    
+
     const totalTests = Object.keys(results).length;
     const passedTests = Object.values(results).filter(Boolean).length;
     const successRate = ((passedTests / totalTests) * 100).toFixed(1);
-    
+
     console.log(`📊 Tests passés: ${passedTests}/${totalTests} (${successRate}%)`);
     console.log('');
-    
+
     Object.entries(results).forEach(([test, passed]) => {
       const status = passed ? '✅' : '❌';
       const testName = {
@@ -158,29 +158,29 @@ async function testApplicationFinal() {
         clients: 'Données des clients',
         views: 'Système de vues',
         search: 'Fonctionnalité de recherche',
-        metrics: 'Calcul des métriques'
+        metrics: 'Calcul des métriques',
       }[test];
-      
+
       console.log(`${status} ${testName}`);
     });
 
-    console.log('\n🚀 ÉTAT DE L\'APPLICATION');
+    console.log("\n🚀 ÉTAT DE L'APPLICATION");
     console.log('==========================');
-    
+
     if (successRate >= 85) {
-      console.log('🎉 EXCELLENT ! L\'application est prête pour la production');
+      console.log("🎉 EXCELLENT ! L'application est prête pour la production");
       console.log('✅ Toutes les fonctionnalités critiques fonctionnent');
       console.log('🌟 Performance optimale');
     } else if (successRate >= 70) {
-      console.log('✅ BON ! L\'application est fonctionnelle');
+      console.log("✅ BON ! L'application est fonctionnelle");
       console.log('⚠️  Quelques améliorations mineures possibles');
-      console.log('🚀 Prête pour l\'utilisation');
+      console.log("🚀 Prête pour l'utilisation");
     } else if (successRate >= 50) {
-      console.log('⚠️  MOYEN ! L\'application fonctionne partiellement');
+      console.log("⚠️  MOYEN ! L'application fonctionne partiellement");
       console.log('🔧 Des corrections sont nécessaires');
       console.log('💡 Fonctionnalités de base opérationnelles');
     } else {
-      console.log('❌ PROBLÈME ! L\'application nécessite des corrections');
+      console.log("❌ PROBLÈME ! L'application nécessite des corrections");
       console.log('🚨 Intervention requise');
       console.log('🔧 Fonctionnalités limitées');
     }
@@ -194,7 +194,7 @@ async function testApplicationFinal() {
     console.log('   • Livraisons: /deliveries');
     console.log('   • Clients: /clients');
     console.log('   • Paramètres: /settings');
-    
+
     console.log('\n🎯 FONCTIONNALITÉS PRINCIPALES');
     console.log('===============================');
     console.log('✅ Gestion des factures Stripe');
@@ -204,7 +204,6 @@ async function testApplicationFinal() {
     console.log('✅ Recherche et filtrage');
     console.log('✅ Métriques en temps réel');
     console.log('✅ Interface responsive');
-
   } catch (error) {
     console.error('❌ Erreur générale:', error.message);
   }

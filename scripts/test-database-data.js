@@ -5,7 +5,7 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_OR_ANON_KEY;
 
 if (!supabaseUrl || !supabaseKey) {
-  console.error('❌ Variables d\'environnement Supabase manquantes');
+  console.error("❌ Variables d'environnement Supabase manquantes");
   process.exit(1);
 }
 
@@ -81,7 +81,6 @@ async function testDatabaseData() {
 
     console.log('\n🎉 Test de la base de données terminé !');
     console.log('🚀 Toutes les tables sont accessibles et contiennent des données !');
-
   } catch (error) {
     console.error('❌ Erreur lors du test:', error.message);
     process.exit(1);

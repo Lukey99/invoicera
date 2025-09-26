@@ -1,10 +1,81 @@
-import { DeliveryService } from '../../app/(app)/lib/supabase/deliveries';
-import { mockSupabaseClient, mockDeliveries } from '../setup/supabase-mock';
-
 // Mock du client Supabase
+const mockSupabaseClient = {
+  from: jest.fn(() => ({
+    select: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        single: jest.fn(() => ({
+          data: null,
+          error: null,
+        })),
+        order: jest.fn(() => ({
+          data: [],
+          error: null,
+        })),
+        limit: jest.fn(() => ({
+          data: [],
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      order: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      limit: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    insert: jest.fn(() => ({
+      select: jest.fn(() => ({
+        single: jest.fn(() => ({
+          data: null,
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    update: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        select: jest.fn(() => ({
+          single: jest.fn(() => ({
+            data: null,
+            error: null,
+          })),
+          data: [],
+          error: null,
+        })),
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    delete: jest.fn(() => ({
+      eq: jest.fn(() => ({
+        data: [],
+        error: null,
+      })),
+      data: [],
+      error: null,
+    })),
+    data: [],
+    error: null,
+  })),
+};
+
 jest.mock('../../app/(app)/lib/supabase/client', () => ({
-  supabase: mockSupabaseClient
+  supabase: mockSupabaseClient,
 }));
+
+import { DeliveryService } from '../../app/(app)/lib/supabase/deliveries';
+import { mockDeliveries } from '../setup/supabase-mock';
 
 describe('DeliveryService', () => {
   beforeEach(() => {
@@ -19,9 +90,9 @@ describe('DeliveryService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: mockData,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -40,9 +111,9 @@ describe('DeliveryService', () => {
         select: jest.fn().mockReturnValue({
           order: jest.fn().mockResolvedValue({
             data: null,
-            error: mockError
-          })
-        })
+            error: mockError,
+          }),
+        }),
       });
 
       // Act & Assert
@@ -60,10 +131,10 @@ describe('DeliveryService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: mockDelivery,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -74,7 +145,7 @@ describe('DeliveryService', () => {
       expect(result).toEqual(mockDelivery);
     });
 
-    it('devrait retourner null si la livraison n\'existe pas', async () => {
+    it("devrait retourner null si la livraison n'existe pas", async () => {
       // Arrange
       const deliveryId = 'non-existent-id';
       mockSupabaseClient.from.mockReturnValue({
@@ -82,10 +153,10 @@ describe('DeliveryService', () => {
           eq: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: { message: 'Not found' }
-            })
-          })
-        })
+              error: { message: 'Not found' },
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -106,13 +177,13 @@ describe('DeliveryService', () => {
         supplier: 'Nouveau Fournisseur',
         order_quantity: 1000,
         category: 'Homme',
-        priority: 'medium' as const
+        priority: 'medium' as const,
       };
       const createdDelivery = {
         id: '650e8400-e29b-41d4-a716-446655440004',
         ...newDeliveryData,
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -120,10 +191,10 @@ describe('DeliveryService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: createdDelivery,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -139,7 +210,7 @@ describe('DeliveryService', () => {
       const newDeliveryData = {
         reference: 'LIV-2025-00004',
         status: 'pending',
-        collection: 'Hiver 2025'
+        collection: 'Hiver 2025',
       };
       const mockError = new Error('Erreur de création');
       mockSupabaseClient.from.mockReturnValue({
@@ -147,10 +218,10 @@ describe('DeliveryService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: null,
-              error: mockError
-            })
-          })
-        })
+              error: mockError,
+            }),
+          }),
+        }),
       });
 
       // Act & Assert
@@ -164,12 +235,12 @@ describe('DeliveryService', () => {
       const deliveryId = '650e8400-e29b-41d4-a716-446655440001';
       const updateData = {
         status: 'delivered',
-        assignee: 'Nouveau Assigné'
+        assignee: 'Nouveau Assigné',
       };
       const updatedDelivery = {
         ...mockDeliveries[0],
         ...updateData,
-        updated_at: '2025-01-25T15:00:00Z'
+        updated_at: '2025-01-25T15:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -178,11 +249,11 @@ describe('DeliveryService', () => {
             select: jest.fn().mockReturnValue({
               single: jest.fn().mockResolvedValue({
                 data: updatedDelivery,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -202,9 +273,9 @@ describe('DeliveryService', () => {
         delete: jest.fn().mockReturnValue({
           eq: jest.fn().mockResolvedValue({
             data: null,
-            error: null
-          })
-        })
+            error: null,
+          }),
+        }),
       });
 
       // Act
@@ -225,10 +296,10 @@ describe('DeliveryService', () => {
           eq: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: inTransitDeliveries,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -244,8 +315,8 @@ describe('DeliveryService', () => {
   describe('getOverdue', () => {
     it('devrait récupérer les livraisons en retard', async () => {
       // Arrange
-      const overdueDeliveries = mockDeliveries.filter(delivery => 
-        delivery.delivery_date && new Date(delivery.delivery_date) < new Date()
+      const overdueDeliveries = mockDeliveries.filter(
+        delivery => delivery.delivery_date && new Date(delivery.delivery_date) < new Date()
       );
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
@@ -253,11 +324,11 @@ describe('DeliveryService', () => {
             neq: jest.fn().mockReturnValue({
               order: jest.fn().mockResolvedValue({
                 data: overdueDeliveries,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -273,18 +344,16 @@ describe('DeliveryService', () => {
     it('devrait rechercher des livraisons', async () => {
       // Arrange
       const query = 'Printemps';
-      const searchResults = mockDeliveries.filter(delivery => 
-        delivery.collection?.includes(query)
-      );
+      const searchResults = mockDeliveries.filter(delivery => delivery.collection?.includes(query));
       mockSupabaseClient.from.mockReturnValue({
         select: jest.fn().mockReturnValue({
           or: jest.fn().mockReturnValue({
             order: jest.fn().mockResolvedValue({
               data: searchResults,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -297,20 +366,20 @@ describe('DeliveryService', () => {
   });
 
   describe('createFromInvoice', () => {
-    it('devrait créer une livraison à partir d\'une facture', async () => {
+    it("devrait créer une livraison à partir d'une facture", async () => {
       // Arrange
       const invoiceId = '550e8400-e29b-41d4-a716-446655440001';
       const deliveryData = {
         reference: 'LIV-2025-00004',
         status: 'pending',
-        collection: 'Hiver 2025'
+        collection: 'Hiver 2025',
       };
       const createdDelivery = {
         id: '650e8400-e29b-41d4-a716-446655440004',
         ...deliveryData,
         stripe_invoice_ref_id: invoiceId,
         created_at: '2025-01-25T10:00:00Z',
-        updated_at: '2025-01-25T10:00:00Z'
+        updated_at: '2025-01-25T10:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -318,10 +387,10 @@ describe('DeliveryService', () => {
           select: jest.fn().mockReturnValue({
             single: jest.fn().mockResolvedValue({
               data: createdDelivery,
-              error: null
-            })
-          })
-        })
+              error: null,
+            }),
+          }),
+        }),
       });
 
       // Act
@@ -334,14 +403,14 @@ describe('DeliveryService', () => {
   });
 
   describe('updateStatus', () => {
-    it('devrait mettre à jour le statut d\'une livraison', async () => {
+    it("devrait mettre à jour le statut d'une livraison", async () => {
       // Arrange
       const deliveryId = '650e8400-e29b-41d4-a716-446655440001';
       const newStatus = 'delivered';
       const updatedDelivery = {
         ...mockDeliveries[0],
         status: newStatus,
-        updated_at: '2025-01-25T15:00:00Z'
+        updated_at: '2025-01-25T15:00:00Z',
       };
 
       mockSupabaseClient.from.mockReturnValue({
@@ -350,11 +419,11 @@ describe('DeliveryService', () => {
             select: jest.fn().mockReturnValue({
               single: jest.fn().mockResolvedValue({
                 data: updatedDelivery,
-                error: null
-              })
-            })
-          })
-        })
+                error: null,
+              }),
+            }),
+          }),
+        }),
       });
 
       // Act

@@ -64,11 +64,7 @@ export class DeliveryService {
 
   // Récupérer une livraison par ID
   static async getById(id: string): Promise<Delivery | null> {
-    const { data, error } = await supabase
-      .from('deliveries')
-      .select('*')
-      .eq('id', id)
-      .single();
+    const { data, error } = await supabase.from('deliveries').select('*').eq('id', id).single();
 
     if (error) {
       console.error('Erreur lors de la récupération de la livraison:', error);
@@ -113,10 +109,7 @@ export class DeliveryService {
 
   // Supprimer une livraison
   static async delete(id: string): Promise<void> {
-    const { error } = await supabase
-      .from('deliveries')
-      .delete()
-      .eq('id', id);
+    const { error } = await supabase.from('deliveries').delete().eq('id', id);
 
     if (error) {
       console.error('Erreur lors de la suppression de la livraison:', error);
@@ -175,7 +168,10 @@ export class DeliveryService {
   }
 
   // Créer une livraison à partir d'une facture
-  static async createFromInvoice(invoiceId: string, deliveryData: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>): Promise<Delivery> {
+  static async createFromInvoice(
+    invoiceId: string,
+    deliveryData: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>
+  ): Promise<Delivery> {
     const deliveryWithInvoice = {
       ...deliveryData,
       stripe_invoice_ref_id: invoiceId,
