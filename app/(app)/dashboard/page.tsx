@@ -1,325 +1,329 @@
 'use client';
 import { useState, useEffect, useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
-import DeliveryNotificationCard from '../components/DeliveryNotificationCard';
-import SupabaseStatus from '../components/SupabaseStatus';
-import useDeliveryNotifications from '../hooks/useDeliveryNotifications';
+import RevenueChart from '../components/RevenueChart';
+import QuickActions from '../components/QuickActions';
+import { useInvoices } from '../hooks/useInvoices';
+import { useDeliveries } from '../hooks/useDeliveries';
+import { useClients } from '../hooks/useClients';
 
 export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
-  // Hook pour les notifications de livraison
-  const { notifications, updateDeliveryStatus } = useDeliveryNotifications();
-
-  // Calculer les totaux pour la compatibilité
-  const totalCount = notifications?.totalCount || 0;
-  const urgentCount = notifications?.urgentCount || 0;
+  // Hooks pour les données Supabase
+  const { invoices, loading: invoicesLoading } = useInvoices();
+  const { deliveries, loading: deliveriesLoading } = useDeliveries();
+  const { clients, loading: clientsLoading } = useClients();
 
   useEffect(() => {
-    setLoading(false);
+    const timer = setTimeout(() => setLoading(false), 1000);
+    return () => clearTimeout(timer);
   }, []);
 
-  // Métriques principales avec design audacieux et couleurs vives
-  const metrics = useMemo(
-    () => [
-      {
-        title: 'Revenus ce mois',
-        value: '€8,420',
-        change: { value: 12.5, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '💵',
-        color: 'green' as const,
-        trend: { value: 12.5, direction: 'up' as const },
-        description: 'Croissance constante',
-        gradient: 'from-emerald-500 via-green-500 to-teal-500',
-        bgGradient: 'from-emerald-50 via-green-50 to-teal-50',
-        darkBgGradient: 'from-emerald-900/20 via-green-900/20 to-teal-900/20',
-      },
-      {
-        title: 'Factures payées',
-        value: '24/30',
-        change: { value: 8.2, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '✅',
-        color: 'blue' as const,
-        trend: { value: 8.2, direction: 'up' as const },
-        description: 'Excellent taux de paiement',
-        gradient: 'from-blue-500 via-indigo-500 to-purple-500',
-        bgGradient: 'from-blue-50 via-indigo-50 to-purple-50',
-        darkBgGradient: 'from-blue-900/20 via-indigo-900/20 to-purple-900/20',
-      },
-      {
-        title: 'Livraisons en cours',
-        value: totalCount.toString(),
-        change: { value: 15, type: 'increase' as const, period: 'vs semaine dernière' },
-        icon: '🚚',
-        color: totalCount > 0 ? ('orange' as const) : ('green' as const),
-        trend: { value: 15, direction: 'up' as const },
-        description: totalCount > 0 ? `${urgentCount} urgentes` : 'Aucune livraison en cours',
-        gradient:
-          totalCount > 0
-            ? 'from-orange-500 via-red-500 to-pink-500'
-            : 'from-emerald-500 via-green-500 to-teal-500',
-        bgGradient:
-          totalCount > 0
-            ? 'from-orange-50 via-red-50 to-pink-50'
-            : 'from-emerald-50 via-green-50 to-teal-50',
-        darkBgGradient:
-          totalCount > 0
-            ? 'from-orange-900/20 via-red-900/20 to-pink-900/20'
-            : 'from-emerald-900/20 via-green-900/20 to-teal-900/20',
-      },
-      {
-        title: 'Clients actifs',
-        value: '156',
-        change: { value: 5.8, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '👥',
-        color: 'purple' as const,
-        trend: { value: 5.8, direction: 'up' as const },
-        description: 'Base client en croissance',
-        gradient: 'from-purple-500 via-pink-500 to-rose-500',
-        bgGradient: 'from-purple-50 via-pink-50 to-rose-50',
-        darkBgGradient: 'from-purple-900/20 via-pink-900/20 to-rose-900/20',
-      },
-    ],
-    [totalCount, urgentCount]
-  );
+  // Données de revenus pour le graphique (données de démonstration)
+  const revenueData = useMemo(() => {
+    return []; // Utilise les données de démonstration du composant
+  }, []);
 
-  const todayTasks = useMemo(
-    () => [
-      { task: 'Vérifier les livraisons en attente', priority: 'high', count: 3, color: 'red' },
-      { task: 'Relancer factures ouvertes', priority: 'medium', count: 2, color: 'amber' },
-      { task: 'Mettre à jour le catalogue', priority: 'low', count: 1, color: 'green' },
-    ],
-    []
-  );
+  // Calculs des métriques
+  const totalRevenue = useMemo(() => {
+    if (!invoices || invoices.length === 0) return 0;
+    return invoices.reduce((sum, inv) => sum + (inv.total || 0), 0) / 100;
+  }, [invoices]);
 
-  const recentActivity = useMemo(
-    () => [
-      { action: 'Nouvelle facture créée', time: 'Il y a 2h', type: 'invoice', color: 'blue' },
-      { action: 'Livraison mise à jour', time: 'Il y a 4h', type: 'delivery', color: 'green' },
-      { action: 'Client ajouté', time: 'Hier', type: 'client', color: 'purple' },
-    ],
-    []
-  );
+  const paidInvoices = useMemo(() => {
+    if (!invoices || invoices.length === 0) return 0;
+    return invoices.filter(inv => inv.status === 'paid').length;
+  }, [invoices]);
+
+  const paymentRate = useMemo(() => {
+    if (!invoices || invoices.length === 0) return 0;
+    return Math.round((paidInvoices / invoices.length) * 100);
+  }, [invoices, paidInvoices]);
+
+  const inTransitDeliveries = useMemo(() => {
+    if (!deliveries || deliveries.length === 0) return 0;
+    return deliveries.filter(d => d.status === 'in_transit').length;
+  }, [deliveries]);
+
+  const totalClients = useMemo(() => {
+    return clients ? clients.length : 0;
+  }, [clients]);
+
+  // Métriques principales
+  const metrics = useMemo(() => [
+    {
+      title: 'Chiffre d\'affaires',
+      value: `€${totalRevenue.toLocaleString('fr-FR', { maximumFractionDigits: 0 })}`,
+      description: 'Total des factures',
+      icon: '💰',
+      bgClass: 'bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/20 dark:to-green-800/20',
+      borderClass: 'border-emerald-200/50 dark:border-emerald-700/50',
+      textClass: 'text-emerald-600 dark:text-emerald-400',
+      iconBgClass: 'bg-gradient-to-br from-emerald-500 to-green-600',
+      trend: { value: 12.5, direction: 'up' as const },
+    },
+    {
+      title: 'Taux de paiement',
+      value: `${paymentRate}%`,
+      description: `${paidInvoices}/${invoices?.length || 0} factures payées`,
+      icon: '✅',
+      bgClass: 'bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/20 dark:to-indigo-800/20',
+      borderClass: 'border-blue-200/50 dark:border-blue-700/50',
+      textClass: 'text-blue-600 dark:text-blue-400',
+      iconBgClass: 'bg-gradient-to-br from-blue-500 to-indigo-600',
+      trend: { value: 2.1, direction: 'up' as const },
+    },
+    {
+      title: 'Livraisons en cours',
+      value: inTransitDeliveries.toString(),
+      description: 'Tickets actifs',
+      icon: '🚚',
+      bgClass: 'bg-gradient-to-br from-orange-50 to-red-100 dark:from-orange-900/20 dark:to-red-800/20',
+      borderClass: 'border-orange-200/50 dark:border-orange-700/50',
+      textClass: 'text-orange-600 dark:text-orange-400',
+      iconBgClass: 'bg-gradient-to-br from-orange-500 to-red-600',
+      trend: { value: 5, direction: 'up' as const },
+    },
+    {
+      title: 'Clients',
+      value: totalClients.toString(),
+      description: 'Base clients',
+      icon: '👥',
+      bgClass: 'bg-gradient-to-br from-purple-50 to-pink-100 dark:from-purple-900/20 dark:to-pink-800/20',
+      borderClass: 'border-purple-200/50 dark:border-purple-700/50',
+      textClass: 'text-purple-600 dark:text-purple-400',
+      iconBgClass: 'bg-gradient-to-br from-purple-500 to-pink-600',
+      trend: { value: 8, direction: 'up' as const },
+    },
+  ], [totalRevenue, paymentRate, paidInvoices, invoices, inTransitDeliveries, totalClients]);
+
+  if (loading) {
+    return (
+      <PageLayout title="Dashboard" description="Vue d'overview de votre activité">
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+            <p className="text-slate-600 dark:text-slate-400">Chargement du dashboard...</p>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
 
   return (
     <PageLayout title="Dashboard" description="Vue d'overview de votre activité">
-      {/* Layout audacieux avec métriques en diagonale */}
-      <section className="mb-12">
-        <div className="relative">
-          {/* Métriques principales avec layout créatif */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-4 gap-6">
-            {metrics.map((metric, index) => (
-              <div
-                key={index}
-                className={`group relative overflow-hidden rounded-2xl bg-gradient-to-br ${metric.bgGradient} dark:bg-gradient-to-br ${metric.darkBgGradient} p-5 border border-white/50 dark:border-slate-700/50 transition-all duration-500 hover:scale-105 hover:shadow-2xl`}
-              >
-                {/* Effet de brillance */}
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -skew-x-12 transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-
-                <div className="relative z-10">
-                  <div className="flex items-center justify-between mb-4">
-                    <div
-                      className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${metric.gradient} flex items-center justify-center text-xl text-white shadow-lg`}
-                    >
-                      {metric.icon}
-                    </div>
-                    <div className="text-right">
-                      <div className="text-2xl font-bold text-slate-900 dark:text-white mb-1">
-                        {metric.value}
-                      </div>
-                      <div className="text-sm text-slate-700 dark:text-slate-300 font-medium">
-                        {metric.title}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between">
-                    <div className="text-xs text-slate-600 dark:text-slate-400">
-                      {metric.description}
-                    </div>
-                    <div className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
-                      <span className="text-sm font-bold">+{metric.change.value}%</span>
-                      <span className="text-lg">↗</span>
-                    </div>
+      {/* Métriques principales */}
+      <section className="mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          {metrics.map((metric, index) => (
+            <div
+              key={metric.title}
+              className={`${metric.bgClass} rounded-2xl p-6 border ${metric.borderClass} transform transition-all duration-300 hover:scale-105`}
+            >
+              <div className="flex items-center justify-between">
+                <div className="flex-1">
+                  <p className={`text-sm font-medium ${metric.textClass}`}>
+                    {metric.title}
+                  </p>
+                  <p className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+                    {metric.value}
+                  </p>
+                  <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                    {metric.description}
+                  </p>
+                  <div className="flex items-center gap-1 mt-2">
+                    <span className={`text-xs font-medium ${
+                      metric.trend.direction === 'up' ? 'text-green-600' : 'text-red-600'
+                    }`}>
+                      {metric.trend.direction === 'up' ? '↗' : '↘'} {metric.trend.value}%
+                    </span>
+                    <span className="text-xs text-slate-500">vs mois dernier</span>
                   </div>
                 </div>
+                <div className={`w-12 h-12 ${metric.iconBgClass} rounded-xl flex items-center justify-center text-white text-xl shadow-lg`}>
+                  {metric.icon}
+                </div>
               </div>
-            ))}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Section principale avec graphique et actions */}
+      <section className="mb-8">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+          {/* Graphique de revenus */}
+          <div className="xl:col-span-2">
+            <RevenueChart 
+              data={revenueData} 
+              className="w-full"
+            />
+          </div>
+
+          {/* Actions rapides */}
+          <div className="xl:col-span-1">
+            <QuickActions className="h-full" />
           </div>
         </div>
       </section>
 
-      {/* Layout en Z avec livraisons et quick actions */}
-      <section className="mb-12">
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
-          {/* Livraisons - Colonne principale */}
-          <div className="xl:col-span-2">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-8 border border-slate-700/50">
-              {/* Effet de particules */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.15),transparent_50%)]"></div>
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_80%,rgba(139,92,246,0.1),transparent_50%)]"></div>
+      {/* Section des livraisons récentes */}
+      <section className="mb-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center text-white text-lg">
+                🚚
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  Livraisons récentes
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Dernières activités de livraison
+                </p>
+              </div>
+            </div>
+            <a
+              href="/deliveries"
+              className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              Voir toutes
+            </a>
+          </div>
 
-              <div className="relative z-10">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-16 h-16 rounded-3xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-3xl shadow-2xl">
-                      🚚
+          {deliveries && deliveries.length > 0 ? (
+            <div className="space-y-3">
+              {deliveries.slice(0, 5).map((delivery) => (
+                <div
+                  key={delivery.id}
+                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                      {delivery.reference?.charAt(delivery.reference.length - 1) || 'N/A'}
                     </div>
                     <div>
-                      <h2 className="text-3xl font-bold text-white">Livraisons à suivre</h2>
-                      {urgentCount > 0 && (
-                        <div className="flex items-center gap-2 mt-2">
-                          <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
-                          <span className="text-red-400 text-lg font-semibold">
-                            {urgentCount} urgentes
-                          </span>
-                        </div>
-                      )}
+                      <p className="font-medium text-slate-900 dark:text-white">
+                        {delivery.reference || 'N/A'}
+                      </p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        {delivery.collection || 'N/A'} • {delivery.supplier || 'N/A'}
+                      </p>
                     </div>
                   </div>
-                  <a
-                    href="/deliveries"
-                    className="px-6 py-4 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-2xl transition-all duration-300 backdrop-blur-sm border border-white/20 hover:scale-105"
-                  >
-                    Voir toutes →
-                  </a>
+                  <div className="text-right">
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      delivery.status === 'delivered' 
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                        : delivery.status === 'in_transit'
+                        ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+                        : delivery.status === 'late'
+                        ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+                        : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                    }`}>
+                      {delivery.status === 'delivered' && '✅ Livré'}
+                      {delivery.status === 'in_transit' && '🚚 En cours'}
+                      {delivery.status === 'late' && '⚠️ En retard'}
+                      {delivery.status === 'pending' && '⏳ En attente'}
+                    </span>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {delivery.updated_at ? new Date(delivery.updated_at).toLocaleDateString('fr-FR') : 'N/A'}
+                    </p>
+                  </div>
                 </div>
-
-                {totalCount > 0 ? (
-                  <>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                      {notifications.notifications.slice(0, 4).map(notification => (
-                        <div
-                          key={notification.id}
-                          className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 hover:bg-white/10 transition-all duration-300 hover:scale-105"
-                        >
-                          <DeliveryNotificationCard
-                            notification={notification}
-                            onUpdateStatus={updateDeliveryStatus}
-                            onViewDetails={id => (window.location.href = `/deliveries/${id}`)}
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    {notifications.notifications.length > 4 && (
-                      <div className="text-center pt-6 mt-6 border-t border-white/20">
-                        <a
-                          href="/deliveries"
-                          className="text-white/70 hover:text-white font-medium transition-colors"
-                        >
-                          +{notifications.notifications.length - 4} autres livraisons →
-                        </a>
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="text-center py-12">
-                    <div className="text-8xl mb-4 opacity-50">📦</div>
-                    <p className="text-white/70 text-xl">Aucune livraison en attente</p>
-                  </div>
-                )}
-              </div>
+              ))}
             </div>
-          </div>
-
-          {/* Quick Actions - Colonne latérale */}
-          <div className="space-y-6">
-            {/* À faire aujourd'hui */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-50 via-orange-50 to-red-50 dark:from-amber-900/20 dark:via-orange-900/20 dark:to-red-900/20 p-6 border border-amber-200/50 dark:border-amber-800/50">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-amber-400/20 to-orange-400/20 rounded-full -translate-y-10 translate-x-10"></div>
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl text-white shadow-lg">
-                    📋
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">À faire</h3>
-                </div>
-
-                <div className="space-y-3">
-                  {todayTasks.map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/50 dark:border-slate-700/50 hover:bg-white/80 dark:hover:bg-slate-800/80 transition-all duration-300"
-                    >
-                      <div
-                        className={`w-3 h-3 rounded-full ${
-                          item.color === 'red'
-                            ? 'bg-red-500'
-                            : item.color === 'amber'
-                              ? 'bg-amber-500'
-                              : 'bg-green-500'
-                        }`}
-                      ></div>
-                      <span className="text-slate-700 dark:text-slate-300 flex-1 font-medium text-sm">
-                        {item.task}
-                      </span>
-                      <div
-                        className={`px-2 py-1 rounded-lg text-xs font-semibold ${
-                          item.color === 'red'
-                            ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                            : item.color === 'amber'
-                              ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400'
-                              : 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
-                        }`}
-                      >
-                        {item.count}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="text-4xl mb-3 opacity-50">📦</div>
+              <p className="text-slate-600 dark:text-slate-400">
+                Aucune livraison trouvée
+              </p>
             </div>
-
-            {/* Activité récente */}
-            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 dark:from-blue-900/20 dark:via-indigo-900/20 dark:to-purple-900/20 p-6 border border-blue-200/50 dark:border-blue-800/50">
-              <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full -translate-y-10 translate-x-10"></div>
-
-              <div className="relative z-10">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-2xl text-white shadow-lg">
-                    📈
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white">Activité</h3>
-                </div>
-
-                <div className="space-y-3">
-                  {recentActivity.map((item, index) => (
-                    <div
-                      key={index}
-                      className="flex items-center gap-3 p-3 rounded-xl bg-white/60 dark:bg-slate-800/60 backdrop-blur-sm border border-white/50 dark:border-slate-700/50 hover:bg-white/80 dark:hover:bg-slate-800/80 transition-all duration-300"
-                    >
-                      <div
-                        className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg ${
-                          item.color === 'blue'
-                            ? 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400'
-                            : item.color === 'green'
-                              ? 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400'
-                              : 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400'
-                        }`}
-                      >
-                        {item.type === 'invoice' ? '🧾' : item.type === 'delivery' ? '🚚' : '👤'}
-                      </div>
-                      <div className="flex-1">
-                        <p className="text-slate-700 dark:text-slate-300 font-medium text-sm">
-                          {item.action}
-                        </p>
-                        <p className="text-xs text-slate-500 dark:text-slate-400">{item.time}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
-      {/* Statut Supabase */}
-      <div className="fixed bottom-4 right-4 z-50">
-        {/* <SupabaseStatus /> */}
-      </div>
+      {/* Section des factures récentes */}
+      <section className="mb-8">
+        <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
+          <div className="flex items-center justify-between mb-6">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center text-white text-lg">
+                📄
+              </div>
+              <div>
+                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                  Factures récentes
+                </h3>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  Dernières factures créées
+                </p>
+              </div>
+            </div>
+            <a
+              href="/stripe/invoices"
+              className="px-4 py-2 bg-purple-500 text-white text-sm font-medium rounded-lg hover:bg-purple-600 transition-colors"
+            >
+              Voir toutes
+            </a>
+          </div>
+
+          {invoices && invoices.length > 0 ? (
+            <div className="space-y-3">
+              {invoices.slice(0, 5).map((invoice) => (
+                <div
+                  key={invoice.id}
+                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                      {invoice.number?.charAt(invoice.number.length - 1) || 'N/A'}
+                    </div>
+                    <div>
+                      <p className="font-medium text-slate-900 dark:text-white">
+                        {invoice.number || 'N/A'}
+                      </p>
+                      <p className="text-sm text-slate-600 dark:text-slate-400">
+                        {invoice.customer || 'N/A'}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-medium text-slate-900 dark:text-white">
+                      {(invoice.total / 100).toLocaleString('fr-FR', { style: 'currency', currency: invoice.currency })}
+                    </p>
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+                      invoice.status === 'paid' 
+                        ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
+                        : invoice.status === 'open'
+                        ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
+                        : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
+                    }`}>
+                      {invoice.status === 'paid' && '✅ Payée'}
+                      {invoice.status === 'open' && '⏳ Ouverte'}
+                      {invoice.status === 'void' && '❌ Annulée'}
+                      {invoice.status === 'uncollectible' && '⚠️ Irrécupérable'}
+                    </span>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString('fr-FR') : 'N/A'}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
+              <div className="text-4xl mb-3 opacity-50">📄</div>
+              <p className="text-slate-600 dark:text-slate-400">
+                Aucune facture trouvée
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
     </PageLayout>
   );
 }
