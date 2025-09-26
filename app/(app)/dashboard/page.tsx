@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import DeliveryNotificationCard from '../components/DeliveryNotificationCard';
+import SupabaseStatus from '../components/SupabaseStatus';
 import useDeliveryNotifications from '../hooks/useDeliveryNotifications';
 
 export default function DashboardPage() {
@@ -314,6 +315,11 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
+
+      {/* Statut Supabase */}
+      <div className="fixed bottom-4 right-4 z-50">
+        {/* <SupabaseStatus /> */}
+      </div>
     </PageLayout>
   );
 }

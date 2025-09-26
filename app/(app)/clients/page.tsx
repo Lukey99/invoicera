@@ -1,28 +1,33 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, MetricsGrid } from '../components';
 import { useTableWithViews } from '../hooks/useTableWithViews';
+import { useClients } from '../hooks/useClients';
+import { useTableViews } from '../hooks/useTableViews';
 import { TableViewConfig } from '../components/types/tableView';
-
-type Client = {
-  id: string;
-  name: string;
-  email?: string;
-  type?: string;
-  category?: string;
-  totalOrders?: number;
-  totalValue?: number;
-  lastOrderDate?: string;
-  status?: string;
-  city?: string;
-  country?: string;
-};
+import { Client } from '../lib/supabase/clients';
 
 export default function ClientsPage() {
-  const [clients, setClients] = useState<Client[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Hook pour les clients Supabase
+  const { 
+    clients, 
+    loading, 
+    error, 
+    refetch: refetchClients 
+  } = useClients();
+
+  // Hook pour les vues de table
+  const { 
+    views, 
+    loading: viewsLoading, 
+    createView, 
+    updateView, 
+    deleteView, 
+    duplicateView, 
+    setAsDefault 
+  } = useTableViews('clients');
 
   // Configuration par défaut des vues
   const defaultViewConfig: TableViewConfig = {
@@ -48,7 +53,7 @@ export default function ClientsPage() {
     handlePageChange,
     handlePageSizeChange,
     clearFilters,
-    views,
+    views: tableViews,
     loadView,
     saveCurrentView,
   } = useTableWithViews({
@@ -56,170 +61,33 @@ export default function ClientsPage() {
     tableId: 'clients',
     searchableFields: ['name', 'email', 'id', 'city', 'country'],
     defaultViewConfig,
-    // Simulation de la persistance
+    // Utilisation des vues Supabase
     onSaveView: async view => {
       console.log('💾 Sauvegarde de la vue:', view.name);
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return {
-        ...view,
-        id: `view_${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      return await createView({
+        name: view.name,
+        description: view.description || '',
+        table_id: 'clients',
+        is_default: view.isDefault || false,
+        is_public: view.isPublic || false,
+        config: view.config,
+      });
     },
     onLoadViews: async tableId => {
-      // console.log('📥 Chargement des vues pour:', tableId);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return [
-        {
-          id: 'view_default',
-          name: 'Vue par défaut',
-          description: 'Vue standard des clients',
-          tableId: 'clients',
-          isDefault: true,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: defaultViewConfig,
-        },
-        {
-          id: 'view_with_email',
-          name: 'Avec email',
-          description: 'Clients avec adresse email',
-          tableId: 'clients',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'email', value: '', operator: 'contains' }],
-          },
-        },
-        {
-          id: 'view_compact',
-          name: 'Vue compacte',
-          description: 'Vue simplifiée pour un aperçu rapide',
-          tableId: 'clients',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            visibleColumns: ['name'],
-            columnOrder: ['name'],
-            density: 'compact',
-            pageSize: 20,
-          },
-        },
-      ];
+      console.log('📥 Chargement des vues pour:', tableId);
+      return views;
     },
     onDeleteView: async id => {
       console.log('🗑️ Suppression de la vue:', id);
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await deleteView(id);
     },
     onUpdateView: async (id, config) => {
       console.log('✏️ Mise à jour de la vue:', id, config);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return {
-        id,
-        name: 'Vue mise à jour',
-        description: 'Vue mise à jour',
-        tableId: 'clients',
-        isDefault: false,
-        isPublic: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        config: { ...defaultViewConfig, ...config },
-      };
+      return await updateView(id, { config: config as any });
     },
   });
 
-  useEffect(() => {
-    const mockClients: Client[] = [
-      {
-        id: 'client_001',
-        name: 'Boutique Mode Paris',
-        email: 'contact@boutiquemodeparis.com',
-        type: 'Boutique',
-        category: 'Femme',
-        totalOrders: 15,
-        totalValue: 125000,
-        lastOrderDate: '2025-01-15T10:00:00Z',
-        status: 'Actif',
-        city: 'Paris',
-        country: 'France',
-      },
-      {
-        id: 'client_002',
-        name: 'Fashion Store Lyon',
-        email: 'info@fashionstorelyon.com',
-        type: 'Chaîne',
-        category: 'Mixte',
-        totalOrders: 8,
-        totalValue: 85000,
-        lastOrderDate: '2025-01-10T09:00:00Z',
-        status: 'Actif',
-        city: 'Lyon',
-        country: 'France',
-      },
-      {
-        id: 'client_003',
-        name: 'Kids Fashion',
-        email: 'orders@kidsfashion.com',
-        type: 'Spécialisé',
-        category: 'Enfant',
-        totalOrders: 12,
-        totalValue: 32000,
-        lastOrderDate: '2025-01-08T08:00:00Z',
-        status: 'Actif',
-        city: 'Marseille',
-        country: 'France',
-      },
-      {
-        id: 'client_004',
-        name: 'Luxury Accessories',
-        email: 'contact@luxuryaccessories.com',
-        type: 'Luxe',
-        category: 'Accessoires',
-        totalOrders: 5,
-        totalValue: 180000,
-        lastOrderDate: '2025-01-05T14:00:00Z',
-        status: 'VIP',
-        city: 'Monaco',
-        country: 'Monaco',
-      },
-      {
-        id: 'client_005',
-        name: 'Accessories Plus',
-        email: 'orders@accessoriesplus.com',
-        type: 'Grossiste',
-        category: 'Accessoires',
-        totalOrders: 20,
-        totalValue: 95000,
-        lastOrderDate: '2025-01-13T12:00:00Z',
-        status: 'Actif',
-        city: 'Lille',
-        country: 'France',
-      },
-      {
-        id: 'client_006',
-        name: 'Denim Store',
-        email: 'info@denimstore.com',
-        type: 'Boutique',
-        category: 'Femme',
-        totalOrders: 7,
-        totalValue: 68000,
-        lastOrderDate: '2025-01-16T08:30:00Z',
-        status: 'Actif',
-        city: 'Toulouse',
-        country: 'France',
-      },
-    ];
-    setClients(mockClients);
-    setLoading(false);
-  }, []);
+  // Les données viennent maintenant de Supabase via le hook useClients
 
   // Pas de filtres supplémentaires pour les clients
 
@@ -246,7 +114,7 @@ export default function ClientsPage() {
       },
       {
         title: 'CA total clients',
-        value: clients.reduce((sum, c) => sum + (c.totalValue || 0), 0),
+        value: clients.reduce((sum, c) => sum + (c.total_value || 0), 0),
         change: { value: 18, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '💰',
         color: 'green' as const,
@@ -255,7 +123,7 @@ export default function ClientsPage() {
       },
       {
         title: 'Commandes moyennes',
-        value: Math.round(clients.reduce((sum, c) => sum + (c.totalOrders || 0), 0) / clients.length),
+        value: Math.round(clients.reduce((sum, c) => sum + (c.total_orders || 0), 0) / clients.length),
         change: { value: 3, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '📦',
         color: 'orange' as const,
@@ -295,7 +163,7 @@ export default function ClientsPage() {
             <div className="w-8 h-8 bg-slate-200 dark:bg-slate-600 rounded-full flex items-center justify-center text-slate-600 dark:text-slate-300 text-sm">
               📧
             </div>
-            <span className="text-slate-900 dark:text-white">{client.email ?? '—'}</span>
+            <span className="text-slate-900 dark:text-white">{client.email || '—'}</span>
           </div>
         ),
       },
@@ -351,6 +219,33 @@ export default function ClientsPage() {
     [clearFilters]
   );
 
+  // Gestion des erreurs
+  if (error) {
+    return (
+      <PageLayout
+        title="Clients Mode"
+        description="Gérez vos clients de prêt-à-porter et leurs commandes"
+        stats={[]}
+      >
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="text-red-500 text-6xl mb-4">⚠️</div>
+            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+              Erreur de chargement
+            </h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-4">{error}</p>
+            <button
+              onClick={refetchClients}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              Réessayer
+            </button>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout
       title="Clients Mode"
@@ -363,7 +258,18 @@ export default function ClientsPage() {
         label: 'Rechercher',
       }}
       actions={toolbarActions}
-      views={views}
+      views={{
+        views: views,
+        currentView: null,
+        isLoading: viewsLoading,
+        onSelectView: loadView,
+        onSaveCurrentView: saveCurrentView,
+        onDeleteView: deleteView,
+        onDuplicateView: duplicateView,
+        onSetDefault: (id: string) => setAsDefault(id, 'clients'),
+        canCreateView: true,
+        canDeleteView: (view) => !view.isDefault,
+      }}
     >
       {/* Métriques clients */}
       <div className="mb-6"></div>

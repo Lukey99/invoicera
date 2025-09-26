@@ -1,30 +1,34 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, SortableHeader, MetricsGrid, Select } from '../components';
 import { useTableWithViews } from '../hooks/useTableWithViews';
+import { useDeliveries } from '../hooks/useDeliveries';
+import { useTableViews } from '../hooks/useTableViews';
 import { TableViewConfig } from '../components/types/tableView';
-
-type Delivery = {
-  id: string;
-  reference: string;
-  status: string;
-  stripeInvoiceRefId?: string;
-  updatedAt: string;
-  collection?: string;
-  season?: string;
-  supplier?: string;
-  orderQuantity?: number;
-  deliveryDate?: string;
-  category?: string;
-  priority?: 'low' | 'medium' | 'high';
-  assignee?: string;
-};
+import { Delivery } from '../lib/supabase/deliveries';
 
 export default function DeliveriesPage() {
-  const [deliveries, setDeliveries] = useState<Delivery[]>([]);
-  const [loading, setLoading] = useState(true);
+  // Hook pour les livraisons Supabase
+  const { 
+    deliveries, 
+    loading, 
+    error, 
+    refetch: refetchDeliveries,
+    updateDeliveryStatus 
+  } = useDeliveries();
+
+  // Hook pour les vues de table
+  const { 
+    views, 
+    loading: viewsLoading, 
+    createView, 
+    updateView, 
+    deleteView, 
+    duplicateView, 
+    setAsDefault 
+  } = useTableViews('deliveries');
 
   // Configuration par défaut des vues
   const defaultViewConfig: TableViewConfig = {
@@ -32,7 +36,7 @@ export default function DeliveriesPage() {
     columnOrder: ['reference', 'collection', 'status', 'supplier', 'deliveryDate', 'updatedAt'],
     filters: [],
     searchQuery: '',
-    searchFields: ['reference', 'id', 'stripeInvoiceRefId', 'collection', 'supplier'],
+    searchFields: ['reference', 'id', 'stripe_invoice_ref_id', 'collection', 'supplier'],
     sortConfig: null,
     pageSize: 10,
     density: 'normal',
@@ -51,202 +55,41 @@ export default function DeliveriesPage() {
     handlePageChange,
     handlePageSizeChange,
     clearFilters,
-    views,
+    views: tableViews,
     loadView,
     saveCurrentView,
   } = useTableWithViews({
     data: deliveries,
     tableId: 'deliveries',
-    searchableFields: ['reference', 'id', 'stripeInvoiceRefId', 'collection', 'supplier'],
+    searchableFields: ['reference', 'id', 'stripe_invoice_ref_id', 'collection', 'supplier'],
     defaultViewConfig,
-    // Simulation de la persistance (à remplacer par de vrais appels API)
+    // Utilisation des vues Supabase
     onSaveView: async view => {
       console.log('💾 Sauvegarde de la vue:', view.name);
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return {
-        ...view,
-        id: `view_${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      return await createView({
+        name: view.name,
+        description: view.description || '',
+        table_id: 'deliveries',
+        is_default: view.isDefault || false,
+        is_public: view.isPublic || false,
+        config: view.config,
+      });
     },
     onLoadViews: async tableId => {
       console.log('📥 Chargement des vues pour:', tableId);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return [
-        {
-          id: 'view_default',
-          name: 'Tous les tickets',
-          description: 'Vue complète de tous les tickets de livraison',
-          tableId: 'deliveries',
-          isDefault: true,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: defaultViewConfig,
-        },
-        {
-          id: 'view_pending',
-          name: 'En attente',
-          description: 'Tickets en attente de traitement',
-          tableId: 'deliveries',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'status', value: 'En attente', operator: 'equals' }],
-          },
-        },
-        {
-          id: 'view_in_transit',
-          name: 'En cours',
-          description: 'Tickets en cours de livraison',
-          tableId: 'deliveries',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'status', value: 'En transit', operator: 'equals' }],
-          },
-        },
-        {
-          id: 'view_delivered',
-          name: 'Livrés',
-          description: 'Tickets livrés avec succès',
-          tableId: 'deliveries',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'status', value: 'Livré', operator: 'equals' }],
-            sortConfig: { key: 'updatedAt', direction: 'desc' },
-          },
-        },
-      ];
+      return views;
     },
     onDeleteView: async id => {
       console.log('🗑️ Suppression de la vue:', id);
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await deleteView(id);
     },
     onUpdateView: async (id, config) => {
       console.log('✏️ Mise à jour de la vue:', id, config);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return {
-        id,
-        name: 'Vue mise à jour',
-        description: 'Vue mise à jour',
-        tableId: 'deliveries',
-        isDefault: false,
-        isPublic: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        config: { ...defaultViewConfig, ...config },
-      };
+      return await updateView(id, { config: config as any });
     },
   });
 
-  useEffect(() => {
-    const mockDeliveries: Delivery[] = [
-      {
-        id: 'del_001',
-        reference: 'LIV-2025-00001',
-        status: 'En transit',
-        stripeInvoiceRefId: 'in_001',
-        updatedAt: '2025-01-20T14:30:00Z',
-        collection: 'Printemps 2025',
-        season: 'Printemps/Été',
-        supplier: 'Textile Paris',
-        orderQuantity: 2500,
-        deliveryDate: '2025-03-15',
-        category: 'Femme',
-        priority: 'high',
-        assignee: 'Marie Dubois',
-      },
-      {
-        id: 'del_002',
-        reference: 'LIV-2025-00002',
-        status: 'Livré',
-        stripeInvoiceRefId: 'in_002',
-        updatedAt: '2025-01-18T16:45:00Z',
-        collection: 'Été 2025',
-        season: 'Printemps/Été',
-        supplier: 'Textile Junior',
-        orderQuantity: 5000,
-        deliveryDate: '2025-01-20',
-        category: 'Enfant',
-        priority: 'high',
-        assignee: 'Alexandre Petit',
-      },
-      {
-        id: 'del_003',
-        reference: 'LIV-2025-00003',
-        status: 'En attente',
-        stripeInvoiceRefId: 'in_003',
-        updatedAt: '2025-01-19T10:15:00Z',
-        collection: 'Automne 2025',
-        season: 'Automne/Hiver',
-        supplier: 'Cuir & Co',
-        orderQuantity: 1200,
-        deliveryDate: '2025-08-30',
-        category: 'Chaussures',
-        priority: 'medium',
-        assignee: 'Pierre Martin',
-      },
-      {
-        id: 'del_004',
-        reference: 'LIV-2025-00004',
-        status: 'En transit',
-        stripeInvoiceRefId: 'in_004',
-        updatedAt: '2025-01-21T12:00:00Z',
-        collection: 'Printemps 2025',
-        season: 'Printemps/Été',
-        supplier: 'Denim Factory',
-        orderQuantity: 2000,
-        deliveryDate: '2025-02-15',
-        category: 'Femme',
-        priority: 'medium',
-        assignee: 'Camille Leroy',
-      },
-      {
-        id: 'del_005',
-        reference: 'LIV-2025-00005',
-        status: 'En retard',
-        stripeInvoiceRefId: 'in_005',
-        updatedAt: '2025-01-17T17:30:00Z',
-        collection: 'Automne 2025',
-        season: 'Automne/Hiver',
-        supplier: 'Tailleur Paris',
-        orderQuantity: 300,
-        deliveryDate: '2025-01-25',
-        category: 'Homme',
-        priority: 'high',
-        assignee: 'Emma Rousseau',
-      },
-      {
-        id: 'del_006',
-        reference: 'LIV-2025-00006',
-        status: 'Livré',
-        stripeInvoiceRefId: 'in_006',
-        updatedAt: '2025-01-22T09:45:00Z',
-        collection: 'Hiver 2025',
-        season: 'Automne/Hiver',
-        supplier: 'Accessoires Premium',
-        orderQuantity: 1500,
-        deliveryDate: '2025-09-15',
-        category: 'Accessoires',
-        priority: 'high',
-        assignee: 'Nicolas Durand',
-      },
-    ];
-    setDeliveries(mockDeliveries);
-    setLoading(false);
-  }, []);
+  // Les données viennent maintenant de Supabase via le hook useDeliveries
 
   // Gestion du filtre de statut
   const handleStatusFilter = (status: string) => {
@@ -258,9 +101,7 @@ export default function DeliveriesPage() {
   };
 
   const updateStatus = async (id: string, status: string) => {
-    setDeliveries(prev =>
-      prev.map(d => (d.id === id ? { ...d, status, updatedAt: new Date().toISOString() } : d))
-    );
+    await updateDeliveryStatus(id, status);
   };
 
   // Métriques pour les tickets de livraison
@@ -380,9 +221,9 @@ export default function DeliveriesPage() {
             <span className="font-medium text-slate-900 dark:text-white">
               {delivery.supplier || 'N/A'}
             </span>
-            {delivery.orderQuantity && (
+            {delivery.order_quantity && (
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                📦 {delivery.orderQuantity.toLocaleString()} pièces
+                📦 {delivery.order_quantity.toLocaleString()} pièces
               </span>
             )}
           </div>
@@ -395,7 +236,7 @@ export default function DeliveriesPage() {
         sortable: true,
         render: (delivery: Delivery) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {delivery.deliveryDate ? new Date(delivery.deliveryDate).toLocaleDateString('fr-FR') : 'N/A'}
+            {delivery.delivery_date ? new Date(delivery.delivery_date).toLocaleDateString('fr-FR') : 'N/A'}
           </span>
         ),
       },
@@ -405,12 +246,12 @@ export default function DeliveriesPage() {
         width: 'w-1/4',
         sortable: true,
         render: (delivery: Delivery) =>
-          delivery.stripeInvoiceRefId ? (
+          delivery.stripe_invoice_ref_id ? (
             <a
-              href={`/stripe/invoices/${delivery.stripeInvoiceRefId}`}
+              href={`/stripe/invoices/${delivery.stripe_invoice_ref_id}`}
               className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium"
             >
-              {delivery.stripeInvoiceRefId}
+              {delivery.stripe_invoice_ref_id}
             </a>
           ) : (
             <span className="text-slate-400 dark:text-slate-500">—</span>
@@ -423,7 +264,7 @@ export default function DeliveriesPage() {
         sortable: true,
         render: (delivery: Delivery) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {new Date(delivery.updatedAt).toLocaleString('fr-FR')}
+            {delivery.updated_at ? new Date(delivery.updated_at).toLocaleString('fr-FR') : 'N/A'}
           </span>
         ),
       },
@@ -511,6 +352,33 @@ export default function DeliveriesPage() {
     [clearFilters]
   );
 
+  // Gestion des erreurs
+  if (error) {
+    return (
+      <PageLayout
+        title="Tickets de Livraison"
+        description="Créez et gérez manuellement vos tickets de livraison"
+        stats={[]}
+      >
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="text-red-500 text-6xl mb-4">⚠️</div>
+            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+              Erreur de chargement
+            </h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-4">{error}</p>
+            <button
+              onClick={refetchDeliveries}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              Réessayer
+            </button>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout
       title="Tickets de Livraison"
@@ -524,7 +392,18 @@ export default function DeliveriesPage() {
       }}
       filters={filters}
       actions={toolbarActions}
-      views={views}
+      views={{
+        views: views,
+        currentView: null,
+        isLoading: viewsLoading,
+        onSelectView: loadView,
+        onSaveCurrentView: saveCurrentView,
+        onDeleteView: deleteView,
+        onDuplicateView: duplicateView,
+        onSetDefault: (id: string) => setAsDefault(id, 'deliveries'),
+        canCreateView: true,
+        canDeleteView: (view) => !view.isDefault,
+      }}
     >
       {/* Métriques de livraison */}
       <div className="mb-6"></div>

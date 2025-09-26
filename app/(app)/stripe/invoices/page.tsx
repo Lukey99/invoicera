@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import PageLayout from '../../components/PageLayout';
 import StatusPill from '../../components/StatusPill';
 import DataTable from '../../components/DataTable';
@@ -7,28 +7,38 @@ import { Pagination, MetricsGrid, Select } from '../../components';
 import DeliveryCreationModal from '../../components/DeliveryCreationModal';
 import useDeliveryNotifications from '../../hooks/useDeliveryNotifications';
 import { useTableWithViews } from '../../hooks/useTableWithViews';
+import { useInvoices } from '../../hooks/useInvoices';
+import { useTableViews } from '../../hooks/useTableViews';
 import { TableViewConfig } from '../../components/types/tableView';
-
-type Invoice = {
-  id: string;
-  number?: string;
-  status: string;
-  customer?: string;
-  total: number;
-  currency: string;
-  createdAt?: string;
-  paidAt?: string | null;
-  deliveryId?: string | null;
-};
+import { Invoice } from '../../lib/supabase/invoices';
 
 export default function InvoicesPage() {
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
 
+  // Hook pour les factures Supabase
+  const { 
+    invoices, 
+    loading, 
+    error, 
+    refetch: refetchInvoices,
+    updateInvoice,
+    getInvoicesWithoutDelivery 
+  } = useInvoices();
+
   // Hook pour les notifications de livraison
   const { createDelivery, deliveries } = useDeliveryNotifications();
+
+  // Hook pour les vues de table
+  const { 
+    views, 
+    loading: viewsLoading, 
+    createView, 
+    updateView, 
+    deleteView, 
+    duplicateView, 
+    setAsDefault 
+  } = useTableViews('invoices');
 
   // Configuration par défaut des vues
   const defaultViewConfig: TableViewConfig = {
@@ -55,7 +65,7 @@ export default function InvoicesPage() {
     handlePageChange,
     handlePageSizeChange,
     clearFilters,
-    views,
+    views: tableViews,
     loadView,
     saveCurrentView,
   } = useTableWithViews({
@@ -63,97 +73,29 @@ export default function InvoicesPage() {
     tableId: 'invoices',
     searchableFields: ['number', 'id', 'customer'],
     defaultViewConfig,
-    // Simulation de la persistance
+    // Utilisation des vues Supabase
     onSaveView: async view => {
       console.log('💾 Sauvegarde de la vue:', view.name);
-      await new Promise(resolve => setTimeout(resolve, 500));
-      return {
-        ...view,
-        id: `view_${Date.now()}`,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
+      return await createView({
+        name: view.name,
+        description: view.description || '',
+        table_id: 'invoices',
+        is_default: view.isDefault || false,
+        is_public: view.isPublic || false,
+        config: view.config,
+      });
     },
     onLoadViews: async tableId => {
-      // console.log('📥 Chargement des vues pour:', tableId);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return [
-        {
-          id: 'view_default',
-          name: 'Toutes les factures',
-          description: 'Vue complète de toutes les factures Stripe',
-          tableId: 'invoices',
-          isDefault: true,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: defaultViewConfig,
-        },
-        {
-          id: 'view_paid',
-          name: 'Factures payées',
-          description: 'Factures payées et prêtes pour livraison',
-          tableId: 'invoices',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'status', value: 'paid', operator: 'equals' }],
-          },
-        },
-        {
-          id: 'view_pending',
-          name: 'En attente de paiement',
-          description: 'Factures en attente de paiement',
-          tableId: 'invoices',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [{ key: 'status', value: 'open', operator: 'equals' }],
-          },
-        },
-        {
-          id: 'view_without_delivery',
-          name: 'Sans livraison',
-          description: 'Factures payées sans ticket de livraison',
-          tableId: 'invoices',
-          isDefault: false,
-          isPublic: false,
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
-          config: {
-            ...defaultViewConfig,
-            filters: [
-              { key: 'status', value: 'paid', operator: 'equals' },
-              { key: 'deliveryId', value: '', operator: 'equals' }
-            ],
-          },
-        },
-      ];
+      console.log('📥 Chargement des vues pour:', tableId);
+      return views; // Utilise les vues du hook useTableViews
     },
     onDeleteView: async id => {
       console.log('🗑️ Suppression de la vue:', id);
-      await new Promise(resolve => setTimeout(resolve, 300));
+      await deleteView(id);
     },
     onUpdateView: async (id, config) => {
       console.log('✏️ Mise à jour de la vue:', id, config);
-      await new Promise(resolve => setTimeout(resolve, 300));
-      return {
-        id,
-        name: 'Vue mise à jour',
-        description: 'Vue mise à jour',
-        tableId: 'invoices',
-        isDefault: false,
-        isPublic: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        config: { ...defaultViewConfig, ...config },
-      };
+      return await updateView(id, { config: config as any });
     },
   });
 
@@ -227,10 +169,7 @@ export default function InvoicesPage() {
     },
   ];
 
-  useEffect(() => {
-    setInvoices(mockInvoices);
-    setLoading(false);
-  }, []);
+  // Les données viennent maintenant de Supabase via le hook useInvoices
 
   // Gestion des filtres
   const handleStatusFilter = (status: string) => {
@@ -295,7 +234,7 @@ export default function InvoicesPage() {
       },
       {
         title: 'Sans livraison',
-        value: invoices.filter(i => i.status === 'paid' && !i.deliveryId).length,
+        value: invoices.filter(i => i.status === 'paid' && !i.delivery_id).length,
         change: { value: 2, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '🎫',
         color: 'purple' as const,
@@ -369,7 +308,7 @@ export default function InvoicesPage() {
         sortable: true,
         render: (invoice: Invoice) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {invoice.createdAt ? new Date(invoice.createdAt).toLocaleDateString('fr-FR') : 'N/A'}
+            {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString('fr-FR') : 'N/A'}
           </span>
         ),
       },
@@ -380,7 +319,7 @@ export default function InvoicesPage() {
         sortable: true,
         render: (invoice: Invoice) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {invoice.paidAt ? new Date(invoice.paidAt).toLocaleDateString('fr-FR') : '—'}
+            {invoice.paid_at ? new Date(invoice.paid_at).toLocaleDateString('fr-FR') : '—'}
           </span>
         ),
       },
@@ -394,10 +333,10 @@ export default function InvoicesPage() {
             return <span className="text-sm text-slate-400">—</span>;
           }
           
-          if (invoice.deliveryId) {
+          if (invoice.delivery_id) {
             return (
               <a
-                href={`/deliveries/${invoice.deliveryId}`}
+                href={`/deliveries/${invoice.delivery_id}`}
                 className="inline-flex items-center px-2 py-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 rounded-lg text-xs font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
               >
                 Voir ticket
@@ -467,6 +406,33 @@ export default function InvoicesPage() {
     [clearFilters]
   );
 
+  // Gestion des erreurs
+  if (error) {
+    return (
+      <PageLayout
+        title="Factures Stripe"
+        description="Gérez vos factures Stripe et créez des tickets de livraison"
+        stats={[]}
+      >
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="text-red-500 text-6xl mb-4">⚠️</div>
+            <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
+              Erreur de chargement
+            </h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-4">{error}</p>
+            <button
+              onClick={refetchInvoices}
+              className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+            >
+              Réessayer
+            </button>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout
       title="Factures Stripe"
@@ -480,7 +446,18 @@ export default function InvoicesPage() {
       }}
       filters={filters}
       actions={toolbarActions}
-      views={views}
+      views={{
+        views: views,
+        currentView: null,
+        isLoading: viewsLoading,
+        onSelectView: loadView,
+        onSaveCurrentView: saveCurrentView,
+        onDeleteView: deleteView,
+        onDuplicateView: duplicateView,
+        onSetDefault: (id: string) => setAsDefault(id, 'invoices'),
+        canCreateView: true,
+        canDeleteView: (view) => !view.isDefault,
+      }}
     >
       {/* Métriques financières */}
       <div className="mb-6"></div>
@@ -494,9 +471,10 @@ export default function InvoicesPage() {
           onSort={handleSort}
           onRowClick={handleRowClick}
           emptyState={{
-            icon: '🧾',
+            icon: '📄',
             title: 'Aucune facture trouvée',
-            description: 'Ajustez vos filtres pour voir plus de factures',
+            description: 'Vos factures Stripe apparaîtront ici',
+            action: { label: 'Actualiser', onClick: refetchInvoices },
           }}
         />
 
