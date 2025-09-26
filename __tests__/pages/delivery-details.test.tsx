@@ -30,42 +30,54 @@ describe('DeliveryDetailsPage', () => {
   it('renders delivery details with correct title', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Livraison LIV-2025-0101-001')).toBeInTheDocument();
-      expect(screen.getByText('Détails de la livraison pour Acme Corp')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Livraison LIV-2025-0101-001')).toBeInTheDocument();
+        expect(screen.getByText('Détails de la livraison pour Acme Corp')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays back button', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      const backButton = screen.getByText('Retour aux livraisons');
-      expect(backButton).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        const backButton = screen.getByText('Retour aux livraisons');
+        expect(backButton).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('handles back button click', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      const backButton = screen.getByText('Retour aux livraisons');
-      fireEvent.click(backButton);
-      expect(mockPush).toHaveBeenCalledWith('/deliveries');
-    });
+    await waitFor(
+      () => {
+        const backButton = screen.getByText('Retour aux livraisons');
+        fireEvent.click(backButton);
+        expect(mockPush).toHaveBeenCalledWith('/deliveries');
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays delivery information', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText('Acme Corp')).toHaveLength(2);
-      expect(screen.getByText('contact@acme.com')).toBeInTheDocument();
-      expect(screen.getByText('123 Rue de la Paix')).toBeInTheDocument();
-      expect(
-        screen.getByText('Livraison urgente - Client VIP. Appeler avant livraison.')
-      ).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getAllByText('Acme Corp')).toHaveLength(2);
+        expect(screen.getByText('contact@acme.com')).toBeInTheDocument();
+        expect(screen.getByText('123 Rue de la Paix')).toBeInTheDocument();
+        expect(
+          screen.getByText('Livraison urgente - Client VIP. Appeler avant livraison.')
+        ).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays delivery status with editable select', async () => {
@@ -89,11 +101,14 @@ describe('DeliveryDetailsPage', () => {
   it('displays items with correct information', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      expect(screen.getByText('Ordinateur portable Dell XPS 13')).toBeInTheDocument();
-      expect(screen.getByText('Souris sans fil Logitech')).toBeInTheDocument();
-      expect(screen.getByText('Clavier mécanique Razer')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('Ordinateur portable Dell XPS 13')).toBeInTheDocument();
+        expect(screen.getByText('Souris sans fil Logitech')).toBeInTheDocument();
+        expect(screen.getByText('Clavier mécanique Razer')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays stock status with editable select', async () => {
@@ -114,18 +129,24 @@ describe('DeliveryDetailsPage', () => {
   it('displays total amount', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText('2869.93 EUR')).toHaveLength(2);
-    });
+    await waitFor(
+      () => {
+        expect(screen.getAllByText('2869.93 EUR')).toHaveLength(2);
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays invoice information', async () => {
     render(<DeliveryDetailsPage />);
 
-    await waitFor(() => {
-      expect(screen.getAllByText('Facture')).toHaveLength(2);
-      expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getAllByText('Facture')).toHaveLength(2);
+        expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('handles status change', async () => {

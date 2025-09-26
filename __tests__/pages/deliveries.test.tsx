@@ -55,25 +55,28 @@ jest.mock('../../app/(app)/components/DataTable', () => {
 describe('DeliveriesPage', () => {
   it('renders page title', () => {
     render(<DeliveriesPage />);
-    expect(screen.getByText('Livraisons')).toBeInTheDocument();
+    expect(screen.getByText('Tickets de Livraison')).toBeInTheDocument();
   });
 
   it('renders filter select', () => {
     render(<DeliveriesPage />);
-    expect(screen.getByTestId('filter-select')).toBeInTheDocument();
+    expect(screen.getAllByTestId('filter-select')).toHaveLength(2);
   });
 
   it('renders without errors', () => {
     render(<DeliveriesPage />);
-    expect(screen.getByText('Livraisons')).toBeInTheDocument();
+    expect(screen.getByText('Tickets de Livraison')).toBeInTheDocument();
   });
 
   it('loads and displays deliveries after loading', async () => {
     render(<DeliveriesPage />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('data-table')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
 
     expect(screen.getByTestId('delivery-0')).toBeInTheDocument();
     expect(screen.getByTestId('delivery-1')).toBeInTheDocument();
@@ -82,12 +85,16 @@ describe('DeliveriesPage', () => {
   it('filters deliveries by status', async () => {
     render(<DeliveriesPage />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId('data-table')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByTestId('data-table')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
 
-    const filterSelect = screen.getByTestId('filter-select');
-    fireEvent.change(filterSelect, { target: { value: 'pending' } });
+    const filterSelects = screen.getAllByTestId('filter-select');
+    const statusFilter = filterSelects[0]; // Premier filtre (statut)
+    fireEvent.change(statusFilter, { target: { value: 'En attente' } });
 
     // The filter should update the displayed deliveries
     expect(screen.getByTestId('delivery-0')).toBeInTheDocument();

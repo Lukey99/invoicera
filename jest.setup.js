@@ -4,6 +4,23 @@ import { toHaveNoViolations } from 'jest-axe';
 // Extend Jest matchers
 expect.extend(toHaveNoViolations);
 
+// Timeout global pour tous les tests
+jest.setTimeout(10000);
+
+// Nettoyage automatique après chaque test
+afterEach(() => {
+  // Nettoyer les timers
+  jest.clearAllTimers();
+
+  // Nettoyer les mocks
+  jest.clearAllMocks();
+
+  // Nettoyer le DOM
+  if (typeof cleanup !== 'undefined') {
+    cleanup();
+  }
+});
+
 // Mock next-themes
 jest.mock('next-themes', () => ({
   useTheme: () => ({

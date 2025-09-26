@@ -9,6 +9,7 @@ import DataTable from '../../app/(app)/components/DataTable';
 expect.extend(toHaveNoViolations);
 
 describe('Keyboard Navigation Tests', () => {
+  jest.setTimeout(10000); // 10 secondes timeout pour ce describe
   it('Toolbar should be accessible', async () => {
     const mockOnSearchChange = jest.fn();
     const mockOnFilterChange = jest.fn();

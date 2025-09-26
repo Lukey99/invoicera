@@ -1,5 +1,7 @@
 import React, { useMemo, useCallback } from 'react';
 import Select from './Select';
+import TableViewSelector from './TableViewSelector';
+import { TableView } from './types/tableView';
 
 export interface ToolbarProps {
   search?: {
@@ -16,9 +18,32 @@ export interface ToolbarProps {
   }>;
   actions?: React.ReactNode;
   className?: string;
+  // Nouvelles props pour les vues
+  views?: {
+    views: TableView[];
+    currentView: TableView | null;
+    isLoading: boolean;
+    onSelectView: (view: TableView) => void;
+    onSaveCurrentView: (
+      name: string,
+      description?: string,
+      isPublic?: boolean
+    ) => Promise<TableView>;
+    onDeleteView: (id: string) => void;
+    onDuplicateView: (id: string, newName: string) => Promise<TableView>;
+    onSetDefault: (id: string) => void;
+    canCreateView?: boolean;
+    canDeleteView?: (view: TableView) => boolean;
+  };
 }
 
-export default function Toolbar({ search, filters = [], actions, className = '' }: ToolbarProps) {
+export default function Toolbar({
+  search,
+  filters = [],
+  actions,
+  views,
+  className = '',
+}: ToolbarProps) {
   // Mémoriser les filtres pour éviter les re-renders inutiles
   const memoizedFilters = useMemo(() => filters, [filters]);
 
@@ -75,7 +100,23 @@ export default function Toolbar({ search, filters = [], actions, className = '' 
           </div>
         ))}
 
-        {actions && <div className="flex items-end">{actions}</div>}
+        <div className="flex items-end gap-3">
+          {views && (
+            <TableViewSelector
+              views={views.views}
+              currentView={views.currentView}
+              isLoading={views.isLoading}
+              onSelectView={views.onSelectView}
+              onSaveCurrentView={views.onSaveCurrentView}
+              onDeleteView={views.onDeleteView}
+              onDuplicateView={views.onDuplicateView}
+              onSetDefault={views.onSetDefault}
+              canCreateView={views.canCreateView}
+              canDeleteView={views.canDeleteView}
+            />
+          )}
+          {actions && <div>{actions}</div>}
+        </div>
       </div>
     </div>
   );

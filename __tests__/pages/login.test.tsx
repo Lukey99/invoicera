@@ -60,14 +60,20 @@ describe('LoginPage', () => {
     const demoButton = screen.getByText('Connexion démo');
     fireEvent.click(demoButton);
 
-    await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
-    });
+    await waitFor(
+      () => {
+        expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
+      },
+      { timeout: 10000 }
+    );
 
     // Vérifier que le localStorage a été mis à jour
-    await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
-    });
+    await waitFor(
+      () => {
+        expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays loading state during login', async () => {
@@ -95,9 +101,12 @@ describe('LoginPage', () => {
     fireEvent.click(demoButton);
 
     // Vérifier que le localStorage a été mis à jour
-    await waitFor(() => {
-      expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
-    });
+    await waitFor(
+      () => {
+        expect(mockLocalStorage.setItem).toHaveBeenCalledWith('demo_auth_token', 'mock-token');
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('displays error message on login failure', async () => {

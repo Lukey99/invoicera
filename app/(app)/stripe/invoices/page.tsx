@@ -6,6 +6,8 @@ import DataTable from '../../components/DataTable';
 import { Pagination, MetricsGrid, Select } from '../../components';
 import DeliveryCreationModal from '../../components/DeliveryCreationModal';
 import useDeliveryNotifications from '../../hooks/useDeliveryNotifications';
+import { useTableWithViews } from '../../hooks/useTableWithViews';
+import { TableViewConfig } from '../../components/types/tableView';
 
 type Invoice = {
   id: string;
@@ -14,6 +16,9 @@ type Invoice = {
   customer?: string;
   total: number;
   currency: string;
+  createdAt?: string;
+  paidAt?: string | null;
+  deliveryId?: string | null;
 };
 
 export default function InvoicesPage() {
@@ -21,19 +26,136 @@ export default function InvoicesPage() {
   const [loading, setLoading] = useState(true);
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
-  const [statusFilter, setStatusFilter] = useState('');
 
   // Hook pour les notifications de livraison
   const { createDelivery, deliveries } = useDeliveryNotifications();
 
-  // Configuration simple pour les tests
-  const sortConfig = { key: '', direction: 'asc' as const };
-  const handleSort = () => {};
-  const handleFilter = () => {};
-  const handleSearch = () => {};
-  const handlePageChange = () => {};
-  const handlePageSizeChange = () => {};
-  const pagination = { currentPage: 1, totalPages: 3, pageSize: 10, totalItems: 30 };
+  // Configuration par défaut des vues
+  const defaultViewConfig: TableViewConfig = {
+    visibleColumns: ['number', 'customer', 'total', 'status', 'createdAt', 'paidAt', 'delivery'],
+    columnOrder: ['number', 'customer', 'total', 'status', 'createdAt', 'paidAt', 'delivery'],
+    filters: [],
+    searchQuery: '',
+    searchFields: ['number', 'id', 'customer'],
+    sortConfig: null,
+    pageSize: 10,
+    density: 'normal',
+    showRowNumbers: false,
+    stripedRows: true,
+  };
+
+  // Configuration de la table avec vues
+  const {
+    data: paginatedInvoices,
+    pagination,
+    sortConfig,
+    handleSort,
+    handleFilter,
+    handleSearch,
+    handlePageChange,
+    handlePageSizeChange,
+    clearFilters,
+    views,
+    loadView,
+    saveCurrentView,
+  } = useTableWithViews({
+    data: invoices,
+    tableId: 'invoices',
+    searchableFields: ['number', 'id', 'customer'],
+    defaultViewConfig,
+    // Simulation de la persistance
+    onSaveView: async view => {
+      console.log('💾 Sauvegarde de la vue:', view.name);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return {
+        ...view,
+        id: `view_${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+    },
+    onLoadViews: async tableId => {
+      // console.log('📥 Chargement des vues pour:', tableId);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return [
+        {
+          id: 'view_default',
+          name: 'Toutes les factures',
+          description: 'Vue complète de toutes les factures Stripe',
+          tableId: 'invoices',
+          isDefault: true,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: defaultViewConfig,
+        },
+        {
+          id: 'view_paid',
+          name: 'Factures payées',
+          description: 'Factures payées et prêtes pour livraison',
+          tableId: 'invoices',
+          isDefault: false,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: {
+            ...defaultViewConfig,
+            filters: [{ key: 'status', value: 'paid', operator: 'equals' }],
+          },
+        },
+        {
+          id: 'view_pending',
+          name: 'En attente de paiement',
+          description: 'Factures en attente de paiement',
+          tableId: 'invoices',
+          isDefault: false,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: {
+            ...defaultViewConfig,
+            filters: [{ key: 'status', value: 'open', operator: 'equals' }],
+          },
+        },
+        {
+          id: 'view_without_delivery',
+          name: 'Sans livraison',
+          description: 'Factures payées sans ticket de livraison',
+          tableId: 'invoices',
+          isDefault: false,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: {
+            ...defaultViewConfig,
+            filters: [
+              { key: 'status', value: 'paid', operator: 'equals' },
+              { key: 'deliveryId', value: '', operator: 'equals' }
+            ],
+          },
+        },
+      ];
+    },
+    onDeleteView: async id => {
+      console.log('🗑️ Suppression de la vue:', id);
+      await new Promise(resolve => setTimeout(resolve, 300));
+    },
+    onUpdateView: async (id, config) => {
+      console.log('✏️ Mise à jour de la vue:', id, config);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return {
+        id,
+        name: 'Vue mise à jour',
+        description: 'Vue mise à jour',
+        tableId: 'invoices',
+        isDefault: false,
+        isPublic: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        config: { ...defaultViewConfig, ...config },
+      };
+    },
+  });
 
   // Données mockées pour les tests
   const mockInvoices = [
@@ -41,17 +163,67 @@ export default function InvoicesPage() {
       id: 'in_001',
       number: 'INV-2025-001',
       status: 'paid',
-      customer: 'Acme Corp',
-      total: 1250,
+      customer: 'Boutique Mode Paris',
+      total: 125000,
       currency: 'eur',
+      createdAt: '2025-01-15T10:00:00Z',
+      paidAt: '2025-01-16T14:30:00Z',
+      deliveryId: 'del_001',
     },
     {
       id: 'in_002',
       number: 'INV-2025-002',
       status: 'open',
-      customer: 'Beta SARL',
-      total: 1250,
+      customer: 'Fashion Store Lyon',
+      total: 85000,
       currency: 'eur',
+      createdAt: '2025-01-10T09:00:00Z',
+      paidAt: null,
+      deliveryId: null,
+    },
+    {
+      id: 'in_003',
+      number: 'INV-2025-003',
+      status: 'paid',
+      customer: 'Kids Fashion',
+      total: 32000,
+      currency: 'eur',
+      createdAt: '2025-01-08T08:00:00Z',
+      paidAt: '2025-01-09T11:15:00Z',
+      deliveryId: 'del_002',
+    },
+    {
+      id: 'in_004',
+      number: 'INV-2025-004',
+      status: 'open',
+      customer: 'Luxury Accessories',
+      total: 180000,
+      currency: 'eur',
+      createdAt: '2025-01-05T14:00:00Z',
+      paidAt: null,
+      deliveryId: null,
+    },
+    {
+      id: 'in_005',
+      number: 'INV-2025-005',
+      status: 'paid',
+      customer: 'Accessories Plus',
+      total: 95000,
+      currency: 'eur',
+      createdAt: '2025-01-13T12:00:00Z',
+      paidAt: '2025-01-14T16:45:00Z',
+      deliveryId: null, // Pas de livraison créée
+    },
+    {
+      id: 'in_006',
+      number: 'INV-2025-006',
+      status: 'open',
+      customer: 'Denim Store',
+      total: 68000,
+      currency: 'eur',
+      createdAt: '2025-01-16T08:30:00Z',
+      paidAt: null,
+      deliveryId: null,
     },
   ];
 
@@ -62,8 +234,11 @@ export default function InvoicesPage() {
 
   // Gestion des filtres
   const handleStatusFilter = (status: string) => {
-    setStatusFilter(status);
-    // Le filtrage est géré par le composant Select lui-même
+    if (status) {
+      handleFilter('status', status, 'equals');
+    } else {
+      handleFilter('status', '', 'equals');
+    }
   };
 
   // Gestion de la navigation vers les détails
@@ -92,13 +267,13 @@ export default function InvoicesPage() {
   const financialMetrics = useMemo(
     () => [
       {
-        title: 'CA ce mois',
-        value: '€24,580',
+        title: 'CA total',
+        value: `€${invoices.reduce((sum, i) => sum + i.total, 0) / 100}`,
         change: { value: 18.5, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '💰',
         color: 'green' as const,
         trend: { value: 18.5, direction: 'up' as const },
-        description: 'Croissance soutenue',
+        description: 'Chiffre d\'affaires total',
       },
       {
         title: 'Factures impayées',
@@ -111,7 +286,7 @@ export default function InvoicesPage() {
       },
       {
         title: 'Taux de paiement',
-        value: '92%',
+        value: `${Math.round((invoices.filter(i => i.status === 'paid').length / invoices.length) * 100)}%`,
         change: { value: 3.2, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '✅',
         color: 'blue' as const,
@@ -119,13 +294,13 @@ export default function InvoicesPage() {
         description: 'Excellent taux de paiement',
       },
       {
-        title: 'Montant moyen',
-        value: '€1,240',
-        change: { value: 8.7, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '📊',
+        title: 'Sans livraison',
+        value: invoices.filter(i => i.status === 'paid' && !i.deliveryId).length,
+        change: { value: 2, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '🎫',
         color: 'purple' as const,
-        trend: { value: 8.7, direction: 'up' as const },
-        description: 'Panier moyen en hausse',
+        trend: { value: 2, direction: 'up' as const },
+        description: 'Factures payées sans ticket',
       },
     ],
     [invoices]
@@ -136,7 +311,7 @@ export default function InvoicesPage() {
       {
         key: 'invoice',
         label: 'Facture',
-        width: 'w-1/4',
+        width: 'w-1/6',
         sortable: true,
         render: (invoice: Invoice) => (
           <div className="flex items-center gap-3">
@@ -158,7 +333,7 @@ export default function InvoicesPage() {
       {
         key: 'customer',
         label: 'Client',
-        width: 'w-1/4',
+        width: 'w-1/6',
         sortable: true,
         render: (invoice: Invoice) => (
           <div className="flex items-center gap-2">
@@ -172,96 +347,147 @@ export default function InvoicesPage() {
       {
         key: 'total',
         label: 'Montant',
-        width: 'w-1/4',
+        width: 'w-1/6',
         sortable: true,
         render: (invoice: Invoice) => (
           <span className="text-lg font-semibold text-slate-900 dark:text-white">
-            {(invoice.total / 100).toFixed(2)} €
+            {(invoice.total / 100).toFixed(0)} €
           </span>
         ),
       },
       {
         key: 'status',
         label: 'Statut',
-        width: 'w-1/4',
+        width: 'w-1/6',
         sortable: true,
         render: (invoice: Invoice) => <StatusPill status={invoice.status} />,
       },
       {
-        key: 'actions',
-        label: 'Actions',
-        align: 'center' as const,
-        width: 'w-32',
+        key: 'createdAt',
+        label: 'Créée le',
+        width: 'w-1/6',
+        sortable: true,
         render: (invoice: Invoice) => (
-          <div className="flex items-center gap-2" onClick={e => e.stopPropagation()}>
-            {invoice.status === 'paid' && !hasDelivery(invoice.id) && (
-              <button
-                onClick={() => handleCreateDelivery(invoice)}
-                className="inline-flex items-center justify-center px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white rounded-md transition-all text-xs font-medium shadow-sm hover:shadow-md whitespace-nowrap"
-                title="Créer une livraison"
-                aria-label="Créer une livraison pour cette facture"
-              >
-                Créer une livraison
-              </button>
-            )}
-            {invoice.status === 'paid' && hasDelivery(invoice.id) && (
-              <span className="inline-flex items-center justify-center px-2 py-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 rounded-lg text-xs font-medium">
-                ✓ Livré
-              </span>
-            )}
-          </div>
+          <span className="text-sm text-slate-600 dark:text-slate-400">
+            {invoice.createdAt ? new Date(invoice.createdAt).toLocaleDateString('fr-FR') : 'N/A'}
+          </span>
         ),
       },
+      {
+        key: 'paidAt',
+        label: 'Payée le',
+        width: 'w-1/6',
+        sortable: true,
+        render: (invoice: Invoice) => (
+          <span className="text-sm text-slate-600 dark:text-slate-400">
+            {invoice.paidAt ? new Date(invoice.paidAt).toLocaleDateString('fr-FR') : '—'}
+          </span>
+        ),
+      },
+      {
+        key: 'delivery',
+        label: 'Livraison',
+        width: 'w-1/6',
+        sortable: true,
+        render: (invoice: Invoice) => {
+          if (invoice.status !== 'paid') {
+            return <span className="text-sm text-slate-400">—</span>;
+          }
+          
+          if (invoice.deliveryId) {
+            return (
+              <a
+                href={`/deliveries/${invoice.deliveryId}`}
+                className="inline-flex items-center px-2 py-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 rounded-lg text-xs font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
+              >
+                Voir ticket
+              </a>
+            );
+          }
+          
+          return (
+            <button
+              onClick={() => handleCreateDelivery(invoice)}
+              className="inline-flex items-center px-2 py-1 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-medium transition-colors"
+              title="Créer un ticket de livraison"
+            >
+              Créer
+            </button>
+          );
+        },
+      },
     ],
-    []
+    [handleCreateDelivery]
+  );
+
+  // Configuration des filtres
+  const filters = useMemo(
+    () => [
+      {
+        label: 'Statut',
+        value: '',
+        onChange: (value: string) => {
+          if (value) {
+            handleFilter('status', value, 'equals');
+          } else {
+            handleFilter('status', '', 'equals');
+          }
+        },
+        options: [
+          { value: '', label: 'Tous les statuts' },
+          { value: 'paid', label: 'Payées' },
+          { value: 'open', label: 'En attente' },
+          { value: 'draft', label: 'Brouillon' },
+          { value: 'void', label: 'Annulées' },
+          { value: 'uncollectible', label: 'Impayables' },
+        ],
+      },
+    ],
+    [handleFilter]
+  );
+
+  // Actions de la toolbar
+  const toolbarActions = useMemo(
+    () => (
+      <div className="flex gap-2">
+        <button
+          onClick={clearFilters}
+          className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+        >
+          Effacer les filtres
+        </button>
+        <button
+          onClick={() => console.log('Export des factures')}
+          className="px-4 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors"
+        >
+          Exporter
+        </button>
+      </div>
+    ),
+    [clearFilters]
   );
 
   return (
     <PageLayout
       title="Factures Stripe"
-      description="Gérez vos factures et paiements"
-      stats={{
-        label: 'facture' + (mockInvoices.length > 1 ? 's' : ''),
-        value: mockInvoices.length,
+      description="Gérez vos factures Stripe et créez des tickets de livraison"
+      stats={financialMetrics}
+      search={{
+        value: '',
+        onChange: handleSearch,
+        placeholder: 'Rechercher par numéro, client...',
+        label: 'Rechercher',
       }}
+      filters={filters}
+      actions={toolbarActions}
+      views={views}
     >
       {/* Métriques financières */}
-      <div className="mb-6">
-        <MetricsGrid metrics={financialMetrics} columns={4} />
-      </div>
-
-      {/* Barre de recherche et filtres */}
-      <div className="mb-6">
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1">
-              <input
-                data-testid="search-input"
-                type="text"
-                placeholder="Rechercher par numéro, client..."
-                className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-              />
-            </div>
-            <div className="sm:w-48">
-              <Select
-                value={statusFilter}
-                onChange={e => handleStatusFilter(e.target.value)}
-                aria-label="Filtrer par statut"
-                data-testid="filter-select"
-              >
-                <option value="">Tous les statuts</option>
-                <option value="paid">Payées</option>
-                <option value="open">En attente</option>
-                <option value="draft">Brouillon</option>
-              </Select>
-            </div>
-          </div>
-        </div>
-      </div>
+      <div className="mb-6"></div>
 
       <div className="space-y-4">
         <DataTable
-          data={mockInvoices}
+          data={paginatedInvoices}
           columns={columns}
           loading={loading}
           sortConfig={sortConfig}
@@ -270,14 +496,14 @@ export default function InvoicesPage() {
           emptyState={{
             icon: '🧾',
             title: 'Aucune facture trouvée',
-            description: 'Ajustez vos filtres pour voir plus de résultats',
+            description: 'Ajustez vos filtres pour voir plus de factures',
           }}
         />
 
         <Pagination
-          currentPage={pagination.currentPage}
-          totalPages={pagination.totalPages}
-          totalItems={pagination.totalItems}
+          currentPage={pagination.page}
+          totalPages={Math.ceil(pagination.total / pagination.pageSize)}
+          totalItems={pagination.total}
           pageSize={pagination.pageSize}
           onPageChange={handlePageChange}
           onPageSizeChange={handlePageSizeChange}

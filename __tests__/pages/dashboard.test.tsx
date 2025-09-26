@@ -50,6 +50,7 @@ jest.mock('next/navigation', () => ({
 }));
 
 describe('DashboardPage', () => {
+  jest.setTimeout(10000); // 10 secondes timeout pour ce describe
   beforeEach(() => {
     jest.clearAllMocks();
   });

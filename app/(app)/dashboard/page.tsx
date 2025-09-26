@@ -101,19 +101,7 @@ export default function DashboardPage() {
   );
 
   return (
-    <PageLayout
-      title="Dashboard"
-      description="Vue d'overview de votre activité"
-      stats={{
-        label: new Date().toLocaleDateString('fr-FR', {
-          weekday: 'long',
-          year: 'numeric',
-          month: 'long',
-          day: 'numeric',
-        }),
-        value: '',
-      }}
-    >
+    <PageLayout title="Dashboard" description="Vue d'overview de votre activité">
       {/* Layout audacieux avec métriques en diagonale */}
       <section className="mb-12">
         <div className="relative">

@@ -1,0 +1,136 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e1]:
+  - generic [active]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - generic [ref=e6]:
+          - navigation [ref=e7]:
+            - button "previous" [disabled] [ref=e8]:
+              - img "previous" [ref=e9]
+            - generic [ref=e11]:
+              - generic [ref=e12]: 1/
+              - generic [ref=e13]: "1"
+            - button "next" [disabled] [ref=e14]:
+              - img "next" [ref=e15]
+          - img
+        - generic [ref=e17]:
+          - generic [ref=e18]:
+            - img [ref=e19]
+            - generic "Latest available version is detected (15.5.4)." [ref=e21]: Next.js 15.5.4
+            - generic [ref=e22]: Webpack
+          - img
+      - dialog "Runtime TypeError" [ref=e24]:
+        - generic [ref=e27]:
+          - generic [ref=e28]:
+            - generic [ref=e29]:
+              - generic [ref=e31]: Runtime TypeError
+              - generic [ref=e32]:
+                - button "Copy Error Info" [ref=e33] [cursor=pointer]:
+                  - img [ref=e34] [cursor=pointer]
+                - button "No related documentation found" [disabled] [ref=e36]:
+                  - img [ref=e37]
+                - link "Learn more about enabling Node.js inspector for server code with Chrome DevTools" [ref=e39] [cursor=pointer]:
+                  - /url: https://nextjs.org/docs/app/building-your-application/configuring/debugging#server-side-code
+                  - img [ref=e40] [cursor=pointer]
+            - paragraph [ref=e49]: Cannot read properties of undefined (reading 'map')
+          - generic [ref=e50]:
+            - generic [ref=e51]:
+              - paragraph [ref=e53]:
+                - img [ref=e55]
+                - generic [ref=e58]: app\(app)\components\SimpleTableViewSelector.tsx (74:20) @ SimpleTableViewSelector
+                - button "Open in editor" [ref=e59] [cursor=pointer]:
+                  - img [ref=e61] [cursor=pointer]
+              - generic [ref=e64]:
+                - generic [ref=e65]:
+                  - generic [ref=e67]: 72 |
+                  - generic [ref=e69]: <
+                  - generic [ref=e70]: div
+                  - generic [ref=e71]: className
+                  - generic [ref=e72]: =
+                  - generic [ref=e73]: "\"absolute top-full left-0 mt-1 w-64 bg-white border border-gray-300 rounded-md shadow-lg z-50\""
+                  - generic [ref=e74]: ">"
+                - generic [ref=e75]:
+                  - generic [ref=e77]: 73 |
+                  - generic [ref=e79]: <
+                  - generic [ref=e80]: div
+                  - generic [ref=e81]: className
+                  - generic [ref=e82]: =
+                  - generic [ref=e83]: "\"py-1\""
+                  - generic [ref=e84]: ">"
+                - generic [ref=e85]:
+                  - generic [ref=e86]: ">"
+                  - generic [ref=e87]: 74 |
+                  - generic [ref=e88]: "{views"
+                  - generic [ref=e89]: .
+                  - generic [ref=e90]: map((view)
+                  - generic [ref=e91]: =>
+                  - generic [ref=e92]: (
+                - generic [ref=e93]:
+                  - generic [ref=e95]: "|"
+                  - generic [ref=e97]: ^
+                - generic [ref=e98]:
+                  - generic [ref=e100]: 75 |
+                  - generic [ref=e102]: <
+                  - generic [ref=e103]: div
+                - generic [ref=e104]:
+                  - generic [ref=e106]: 76 |
+                  - generic [ref=e107]: key
+                  - generic [ref=e108]: =
+                  - generic [ref=e109]: "{view"
+                  - generic [ref=e110]: .
+                  - generic [ref=e111]: "id}"
+                - generic [ref=e112]:
+                  - generic [ref=e114]: 77 |
+                  - generic [ref=e115]: className
+                  - generic [ref=e116]: =
+                  - generic [ref=e117]: "\"px-3 py-2 hover:bg-gray-100 cursor-pointer flex items-center justify-between\""
+            - generic [ref=e118]:
+              - generic [ref=e119]:
+                - paragraph [ref=e120]:
+                  - text: Call Stack
+                  - generic [ref=e121]: "18"
+                - button "Show 14 ignore-listed frame(s)" [ref=e122] [cursor=pointer]:
+                  - text: Show 14 ignore-listed frame(s)
+                  - img [ref=e123] [cursor=pointer]
+              - generic [ref=e125]:
+                - generic [ref=e126]:
+                  - text: SimpleTableViewSelector
+                  - button "Open SimpleTableViewSelector in editor" [ref=e127] [cursor=pointer]:
+                    - img [ref=e128] [cursor=pointer]
+                - generic [ref=e130]: app\(app)\components\SimpleTableViewSelector.tsx (74:20)
+              - generic [ref=e131]:
+                - generic [ref=e132]:
+                  - text: Toolbar
+                  - button "Open Toolbar in editor" [ref=e133] [cursor=pointer]:
+                    - img [ref=e134] [cursor=pointer]
+                - generic [ref=e136]: app\(app)\components\Toolbar.tsx (95:21)
+              - generic [ref=e137]:
+                - generic [ref=e138]:
+                  - text: PageLayout
+                  - button "Open PageLayout in editor" [ref=e139] [cursor=pointer]:
+                    - img [ref=e140] [cursor=pointer]
+                - generic [ref=e142]: app\(app)\components\PageLayout.tsx (69:9)
+              - generic [ref=e143]:
+                - generic [ref=e144]:
+                  - text: DemoTableViewsPage
+                  - button "Open DemoTableViewsPage in editor" [ref=e145] [cursor=pointer]:
+                    - img [ref=e146] [cursor=pointer]
+                - generic [ref=e148]: app\(app)\demo-table-views\page.tsx (451:5)
+        - generic [ref=e149]:
+          - generic [ref=e150]: "1"
+          - generic [ref=e151]: "2"
+    - generic [ref=e156] [cursor=pointer]:
+      - button "Open Next.js Dev Tools" [ref=e157] [cursor=pointer]:
+        - img [ref=e158] [cursor=pointer]
+      - generic [ref=e161] [cursor=pointer]:
+        - button "Open issues overlay" [ref=e162] [cursor=pointer]:
+          - generic [ref=e163] [cursor=pointer]:
+            - generic [ref=e164] [cursor=pointer]: "0"
+            - generic [ref=e165] [cursor=pointer]: "1"
+          - generic [ref=e166] [cursor=pointer]: Issue
+        - button "Collapse issues badge" [ref=e167] [cursor=pointer]:
+          - img [ref=e168] [cursor=pointer]
+  - 'heading "Application error: a client-side exception has occurred while loading localhost (see the browser console for more information)." [level=2] [ref=e172]'
+```

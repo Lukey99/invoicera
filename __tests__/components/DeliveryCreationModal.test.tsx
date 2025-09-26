@@ -86,11 +86,14 @@ describe('DeliveryCreationModal', () => {
     const submitButton = screen.getByText('Créer la livraison');
     fireEvent.click(submitButton);
 
-    await waitFor(() => {
-      expect(screen.getByText('La référence est requise')).toBeInTheDocument();
-      expect(screen.getByText('Le nom du client est requis')).toBeInTheDocument();
-      expect(screen.getByText("L'adresse est requise")).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('La référence est requise')).toBeInTheDocument();
+        expect(screen.getByText('Le nom du client est requis')).toBeInTheDocument();
+        expect(screen.getByText("L'adresse est requise")).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 
   it('submits form with valid data', async () => {
@@ -165,16 +168,22 @@ describe('DeliveryCreationModal', () => {
     const submitButton = screen.getByText('Créer la livraison');
     fireEvent.click(submitButton);
 
-    await waitFor(() => {
-      expect(screen.getByText('La référence est requise')).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText('La référence est requise')).toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
 
     // Start typing to clear error
     const referenceInput = screen.getByPlaceholderText('LIV-2025-0101-001');
     fireEvent.change(referenceInput, { target: { value: 'LIV-2025-0101-001' } });
 
-    await waitFor(() => {
-      expect(screen.queryByText('La référence est requise')).not.toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.queryByText('La référence est requise')).not.toBeInTheDocument();
+      },
+      { timeout: 10000 }
+    );
   });
 });

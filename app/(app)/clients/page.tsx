@@ -3,19 +3,42 @@ import { useState, useEffect, useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, MetricsGrid } from '../components';
-import { useTableData } from '../hooks/useTableData';
+import { useTableWithViews } from '../hooks/useTableWithViews';
+import { TableViewConfig } from '../components/types/tableView';
 
 type Client = {
   id: string;
   name: string;
   email?: string;
+  type?: string;
+  category?: string;
+  totalOrders?: number;
+  totalValue?: number;
+  lastOrderDate?: string;
+  status?: string;
+  city?: string;
+  country?: string;
 };
 
 export default function ClientsPage() {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Configuration de la table avec tri et pagination
+  // Configuration par défaut des vues
+  const defaultViewConfig: TableViewConfig = {
+    visibleColumns: ['name', 'type', 'category', 'totalOrders', 'totalValue', 'lastOrderDate'],
+    columnOrder: ['name', 'type', 'category', 'totalOrders', 'totalValue', 'lastOrderDate'],
+    filters: [],
+    searchQuery: '',
+    searchFields: ['name', 'email', 'id', 'city', 'country'],
+    sortConfig: null,
+    pageSize: 10,
+    density: 'normal',
+    showRowNumbers: false,
+    stripedRows: true,
+  };
+
+  // Configuration de la table avec vues
   const {
     data: paginatedClients,
     pagination,
@@ -24,17 +47,175 @@ export default function ClientsPage() {
     handleSearch,
     handlePageChange,
     handlePageSizeChange,
-  } = useTableData({
+    clearFilters,
+    views,
+    loadView,
+    saveCurrentView,
+  } = useTableWithViews({
     data: clients,
-    searchableFields: ['name', 'email', 'id'],
-    initialPageSize: 10,
+    tableId: 'clients',
+    searchableFields: ['name', 'email', 'id', 'city', 'country'],
+    defaultViewConfig,
+    // Simulation de la persistance
+    onSaveView: async view => {
+      console.log('💾 Sauvegarde de la vue:', view.name);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      return {
+        ...view,
+        id: `view_${Date.now()}`,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+    },
+    onLoadViews: async tableId => {
+      // console.log('📥 Chargement des vues pour:', tableId);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return [
+        {
+          id: 'view_default',
+          name: 'Vue par défaut',
+          description: 'Vue standard des clients',
+          tableId: 'clients',
+          isDefault: true,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: defaultViewConfig,
+        },
+        {
+          id: 'view_with_email',
+          name: 'Avec email',
+          description: 'Clients avec adresse email',
+          tableId: 'clients',
+          isDefault: false,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: {
+            ...defaultViewConfig,
+            filters: [{ key: 'email', value: '', operator: 'contains' }],
+          },
+        },
+        {
+          id: 'view_compact',
+          name: 'Vue compacte',
+          description: 'Vue simplifiée pour un aperçu rapide',
+          tableId: 'clients',
+          isDefault: false,
+          isPublic: false,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          config: {
+            ...defaultViewConfig,
+            visibleColumns: ['name'],
+            columnOrder: ['name'],
+            density: 'compact',
+            pageSize: 20,
+          },
+        },
+      ];
+    },
+    onDeleteView: async id => {
+      console.log('🗑️ Suppression de la vue:', id);
+      await new Promise(resolve => setTimeout(resolve, 300));
+    },
+    onUpdateView: async (id, config) => {
+      console.log('✏️ Mise à jour de la vue:', id, config);
+      await new Promise(resolve => setTimeout(resolve, 300));
+      return {
+        id,
+        name: 'Vue mise à jour',
+        description: 'Vue mise à jour',
+        tableId: 'clients',
+        isDefault: false,
+        isPublic: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        config: { ...defaultViewConfig, ...config },
+      };
+    },
   });
 
   useEffect(() => {
     const mockClients: Client[] = [
-      { id: 'c_1', name: 'Acme Corp', email: 'billing@acme.test' },
-      { id: 'c_2', name: 'Beta SARL', email: 'contact@beta.test' },
-      { id: 'c_3', name: 'Gamma Ltd', email: 'info@gamma.test' },
+      {
+        id: 'client_001',
+        name: 'Boutique Mode Paris',
+        email: 'contact@boutiquemodeparis.com',
+        type: 'Boutique',
+        category: 'Femme',
+        totalOrders: 15,
+        totalValue: 125000,
+        lastOrderDate: '2025-01-15T10:00:00Z',
+        status: 'Actif',
+        city: 'Paris',
+        country: 'France',
+      },
+      {
+        id: 'client_002',
+        name: 'Fashion Store Lyon',
+        email: 'info@fashionstorelyon.com',
+        type: 'Chaîne',
+        category: 'Mixte',
+        totalOrders: 8,
+        totalValue: 85000,
+        lastOrderDate: '2025-01-10T09:00:00Z',
+        status: 'Actif',
+        city: 'Lyon',
+        country: 'France',
+      },
+      {
+        id: 'client_003',
+        name: 'Kids Fashion',
+        email: 'orders@kidsfashion.com',
+        type: 'Spécialisé',
+        category: 'Enfant',
+        totalOrders: 12,
+        totalValue: 32000,
+        lastOrderDate: '2025-01-08T08:00:00Z',
+        status: 'Actif',
+        city: 'Marseille',
+        country: 'France',
+      },
+      {
+        id: 'client_004',
+        name: 'Luxury Accessories',
+        email: 'contact@luxuryaccessories.com',
+        type: 'Luxe',
+        category: 'Accessoires',
+        totalOrders: 5,
+        totalValue: 180000,
+        lastOrderDate: '2025-01-05T14:00:00Z',
+        status: 'VIP',
+        city: 'Monaco',
+        country: 'Monaco',
+      },
+      {
+        id: 'client_005',
+        name: 'Accessories Plus',
+        email: 'orders@accessoriesplus.com',
+        type: 'Grossiste',
+        category: 'Accessoires',
+        totalOrders: 20,
+        totalValue: 95000,
+        lastOrderDate: '2025-01-13T12:00:00Z',
+        status: 'Actif',
+        city: 'Lille',
+        country: 'France',
+      },
+      {
+        id: 'client_006',
+        name: 'Denim Store',
+        email: 'info@denimstore.com',
+        type: 'Boutique',
+        category: 'Femme',
+        totalOrders: 7,
+        totalValue: 68000,
+        lastOrderDate: '2025-01-16T08:30:00Z',
+        status: 'Actif',
+        city: 'Toulouse',
+        country: 'France',
+      },
     ];
     setClients(mockClients);
     setLoading(false);
@@ -46,40 +227,40 @@ export default function ClientsPage() {
   const clientMetrics = useMemo(
     () => [
       {
-        title: 'Nouveaux clients',
-        value: '12',
-        change: { value: 25, type: 'increase' as const, period: 'ce mois' },
+        title: 'Total clients',
+        value: clients.length,
+        change: { value: 15, type: 'increase' as const, period: 'ce mois' },
         icon: '👥',
         color: 'blue' as const,
-        trend: { value: 25, direction: 'up' as const },
-        description: 'Croissance de la base client',
+        trend: { value: 15, direction: 'up' as const },
+        description: 'Nouveaux clients mode',
       },
       {
-        title: 'Clients actifs',
-        value: clients.length,
-        change: { value: 8.5, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '⭐',
-        color: 'green' as const,
-        trend: { value: 8.5, direction: 'up' as const },
-        description: 'Fidélisation réussie',
-      },
-      {
-        title: 'Taux de rétention',
-        value: '94%',
-        change: { value: 2.1, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '🔄',
+        title: 'Clients VIP',
+        value: clients.filter(c => c.status === 'VIP').length,
+        change: { value: 2, type: 'increase' as const, period: 'ce mois' },
+        icon: '👑',
         color: 'purple' as const,
-        trend: { value: 2.1, direction: 'up' as const },
-        description: 'Excellente rétention',
+        trend: { value: 2, direction: 'up' as const },
+        description: 'Clients haut de gamme',
       },
       {
-        title: 'Satisfaction',
-        value: '4.7/5',
-        change: { value: 0.3, type: 'increase' as const, period: 'vs mois dernier' },
-        icon: '😊',
+        title: 'CA total clients',
+        value: clients.reduce((sum, c) => sum + (c.totalValue || 0), 0),
+        change: { value: 18, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '💰',
+        color: 'green' as const,
+        trend: { value: 18, direction: 'up' as const },
+        description: 'Chiffre d\'affaires total',
+      },
+      {
+        title: 'Commandes moyennes',
+        value: Math.round(clients.reduce((sum, c) => sum + (c.totalOrders || 0), 0) / clients.length),
+        change: { value: 3, type: 'increase' as const, period: 'vs mois dernier' },
+        icon: '📦',
         color: 'orange' as const,
-        trend: { value: 0.3, direction: 'up' as const },
-        description: 'Clients très satisfaits',
+        trend: { value: 3, direction: 'up' as const },
+        description: 'Commandes par client',
       },
     ],
     [clients]
@@ -146,34 +327,46 @@ export default function ClientsPage() {
     []
   );
 
-  return (
-    <PageLayout
-      title="Clients"
-      description="Gérez votre base de clients"
-      stats={{ label: 'client' + (clients.length > 1 ? 's' : ''), value: clients.length }}
-      actions={
+  // Actions de la toolbar
+  const toolbarActions = useMemo(
+    () => (
+      <div className="flex gap-2">
+        <button
+          onClick={clearFilters}
+          className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
+        >
+          Effacer les filtres
+        </button>
+        <button
+          onClick={() => console.log('Export des clients')}
+          className="px-4 py-2 bg-purple-500 text-white text-sm rounded-lg hover:bg-purple-600 transition-colors"
+        >
+          Exporter
+        </button>
         <button className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
           + Nouveau client
         </button>
-      }
+      </div>
+    ),
+    [clearFilters]
+  );
+
+  return (
+    <PageLayout
+      title="Clients Mode"
+      description="Gérez vos clients de prêt-à-porter et leurs commandes"
+      stats={clientMetrics}
+      search={{
+        value: '',
+        onChange: handleSearch,
+        placeholder: 'Rechercher par nom, ville, type...',
+        label: 'Rechercher',
+      }}
+      actions={toolbarActions}
+      views={views}
     >
       {/* Métriques clients */}
-      <div className="mb-6">
-        <MetricsGrid metrics={clientMetrics} columns={4} />
-      </div>
-
-      {/* Barre de recherche */}
-      <div className="mb-6">
-        <div className="bg-white dark:bg-slate-800 rounded-xl border border-slate-200 dark:border-slate-700 p-4">
-          <input
-            data-testid="search-input"
-            type="text"
-            placeholder="Nom, email..."
-            className="w-full px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-            onChange={e => handleSearch(e.target.value)}
-          />
-        </div>
-      </div>
+      <div className="mb-6"></div>
 
       <div className="space-y-4">
         <DataTable

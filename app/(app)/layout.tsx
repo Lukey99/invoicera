@@ -13,7 +13,6 @@ const navigation = [
   { nameKey: 'navigation.invoices', href: '/stripe/invoices', icon: '🧾' },
   { nameKey: 'navigation.deliveries', href: '/deliveries', icon: '🚚' },
   { nameKey: 'navigation.clients', href: '/clients', icon: '👥' },
-  { nameKey: 'navigation.catalog', href: '/catalog', icon: '📦' },
   { nameKey: 'navigation.settings', href: '/settings', icon: '⚙️' },
 ];
 
@@ -114,14 +113,12 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                     : item.href === '/stripe/invoices'
                       ? 'Factures'
                       : item.href === '/deliveries'
-                        ? 'Livraisons'
+                        ? 'Tickets'
                         : item.href === '/clients'
                           ? 'Clients'
-                          : item.href === '/catalog'
-                            ? 'Catalogue'
-                            : item.href === '/settings'
-                              ? 'Paramètres'
-                              : item.nameKey}
+                          : item.href === '/settings'
+                            ? 'Paramètres'
+                            : item.nameKey}
                 </Link>
               );
             })}

@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import InvoicesPage from '../../app/(app)/stripe/invoices/page';
 
 // Mock useDeliveryNotifications
@@ -29,104 +29,33 @@ describe('InvoicesPage', () => {
     render(<InvoicesPage />);
 
     expect(screen.getByText('Factures Stripe')).toBeInTheDocument();
-    expect(screen.getByText('Gérez vos factures et paiements')).toBeInTheDocument();
+    expect(screen.getByText('Gérez vos factures Stripe et créez des tickets de livraison')).toBeInTheDocument();
   });
 
   it('displays metrics grid', () => {
     render(<InvoicesPage />);
 
-    expect(screen.getByText('CA ce mois')).toBeInTheDocument();
+    expect(screen.getByText('CA total')).toBeInTheDocument();
     expect(screen.getByText('Factures impayées')).toBeInTheDocument();
     expect(screen.getByText('Taux de paiement')).toBeInTheDocument();
-    expect(screen.getByText('Montant moyen')).toBeInTheDocument();
+    expect(screen.getByText('Sans livraison')).toBeInTheDocument();
   });
 
-  it('displays search and filter controls', () => {
+  it('displays search input', () => {
     render(<InvoicesPage />);
 
     expect(screen.getByPlaceholderText('Rechercher par numéro, client...')).toBeInTheDocument();
-    expect(screen.getByLabelText('Filtrer par statut')).toBeInTheDocument();
   });
 
-  it('displays invoices table with correct columns', () => {
+  it('displays table headers', () => {
     render(<InvoicesPage />);
 
     expect(screen.getByText('Facture')).toBeInTheDocument();
     expect(screen.getByText('Client')).toBeInTheDocument();
     expect(screen.getByText('Montant')).toBeInTheDocument();
-    expect(screen.getByText('Statut')).toBeInTheDocument();
-    expect(screen.getByText('Actions')).toBeInTheDocument();
-  });
-
-  it('handles search input changes', async () => {
-    render(<InvoicesPage />);
-
-    const searchInput = screen.getByPlaceholderText('Rechercher par numéro, client...');
-    fireEvent.change(searchInput, { target: { value: 'INV-2025-001' } });
-
-    await waitFor(() => {
-      expect(searchInput).toHaveValue('INV-2025-001');
-    });
-  });
-
-  it('handles status filter changes', async () => {
-    render(<InvoicesPage />);
-
-    const statusFilter = screen.getByLabelText('Filtrer par statut');
-    fireEvent.change(statusFilter, { target: { value: 'paid' } });
-
-    // Vérifier que le select a bien la valeur sélectionnée
-    expect(statusFilter).toHaveValue('paid');
-  });
-
-  it('displays data table', () => {
-    render(<InvoicesPage />);
-    expect(screen.getByText('Facture')).toBeInTheDocument();
-    expect(screen.getByText('Client')).toBeInTheDocument();
-    expect(screen.getByText('Montant')).toBeInTheDocument();
-    expect(screen.getByText('Statut')).toBeInTheDocument();
-    expect(screen.getByText('Actions')).toBeInTheDocument();
-  });
-
-  it('displays create delivery button for paid invoices', () => {
-    render(<InvoicesPage />);
-
-    // Vérifier que le bouton "Créer une livraison" est présent pour les factures payées
-    const createButtons = screen.getAllByText('Créer une livraison');
-    expect(createButtons.length).toBeGreaterThan(0);
-  });
-
-  it('handles create delivery button click', async () => {
-    render(<InvoicesPage />);
-
-    const createButton = screen.getAllByText('Créer une livraison')[0];
-    fireEvent.click(createButton);
-
-    // Vérifier que la modal s'ouvre
-    await waitFor(() => {
-      expect(screen.getByRole('dialog', { name: 'Créer une livraison' })).toBeInTheDocument();
-    });
-  });
-
-  it('displays pagination controls', () => {
-    render(<InvoicesPage />);
-
-    // Le composant Pagination ne s'affiche que si totalPages > 1
-    // Dans ce cas, on vérifie juste que les boutons de pagination sont présents
-    expect(screen.getByText('Précédent')).toBeInTheDocument();
-    expect(screen.getByText('Suivant')).toBeInTheDocument();
-  });
-
-  it('handles pagination navigation', async () => {
-    render(<InvoicesPage />);
-
-    const nextButton = screen.getByText('Suivant');
-    fireEvent.click(nextButton);
-
-    // Vérifier que la pagination se met à jour
-    await waitFor(() => {
-      expect(screen.getByText('Précédent')).toBeInTheDocument();
-    });
+    expect(screen.getByText('Créée le')).toBeInTheDocument();
+    expect(screen.getByText('Payée le')).toBeInTheDocument();
+    expect(screen.getByText('Livraison')).toBeInTheDocument();
   });
 
   it('displays invoice data correctly', () => {
@@ -134,32 +63,23 @@ describe('InvoicesPage', () => {
 
     // Vérifier la présence de données de factures
     expect(screen.getByText('INV-2025-001')).toBeInTheDocument();
-    expect(screen.getByText('Acme Corp')).toBeInTheDocument();
-    expect(screen.getAllByText('12.50 €')).toHaveLength(2);
+    expect(screen.getByText('Boutique Mode Paris')).toBeInTheDocument();
+    expect(screen.getByText('1250 €')).toBeInTheDocument();
   });
 
-  it('handles row click navigation', () => {
-    // Mock window.location.href
-    delete (window as any).location;
-    (window as any).location = { href: '' };
-
+  it('displays create delivery buttons for paid invoices', () => {
     render(<InvoicesPage />);
 
-    // Simuler un clic sur une ligne de facture
-    const invoiceRow = screen.getByText('INV-2025-001').closest('tr');
-    expect(invoiceRow).toBeInTheDocument();
-
-    // Vérifier que la ligne a le bon style de clic
-    expect(invoiceRow).toHaveClass('cursor-pointer');
+    // Vérifier que les boutons "Créer" sont présents pour les factures payées
+    const createButtons = screen.getAllByText('Créer');
+    expect(createButtons.length).toBeGreaterThan(0);
   });
 
-  it('shows empty state when no invoices', () => {
-    // Ce test vérifie que le composant gère l'état vide
-    // Dans la réalité, le composant affiche toujours les données mockées
+  it('displays view delivery buttons for invoices with delivery', () => {
     render(<InvoicesPage />);
 
-    // Vérifier que le composant s'affiche correctement même avec des données
-    expect(screen.getByText('Factures Stripe')).toBeInTheDocument();
-    expect(screen.getByText('Gérez vos factures et paiements')).toBeInTheDocument();
+    // Vérifier que les boutons "Voir ticket" sont présents pour les factures avec livraison
+    const viewButtons = screen.getAllByText('Voir ticket');
+    expect(viewButtons.length).toBeGreaterThan(0);
   });
 });

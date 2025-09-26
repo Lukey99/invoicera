@@ -22,12 +22,25 @@ describe('PageLayout', () => {
   });
 
   it('renders stats when provided', () => {
+    const mockStats = [
+      {
+        title: 'Total items',
+        value: 10,
+        change: { value: 5, type: 'increase' as const, period: 'ce mois' },
+        icon: '📊',
+        color: 'blue' as const,
+        trend: { value: 5, direction: 'up' as const },
+        description: "Nombre total d'éléments",
+      },
+    ];
+
     render(
-      <PageLayout title="Test Page" stats={{ label: 'items', value: 10 }}>
+      <PageLayout title="Test Page" stats={mockStats}>
         <div>Test Content</div>
       </PageLayout>
     );
-    expect(screen.getByText('10 items')).toBeInTheDocument();
+    expect(screen.getByText('Total items')).toBeInTheDocument();
+    expect(screen.getByText('10')).toBeInTheDocument();
   });
 
   it('renders search when provided', () => {
