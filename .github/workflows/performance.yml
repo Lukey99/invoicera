@@ -1,0 +1,73 @@
+name: Performance Tests
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  schedule:
+    # Exécuter tous les jours à 2h du matin
+    - cron: '0 2 * * *'
+
+jobs:
+  performance:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci
+    
+    - name: Run performance tests
+      run: |
+        npm run test:performance:components
+        npm run test:performance:pages
+        npm run test:performance:integration
+    
+    - name: Generate performance report
+      run: npm run test:performance:report
+    
+    - name: Upload performance report
+      uses: actions/upload-artifact@v4
+      with:
+        name: performance-report
+        path: __tests__/performance/reports/
+    
+    - name: Comment PR with performance results
+      if: github.event_name == 'pull_request'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const fs = require('fs');
+          const reportPath = '__tests__/performance/reports/performance-report.json';
+          
+          if (fs.existsSync(reportPath)) {
+            const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+            const comment = `## 📊 Performance Test Results
+            
+            **Total Tests:** ${report.summary.totalTests}
+            **Passed:** ${report.summary.totalPassed} ✅
+            **Failed:** ${report.summary.totalFailed} ❌
+            **Duration:** ${report.summary.totalDuration}ms
+            
+            ${report.results.map(r => `
+            ### ${r.suite}
+            - **Status:** ${r.success ? '✅ Passed' : '❌ Failed'}
+            - **Duration:** ${r.duration}ms
+            `).join('')}
+            `;
+            
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+          }

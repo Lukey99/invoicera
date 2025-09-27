@@ -12,6 +12,9 @@
 
 # testing
 /coverage
+/test-results
+/__tests__/performance/reports
+/__tests__/performance/performance-report.json
 
 # next.js
 /.next/
@@ -39,3 +42,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# validation reports
+/validation-report.json

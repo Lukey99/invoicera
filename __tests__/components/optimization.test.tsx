@@ -7,8 +7,17 @@ import ResourcePreloader from '../../app/(app)/components/ResourcePreloader';
 
 // Mock Next.js Image
 jest.mock('next/image', () => {
-  return function MockImage({ src, alt, ...props }: any) {
-    return <img src={src} alt={alt} {...props} />;
+  return function MockImage({ src, alt, priority, blurDataURL, ...props }: any) {
+    // Filtrer les props non-DOM pour éviter les warnings
+    const domProps = { ...props };
+    delete domProps.priority;
+    delete domProps.blurDataURL;
+    delete domProps.placeholder;
+    delete domProps.sizes;
+    delete domProps.quality;
+    delete domProps.onLoad;
+
+    return <img src={src} alt={alt} {...domProps} />;
   };
 });
 

@@ -7,10 +7,22 @@ const createJestConfig = nextJest({
 
 // Add any custom config to be passed to Jest
 const customJestConfig = {
-  setupFilesAfterEnv: ['<rootDir>/jest.setup.js', '<rootDir>/__tests__/setup/supabase-mock.js'],
+  setupFilesAfterEnv: [
+    '<rootDir>/jest.setup.js',
+    // Setup spécial pour les tests de performance
+    '<rootDir>/__tests__/performance/setup-performance.js',
+  ],
   testEnvironment: 'jsdom',
   testTimeout: 10000, // 10 secondes timeout global
-  testPathIgnorePatterns: ['<rootDir>/.next/', '<rootDir>/node_modules/', '<rootDir>/tests/'],
+  testPathIgnorePatterns: [
+    '<rootDir>/.next/',
+    '<rootDir>/node_modules/',
+    '<rootDir>/tests/',
+    '<rootDir>/__tests__/performance/setup-performance.js',
+    '<rootDir>/__tests__/performance/performance.config.js',
+    '<rootDir>/__tests__/performance/performance-test-runner.js',
+    '<rootDir>/__tests__/utils/performance-test-utils.ts',
+  ],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/$1',
   },

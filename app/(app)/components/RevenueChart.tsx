@@ -232,7 +232,11 @@ export default function RevenueChart({ data, className = '' }: RevenueChartProps
             <AreaChart
               data={chartData}
               margin={{ top: 20, right: 40, left: 20, bottom: 20 }}
-              onMouseMove={e => setHoveredPoint(e?.activeTooltipIndex)}
+              onMouseMove={e =>
+                setHoveredPoint(
+                  typeof e?.activeTooltipIndex === 'number' ? e.activeTooltipIndex : null
+                )
+              }
               onMouseLeave={() => setHoveredPoint(null)}
             >
               <defs>

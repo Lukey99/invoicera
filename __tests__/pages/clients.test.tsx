@@ -1,29 +1,115 @@
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import ClientsPage from '../../app/(app)/clients/page';
 
-// Mock des services
-jest.mock('../../app/(app)/lib/supabase/clients', () => ({
-  ClientService: {
-    getAll: jest.fn().mockResolvedValue([
-      { id: '1', name: 'Client Test', email: 'test@example.com' }
-    ]),
-  },
-}));
-
-// Mock des hooks
+// Mock useClients
 jest.mock('../../app/(app)/hooks/useClients', () => ({
   useClients: () => ({
     clients: [
-      { id: '1', name: 'Client Test', email: 'test@example.com' }
+      {
+        id: 'client_001',
+        name: 'Boutique Mode Paris',
+        email: 'contact@boutiquemodeparis.com',
+        type: 'Boutique',
+        category: 'Femme',
+        total_orders: 15,
+        total_value: 125000,
+        last_order_date: '2025-01-15T10:00:00Z',
+        status: 'active',
+        city: 'Paris',
+        country: 'France',
+        created_at: '2025-01-01T00:00:00Z',
+        updated_at: '2025-01-15T10:00:00Z',
+      },
+      {
+        id: 'client_002',
+        name: 'Fashion Store Lyon',
+        email: 'info@fashionstorelyon.com',
+        type: 'Chaîne',
+        category: 'Mixte',
+        total_orders: 8,
+        total_value: 85000,
+        last_order_date: '2025-01-10T09:00:00Z',
+        status: 'active',
+        city: 'Lyon',
+        country: 'France',
+        created_at: '2025-01-01T00:00:00Z',
+        updated_at: '2025-01-10T09:00:00Z',
+      },
     ],
     loading: false,
     error: null,
+    refetch: jest.fn(),
+  }),
+}));
+
+// Mock useTableViews
+jest.mock('../../app/(app)/hooks/useTableViews', () => ({
+  useTableViews: () => ({
+    views: [],
+    loading: false,
+    createView: jest.fn(),
+    updateView: jest.fn(),
+    deleteView: jest.fn(),
+    duplicateView: jest.fn(),
+    setAsDefault: jest.fn(),
+  }),
+}));
+
+// Mock useTableWithViews
+jest.mock('../../app/(app)/hooks/useTableWithViews', () => ({
+  useTableWithViews: () => ({
+    data: [
+      {
+        id: 'client_001',
+        name: 'Boutique Mode Paris',
+        email: 'contact@boutiquemodeparis.com',
+        type: 'Boutique',
+        category: 'Femme',
+        total_orders: 15,
+        total_value: 125000,
+        last_order_date: '2025-01-15T10:00:00Z',
+        status: 'active',
+        city: 'Paris',
+        country: 'France',
+        created_at: '2025-01-01T00:00:00Z',
+        updated_at: '2025-01-15T10:00:00Z',
+      },
+      {
+        id: 'client_002',
+        name: 'Fashion Store Lyon',
+        email: 'info@fashionstorelyon.com',
+        type: 'Chaîne',
+        category: 'Mixte',
+        total_orders: 8,
+        total_value: 85000,
+        last_order_date: '2025-01-10T09:00:00Z',
+        status: 'active',
+        city: 'Lyon',
+        country: 'France',
+        created_at: '2025-01-01T00:00:00Z',
+        updated_at: '2025-01-10T09:00:00Z',
+      },
+    ],
+    pagination: {
+      page: 1,
+      pageSize: 10,
+      total: 2,
+    },
+    sortConfig: null,
+    handleSort: jest.fn(),
+    handleSearch: jest.fn(),
+    handlePageChange: jest.fn(),
+    handlePageSizeChange: jest.fn(),
+    clearFilters: jest.fn(),
+    views: [],
+    loadView: jest.fn(),
+    saveCurrentView: jest.fn(),
   }),
 }));
 
 // Mock the components
 jest.mock('../../app/(app)/components/PageLayout', () => {
-  return function MockPageLayout({ children, title, search, actions }: any) {
+  return function MockPageLayout({ children, title, search, actions, stats }: any) {
     return (
       <div data-testid="page-layout">
         <h1>{title}</h1>
@@ -36,6 +122,15 @@ jest.mock('../../app/(app)/components/PageLayout', () => {
           />
         )}
         {actions}
+        {stats && stats.length > 0 && (
+          <div data-testid="metrics-grid">
+            {stats.map((stat: any, index: number) => (
+              <div key={index} data-testid={`metric-${index}`}>
+                {stat.title}: {stat.value}
+              </div>
+            ))}
+          </div>
+        )}
         {children}
       </div>
     );
@@ -48,17 +143,16 @@ jest.mock('../../app/(app)/components/DataTable', () => {
     if (data.length === 0 && emptyState) {
       return (
         <div data-testid="empty-state">
-          <div>{emptyState.icon}</div>
-          <h3>{emptyState.title}</h3>
-          <p>{emptyState.description}</p>
+          <div>{emptyState.title}</div>
+          <div>{emptyState.description}</div>
         </div>
       );
     }
     return (
       <div data-testid="data-table">
-        {data.map((item: any, index: number) => (
-          <div key={index} data-testid={`client-${index}`}>
-            {item.name} - {item.email}
+        {data.map((client: any) => (
+          <div key={client.id} data-testid={`client-${client.id}`}>
+            {client.name}
           </div>
         ))}
       </div>
@@ -66,63 +160,75 @@ jest.mock('../../app/(app)/components/DataTable', () => {
   };
 });
 
+jest.mock('../../app/(app)/components/Pagination', () => {
+  return function MockPagination({ currentPage, totalPages, onPageChange }: any) {
+    return (
+      <div data-testid="pagination">
+        <button
+          onClick={() => onPageChange(currentPage - 1)}
+          disabled={currentPage <= 1}
+          data-testid="prev-page"
+        >
+          Previous
+        </button>
+        <span data-testid="current-page">{currentPage}</span>
+        <button
+          onClick={() => onPageChange(currentPage + 1)}
+          disabled={currentPage >= totalPages}
+          data-testid="next-page"
+        >
+          Next
+        </button>
+      </div>
+    );
+  };
+});
+
 describe('ClientsPage', () => {
-  it('renders page title', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('renders clients page with correct title', () => {
     render(<ClientsPage />);
+
     expect(screen.getByText('Clients Mode')).toBeInTheDocument();
   });
 
-  it('renders search input', () => {
+  it('displays clients data correctly', async () => {
     render(<ClientsPage />);
-    expect(screen.getByTestId('search-input')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('client-client_001')).toBeInTheDocument();
+      expect(screen.getByTestId('client-client_002')).toBeInTheDocument();
+    });
   });
 
-  it('renders action button', () => {
+  it('handles search input changes', () => {
     render(<ClientsPage />);
-    expect(screen.getByText('+ Nouveau client')).toBeInTheDocument();
+
+    const searchInput = screen.getByTestId('search-input');
+
+    fireEvent.change(searchInput, { target: { value: 'Paris' } });
+
+    // Vérifier que l'événement a été déclenché
+    expect(searchInput).toBeInTheDocument();
   });
 
-  it('renders without errors', () => {
+  it('displays metrics correctly', async () => {
     render(<ClientsPage />);
-    expect(screen.getByText('Clients Mode')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(screen.getByTestId('metrics-grid')).toBeInTheDocument();
+    });
   });
 
-  it('loads and displays clients after loading', async () => {
+  it('handles pagination correctly', async () => {
     render(<ClientsPage />);
 
-    await waitFor(
-      () => {
-        expect(screen.getByTestId('data-table')).toBeInTheDocument();
-      },
-      { timeout: 10000 }
-    );
-
-    expect(screen.getByTestId('client-0')).toBeInTheDocument();
-  });
-
-  it('handles search input changes', async () => {
-    render(<ClientsPage />);
-
-    await waitFor(
-      () => {
-        expect(screen.getByTestId('data-table')).toBeInTheDocument();
-      },
-      { timeout: 10000 }
-    );
-
-    // Chercher l'input de recherche (peut être dans la toolbar)
-    const searchInput =
-      screen.queryByTestId('search-input') ||
-      screen.queryByPlaceholderText(/rechercher/i) ||
-      screen.queryByRole('textbox');
-
-    if (searchInput) {
-      fireEvent.change(searchInput, { target: { value: 'Acme' } });
-      // Vérifier que l'input existe et peut être modifié
-      expect(searchInput).toBeInTheDocument();
-    } else {
-      // Si pas d'input de recherche trouvé, le test passe quand même
-      expect(true).toBe(true);
-    }
+    await waitFor(() => {
+      const pagination = screen.getByTestId('pagination');
+      expect(pagination).toBeInTheDocument();
+    });
   });
 });

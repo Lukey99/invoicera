@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor, renderHook } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, renderHook, act } from '@testing-library/react';
 import {
   OptimizedImage,
   OptimizedIcon,
@@ -10,8 +10,17 @@ import { useServiceWorker } from '../../app/(app)/hooks/useServiceWorker';
 
 // Mock Next.js Image
 jest.mock('next/image', () => {
-  return function MockImage({ src, alt, ...props }: any) {
-    return <img src={src} alt={alt} {...props} />;
+  return function MockImage({ src, alt, priority, blurDataURL, ...props }: any) {
+    // Filtrer les props non-DOM pour éviter les warnings
+    const domProps = { ...props };
+    delete domProps.priority;
+    delete domProps.blurDataURL;
+    delete domProps.placeholder;
+    delete domProps.sizes;
+    delete domProps.quality;
+    delete domProps.onLoad;
+
+    return <img src={src} alt={alt} {...domProps} />;
   };
 });
 
@@ -87,8 +96,13 @@ describe('Optimization Integration', () => {
     expect(document.querySelector('.overflow-auto')).toBeInTheDocument(); // VirtualList
   });
 
-  it('handles service worker integration', () => {
+  it('handles service worker integration', async () => {
     const { result } = renderHook(() => useServiceWorker());
+
+    // Attendre que le Service Worker soit initialisé
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 100));
+    });
 
     expect(result.current.isSupported).toBe(true);
     expect(typeof result.current.updateServiceWorker).toBe('function');

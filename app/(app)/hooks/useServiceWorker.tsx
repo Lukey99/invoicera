@@ -28,10 +28,9 @@ export function useServiceWorker() {
     setState(prev => ({ ...prev, isSupported: true }));
 
     // Enregistrer le Service Worker
-    navigator.serviceWorker
-      .register('/sw.js')
-      .then(registration => {
-        console.log('Service Worker registered:', registration);
+    const registerSW = async () => {
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js');
 
         setState(prev => ({
           ...prev,
@@ -50,21 +49,23 @@ export function useServiceWorker() {
                   setState(prev => ({ ...prev, isUpdated: true }));
                 } else {
                   // Première installation
-                  console.log('Service Worker installed for the first time');
+                  // Service Worker installé pour la première fois
                 }
               }
             });
           }
         });
-      })
-      .catch(error => {
+      } catch (error) {
         console.error('Service Worker registration failed:', error);
         setState(prev => ({
           ...prev,
-          error: error.message,
+          error: error instanceof Error ? error.message : 'Unknown error',
           isInstalled: false,
         }));
-      });
+      }
+    };
+
+    registerSW();
 
     // Écouter les changements d'état
     navigator.serviceWorker.addEventListener('controllerchange', () => {

@@ -33,7 +33,8 @@ export function useSupabase() {
           setTimeout(() => reject(new Error('Timeout de connexion')), 5000)
         );
 
-        const { data, error } = await Promise.race([connectionPromise, timeoutPromise]);
+        const result = (await Promise.race([connectionPromise, timeoutPromise])) as any;
+        const { data, error } = result;
 
         if (error) {
           // Si cette requête échoue, on teste avec une autre table
