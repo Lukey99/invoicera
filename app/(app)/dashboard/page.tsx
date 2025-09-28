@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo } from 'react';
 import PageLayout from '../components/PageLayout';
 import RevenueChart from '../components/RevenueChart';
 import QuickActions from '../components/QuickActions';
+import QuickActionsSections from '../components/QuickActionsSections';
 import { useInvoices } from '../hooks/useInvoices';
 import { useDeliveries } from '../hooks/useDeliveries';
 import { useClients } from '../hooks/useClients';
@@ -11,8 +12,14 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
 
   // Hooks pour les données Supabase
-  const { invoices, loading: invoicesLoading } = useInvoices();
-  const { deliveries, loading: deliveriesLoading } = useDeliveries();
+  const { 
+    invoices, 
+    loading: invoicesLoading, 
+    getLargestPendingInvoices, 
+    getInvoicesDueSoon, 
+    getRecentlyPaidInvoices 
+  } = useInvoices();
+
   const { clients, loading: clientsLoading } = useClients();
 
   useEffect(() => {
@@ -41,10 +48,10 @@ export default function DashboardPage() {
     return Math.round((paidInvoices / invoices.length) * 100);
   }, [invoices, paidInvoices]);
 
-  const inTransitDeliveries = useMemo(() => {
-    if (!deliveries || deliveries.length === 0) return 0;
-    return deliveries.filter(d => d.status === 'in_transit').length;
-  }, [deliveries]);
+  const pendingInvoices = useMemo(() => {
+    if (!invoices || invoices.length === 0) return 0;
+    return invoices.filter(inv => inv.status === 'open').length;
+  }, [invoices]);
 
   const totalClients = useMemo(() => {
     return clients ? clients.length : 0;
@@ -78,10 +85,10 @@ export default function DashboardPage() {
         trend: { value: 2.1, direction: 'up' as const },
       },
       {
-        title: 'Livraisons en cours',
-        value: inTransitDeliveries.toString(),
-        description: 'Tickets actifs',
-        icon: '🚚',
+        title: 'Factures en attente',
+        value: pendingInvoices.toString(),
+        description: 'En attente de paiement',
+        icon: '⏳',
         bgClass:
           'bg-gradient-to-br from-orange-50 to-red-100 dark:from-orange-900/20 dark:to-red-800/20',
         borderClass: 'border-orange-200/50 dark:border-orange-700/50',
@@ -102,7 +109,7 @@ export default function DashboardPage() {
         trend: { value: 8, direction: 'up' as const },
       },
     ],
-    [totalRevenue, paymentRate, paidInvoices, invoices, inTransitDeliveries, totalClients]
+    [totalRevenue, paymentRate, paidInvoices, invoices, pendingInvoices, totalClients]
   );
 
   if (loading) {
@@ -167,94 +174,14 @@ export default function DashboardPage() {
             <RevenueChart data={revenueData} className="w-full" />
           </div>
 
-          {/* Actions rapides */}
+          {/* Nouvelles sections d'actions rapides */}
           <div className="xl:col-span-1">
-            <QuickActions className="h-full" />
+            <QuickActionsSections />
           </div>
         </div>
       </section>
 
-      {/* Section des livraisons récentes */}
-      <section className="mb-8">
-        <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-xl flex items-center justify-center text-white text-lg">
-                🚚
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Livraisons récentes
-                </h3>
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Dernières activités de livraison
-                </p>
-              </div>
-            </div>
-            <a
-              href="/deliveries"
-              className="px-4 py-2 bg-blue-500 text-white text-sm font-medium rounded-lg hover:bg-blue-600 transition-colors"
-            >
-              Voir toutes
-            </a>
-          </div>
-
-          {deliveries && deliveries.length > 0 ? (
-            <div className="space-y-3">
-              {deliveries.slice(0, 5).map(delivery => (
-                <div
-                  key={delivery.id}
-                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
-                      {delivery.reference?.charAt(delivery.reference.length - 1) || 'N/A'}
-                    </div>
-                    <div>
-                      <p className="font-medium text-slate-900 dark:text-white">
-                        {delivery.reference || 'N/A'}
-                      </p>
-                      <p className="text-sm text-slate-600 dark:text-slate-400">
-                        {delivery.collection || 'N/A'} • {delivery.supplier || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        delivery.status === 'delivered'
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                          : delivery.status === 'in_transit'
-                            ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
-                            : delivery.status === 'late'
-                              ? 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
-                              : 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                      }`}
-                    >
-                      {delivery.status === 'delivered' && '✅ Livré'}
-                      {delivery.status === 'in_transit' && '🚚 En cours'}
-                      {delivery.status === 'late' && '⚠️ En retard'}
-                      {delivery.status === 'pending' && '⏳ En attente'}
-                    </span>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {delivery.updated_at
-                        ? new Date(delivery.updated_at).toLocaleDateString('fr-FR')
-                        : 'N/A'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="text-4xl mb-3 opacity-50">📦</div>
-              <p className="text-slate-600 dark:text-slate-400">Aucune livraison trouvée</p>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Section des factures récentes */}
+      {/* Section des factures importantes */}
       <section className="mb-8">
         <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700">
           <div className="flex items-center justify-between mb-6">
@@ -264,10 +191,10 @@ export default function DashboardPage() {
               </div>
               <div>
                 <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                  Factures récentes
+                  Factures importantes
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Dernières factures créées
+                  Suivi des factures critiques et récentes
                 </p>
               </div>
             </div>
@@ -279,62 +206,189 @@ export default function DashboardPage() {
             </a>
           </div>
 
-          {invoices && invoices.length > 0 ? (
-            <div className="space-y-3">
-              {invoices.slice(0, 5).map(invoice => (
-                <div
-                  key={invoice.id}
-                  className="flex items-center justify-between p-4 bg-slate-50 dark:bg-slate-700/50 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg flex items-center justify-center text-white text-sm font-bold">
-                      {invoice.number?.charAt(invoice.number.length - 1) || 'N/A'}
-                    </div>
-                    <div>
-                      <p className="font-medium text-slate-900 dark:text-white">
-                        {invoice.number || 'N/A'}
-                      </p>
-                      <p className="text-sm text-slate-600 dark:text-slate-400">
-                        {invoice.customer || 'N/A'}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-medium text-slate-900 dark:text-white">
-                      {(invoice.total / 100).toLocaleString('fr-FR', {
-                        style: 'currency',
-                        currency: invoice.currency,
-                      })}
-                    </p>
-                    <span
-                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        invoice.status === 'paid'
-                          ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200'
-                          : invoice.status === 'open'
-                            ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200'
-                            : 'bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200'
-                      }`}
-                    >
-                      {invoice.status === 'paid' && '✅ Payée'}
-                      {invoice.status === 'open' && '⏳ Ouverte'}
-                      {invoice.status === 'void' && '❌ Annulée'}
-                      {invoice.status === 'uncollectible' && '⚠️ Irrécupérable'}
-                    </span>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                      {invoice.created_at
-                        ? new Date(invoice.created_at).toLocaleDateString('fr-FR')
-                        : 'N/A'}
-                    </p>
-                  </div>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Partie gauche : Dernières factures payées */}
+            <div className="bg-slate-100/80 dark:bg-slate-700/50 rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                  ✅
                 </div>
-              ))}
+                <div>
+                  <h4 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Dernières factures payées
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                    Succès récents de paiement
+                  </p>
+                </div>
+              </div>
+              
+
+              {invoices && invoices.length > 0 ? (
+                <div className="space-y-3">
+                  {/* Dernières factures payées */}
+                  {invoices.filter(inv => inv.status === 'paid' && inv.paid_at).sort((a, b) => new Date(b.paid_at!).getTime() - new Date(a.paid_at!).getTime()).slice(0, 5).map(invoice => (
+                    <div
+                      key={invoice.id}
+                      className="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800 hover:bg-green-100 dark:hover:bg-green-900/30 transition-colors cursor-pointer"
+                      onClick={() => window.location.href = `/stripe/invoices/${invoice.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                          💰
+                        </div>
+                        <div>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {invoice.number || 'N/A'}
+                          </p>
+                          <p className="text-sm text-green-600 dark:text-green-400">
+                            {invoice.customer || 'N/A'}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Payée le {invoice.paid_at ? new Date(invoice.paid_at).toLocaleDateString('fr-FR') : 'N/A'}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-slate-900 dark:text-white">
+                          {(invoice.total / 100).toLocaleString('fr-FR', { style: 'currency', currency: invoice.currency })}
+                        </p>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
+                          Payée
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+
+                  {invoices.filter(inv => inv.status === 'paid' && inv.paid_at).length === 0 && (
+                    <div className="text-center py-6">
+                      <div className="text-3xl mb-2 opacity-50">📄</div>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">
+                        Aucune facture payée
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <div className="text-3xl mb-2 opacity-50">📄</div>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm">
+                    Aucune facture trouvée
+                  </p>
+                </div>
+              )}
             </div>
-          ) : (
-            <div className="text-center py-8">
-              <div className="text-4xl mb-3 opacity-50">📄</div>
-              <p className="text-slate-600 dark:text-slate-400">Aucune facture trouvée</p>
+
+            {/* Partie droite : Factures en attente importantes */}
+            <div className="bg-slate-100/80 dark:bg-slate-700/50 rounded-lg p-6">
+              <div className="flex items-center gap-3 mb-6">
+                <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                  ⚠️
+                </div>
+                <div>
+                  <h4 className="text-lg font-semibold text-slate-900 dark:text-white">
+                    Factures en attente
+                  </h4>
+                  <p className="text-sm text-slate-600 dark:text-slate-400">
+                    Montants importants à récupérer
+                  </p>
+                </div>
+              </div>
+              
+
+              {invoices && invoices.length > 0 ? (
+                <div className="space-y-3">
+                  {/* Plus grosses factures en attente */}
+                  {invoices.filter(inv => inv.status === 'open').sort((a, b) => b.total - a.total).slice(0, 3).map(invoice => (
+                    <div
+                      key={invoice.id}
+                      className="flex items-center justify-between p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-200 dark:border-red-800 hover:bg-red-100 dark:hover:bg-red-900/30 transition-colors cursor-pointer"
+                      onClick={() => window.location.href = `/stripe/invoices/${invoice.id}`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 bg-red-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                          💰
+                        </div>
+                        <div>
+                          <p className="font-medium text-slate-900 dark:text-white">
+                            {invoice.number || 'N/A'}
+                          </p>
+                          <p className="text-sm text-red-600 dark:text-red-400">
+                            {invoice.customer || 'N/A'}
+                          </p>
+                          <p className="text-xs text-slate-500 dark:text-slate-400">
+                            Créée le {new Date(invoice.created_at).toLocaleDateString('fr-FR')}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-slate-900 dark:text-white">
+                          {(invoice.total / 100).toLocaleString('fr-FR', { style: 'currency', currency: invoice.currency })}
+                        </p>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200">
+                          En attente
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+
+                  {/* Factures bientôt à échéance */}
+                  {getInvoicesDueSoon(2).map(invoice => {
+                    const daysSinceCreated = Math.floor((new Date().getTime() - new Date(invoice.created_at).getTime()) / (1000 * 60 * 60 * 24));
+                    
+                    return (
+                      <div
+                        key={invoice.id}
+                        className="flex items-center justify-between p-4 bg-orange-50 dark:bg-orange-900/20 rounded-lg border border-orange-200 dark:border-orange-800 hover:bg-orange-100 dark:hover:bg-orange-900/30 transition-colors cursor-pointer"
+                        onClick={() => window.location.href = `/stripe/invoices/${invoice.id}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center text-white text-sm font-bold">
+                            ⏰
+                          </div>
+                          <div>
+                            <p className="font-medium text-slate-900 dark:text-white">
+                              {invoice.number || 'N/A'}
+                            </p>
+                            <p className="text-sm text-orange-600 dark:text-orange-400">
+                              {invoice.customer || 'N/A'}
+                            </p>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                              Créée il y a {daysSinceCreated} jour{daysSinceCreated > 1 ? 's' : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-bold text-slate-900 dark:text-white">
+                            {(invoice.total / 100).toLocaleString('fr-FR', { style: 'currency', currency: invoice.currency })}
+                          </p>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
+                            Bientôt due
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+
+                  {getLargestPendingInvoices(3).length === 0 && getInvoicesDueSoon(2).length === 0 && (
+                    <div className="text-center py-6">
+                      <div className="text-3xl mb-2 opacity-50">✅</div>
+                      <p className="text-slate-600 dark:text-slate-400 text-sm">
+                        Aucune facture en attente
+                      </p>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="text-center py-6">
+                  <div className="text-3xl mb-2 opacity-50">📄</div>
+                  <p className="text-slate-600 dark:text-slate-400 text-sm">
+                    Aucune facture trouvée
+                  </p>
+                </div>
+              )}
             </div>
-          )}
+          </div>
         </div>
       </section>
     </PageLayout>

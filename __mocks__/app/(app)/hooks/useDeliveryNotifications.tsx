@@ -1,15 +1,12 @@
-export default function useDeliveryNotifications() {
+// Mock pour useDeliveryNotifications
+export const useDeliveryNotifications = () => {
   return {
-    deliveries: [],
-    notifications: {
-      pendingCount: 0,
-      inTransitCount: 0,
-      urgentCount: 0,
-      totalCount: 0,
-      notifications: [],
-    },
+    notifications: [],
     loading: false,
-    updateDeliveryStatus: jest.fn(),
-    createDelivery: jest.fn(),
+    error: null,
+    fetchNotifications: jest.fn(),
+    markAsRead: jest.fn(),
+    markAllAsRead: jest.fn(),
+    deleteNotification: jest.fn()
   };
-}
+};
