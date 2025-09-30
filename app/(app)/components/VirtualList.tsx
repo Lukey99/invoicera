@@ -1,5 +1,4 @@
-'use client';
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { memo, useMemo, useRef, useEffect, useState, useCallback } from 'react';
 
 interface VirtualListProps<T> {
   items: T[];
@@ -10,46 +9,49 @@ interface VirtualListProps<T> {
   className?: string;
 }
 
-export default function VirtualList<T>({
+const VirtualList = memo(<T,>({
   items,
   itemHeight,
   containerHeight,
   renderItem,
   overscan = 5,
-  className = '',
-}: VirtualListProps<T>) {
+  className = ''
+}: VirtualListProps<T>) => {
   const [scrollTop, setScrollTop] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Calculer les éléments visibles
   const visibleRange = useMemo(() => {
-    const startIndex = Math.floor(scrollTop / itemHeight);
+    const startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
     const endIndex = Math.min(
-      startIndex + Math.ceil(containerHeight / itemHeight) + overscan,
-      items.length - 1
+      items.length - 1,
+      Math.ceil((scrollTop + containerHeight) / itemHeight) + overscan
     );
-
-    return {
-      start: Math.max(0, startIndex - overscan),
-      end: endIndex,
-    };
+    
+    return { startIndex, endIndex };
   }, [scrollTop, itemHeight, containerHeight, items.length, overscan]);
 
-  // Éléments visibles
   const visibleItems = useMemo(() => {
-    return items.slice(visibleRange.start, visibleRange.end + 1);
+    return items.slice(visibleRange.startIndex, visibleRange.endIndex + 1);
   }, [items, visibleRange]);
 
-  // Gestion du scroll
+  const totalHeight = items.length * itemHeight;
+  const offsetY = visibleRange.startIndex * itemHeight;
+
   const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     setScrollTop(e.currentTarget.scrollTop);
   }, []);
 
-  // Calculer la hauteur totale
-  const totalHeight = items.length * itemHeight;
-
-  // Calculer l'offset de translation
-  const offsetY = visibleRange.start * itemHeight;
+  useEffect(() => {
+    const container = containerRef.current;
+    if (container) {
+      const handleScrollEvent = () => {
+        setScrollTop(container.scrollTop);
+      };
+      
+      container.addEventListener('scroll', handleScrollEvent);
+      return () => container.removeEventListener('scroll', handleScrollEvent);
+    }
+  }, []);
 
   return (
     <div
@@ -68,13 +70,23 @@ export default function VirtualList<T>({
             right: 0,
           }}
         >
-          {visibleItems.map((item, index) => (
-            <div key={visibleRange.start + index} style={{ height: itemHeight }}>
-              {renderItem(item, visibleRange.start + index)}
-            </div>
-          ))}
+          {visibleItems.map((item, index) => {
+            const actualIndex = visibleRange.startIndex + index;
+            return (
+              <div
+                key={actualIndex}
+                style={{ height: itemHeight }}
+              >
+                {renderItem(item, actualIndex)}
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
   );
-}
+});
+
+VirtualList.displayName = 'VirtualList';
+
+export default VirtualList;

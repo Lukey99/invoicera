@@ -1,5 +1,6 @@
 'use client';
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
 import PageLayout from '../../components/PageLayout';
 import StatusPill from '../../components/StatusPill';
 import DataTable from '../../components/DataTable';
@@ -12,9 +13,10 @@ import { useTableViews } from '../../hooks/useTableViews';
 import { TableViewConfig } from '../../components/types/tableView';
 import { Invoice } from '../../lib/supabase/invoices';
 
-export default function InvoicesPage() {
+function InvoicesPageContent() {
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const searchParams = useSearchParams();
 
   // Hook pour les factures Supabase
   const {
@@ -170,6 +172,16 @@ export default function InvoicesPage() {
   ];
 
   // Les données viennent maintenant de Supabase via le hook useInvoices
+
+  // Appliquer le filtre de retard depuis l'URL
+  useEffect(() => {
+    const filter = searchParams.get('filter');
+    if (filter === 'overdue') {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      handleFilter('createdAt', thirtyDaysAgo.toISOString(), 'lt');
+    }
+  }, [searchParams, handleFilter]);
 
   // Gestion des filtres
   const handleStatusFilter = (status: string) => {
@@ -381,6 +393,24 @@ export default function InvoicesPage() {
           { value: 'uncollectible', label: 'Impayables' },
         ],
       },
+      {
+        label: 'Type',
+        value: '',
+        onChange: (value: string) => {
+          if (value === 'overdue') {
+            // Filtrer les factures en retard (plus de 30 jours)
+            const thirtyDaysAgo = new Date();
+            thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+            handleFilter('createdAt', thirtyDaysAgo.toISOString(), 'lt');
+          } else {
+            handleFilter('createdAt', '', 'lt');
+          }
+        },
+        options: [
+          { value: '', label: 'Toutes les factures' },
+          { value: 'overdue', label: 'En retard (>30 jours)' },
+        ],
+      },
     ],
     [handleFilter]
   );
@@ -499,5 +529,17 @@ export default function InvoicesPage() {
         invoiceData={selectedInvoice || undefined}
       />
     </PageLayout>
+  );
+}
+
+export default function InvoicesPage() {
+  return (
+    <Suspense fallback={
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      </div>
+    }>
+      <InvoicesPageContent />
+    </Suspense>
   );
 }

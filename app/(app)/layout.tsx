@@ -151,7 +151,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       </main>
 
       {/* Performance Monitor - seulement en développement */}
-      <PerformanceMonitor />
+        <PerformanceMonitor componentName="RootLayout" />
     </div>
   );
 }

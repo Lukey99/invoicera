@@ -1,90 +1,115 @@
-'use client';
-import React, { useEffect } from 'react';
+import React, { memo, useEffect, useState } from 'react';
+import { useResourcePreloader } from '../hooks/useResourcePreloader';
+import LoadingSpinner from './LoadingSpinner';
 
 interface ResourcePreloaderProps {
   resources: Array<{
-    href: string;
-    as: 'script' | 'style' | 'image' | 'font' | 'fetch';
-    type?: string;
-    crossOrigin?: 'anonymous' | 'use-credentials';
+    type: 'image' | 'script' | 'data';
+    src: string;
+    priority?: 'high' | 'low';
+    fetcher?: () => Promise<any>;
   }>;
-  priority?: 'high' | 'low';
+  onComplete?: () => void;
+  onError?: (error: string, resource: string) => void;
+  showProgress?: boolean;
+  className?: string;
 }
 
-export default function ResourcePreloader({ resources, priority = 'low' }: ResourcePreloaderProps) {
+const ResourcePreloader = memo<ResourcePreloaderProps>(({
+  resources,
+  onComplete,
+  onError,
+  showProgress = true,
+  className = ''
+}) => {
+  const { preloadImage, preloadScript, preloadData, preloadedResources } = useResourcePreloader();
+  const [progress, setProgress] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+
   useEffect(() => {
-    const preloadResources = () => {
-      resources.forEach(({ href, as, type, crossOrigin }) => {
-        // Vérifier si la ressource n'est pas déjà préchargée
-        const existingLink = document.querySelector(`link[href="${href}"]`);
-        if (existingLink) return;
-
-        const link = document.createElement('link');
-        link.rel = 'preload';
-        link.href = href;
-        link.as = as;
-
-        if (type) link.type = type;
-        if (crossOrigin) link.crossOrigin = crossOrigin;
-
-        // Ajouter la priorité
-        if (priority === 'high') {
-          link.setAttribute('fetchpriority', 'high');
+    const preloadAllResources = async () => {
+      const promises = resources.map(async (resource) => {
+        try {
+          switch (resource.type) {
+            case 'image':
+              await preloadImage(resource.src, { priority: resource.priority });
+              break;
+            case 'script':
+              await preloadScript(resource.src, { priority: resource.priority });
+              break;
+            case 'data':
+              if (resource.fetcher) {
+                await preloadData(resource.src, resource.fetcher, { priority: resource.priority });
+              }
+              break;
+          }
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+          setErrors(prev => [...prev, `${resource.src}: ${errorMessage}`]);
+          onError?.(errorMessage, resource.src);
         }
-
-        document.head.appendChild(link);
       });
+
+      await Promise.allSettled(promises);
+      setIsComplete(true);
+      onComplete?.();
     };
 
-    // Précharger immédiatement si priorité haute
-    if (priority === 'high') {
-      preloadResources();
-    } else {
-      // Attendre que la page soit chargée pour les ressources de priorité basse
-      if (document.readyState === 'complete') {
-        preloadResources();
-      } else {
-        window.addEventListener('load', preloadResources);
-        return () => window.removeEventListener('load', preloadResources);
-      }
+    preloadAllResources();
+  }, [resources, preloadImage, preloadScript, preloadData, onComplete, onError]);
+
+  useEffect(() => {
+    if (preloadedResources.length > 0) {
+      const loadedCount = preloadedResources.filter(([, result]) => result.loaded).length;
+      const newProgress = (loadedCount / resources.length) * 100;
+      setProgress(newProgress);
     }
-  }, [resources, priority]);
+  }, [preloadedResources, resources.length]);
 
-  return null;
-}
+  if (!showProgress) {
+    return null;
+  }
 
-// Hook pour précharger des ressources dynamiquement
-export function useResourcePreloader() {
-  const preloadResource = React.useCallback(
-    (
-      href: string,
-      as: 'script' | 'style' | 'image' | 'font' | 'fetch',
-      options?: { type?: string; crossOrigin?: 'anonymous' | 'use-credentials' }
-    ) => {
-      const link = document.createElement('link');
-      link.rel = 'preload';
-      link.href = href;
-      link.as = as;
-
-      if (options?.type) link.type = options.type;
-      if (options?.crossOrigin) link.crossOrigin = options.crossOrigin;
-
-      document.head.appendChild(link);
-    },
-    []
+  return (
+    <div className={`fixed inset-0 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm z-50 flex items-center justify-center ${className}`}>
+      <div className="text-center">
+        <LoadingSpinner size="lg" text="Chargement des ressources..." />
+        
+        <div className="mt-4 w-64 bg-slate-200 dark:bg-slate-700 rounded-full h-2">
+          <div
+            className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+            style={{ width: `${progress}%` }}
+          />
+        </div>
+        
+        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          {Math.round(progress)}% chargé
+        </p>
+        
+        {errors.length > 0 && (
+          <div className="mt-4 text-left">
+            <p className="text-sm font-medium text-red-600 dark:text-red-400 mb-2">
+              Erreurs de chargement:
+            </p>
+            <ul className="text-xs text-red-500 dark:text-red-400 space-y-1">
+              {errors.map((error, index) => (
+                <li key={index}>• {error}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        
+        {isComplete && (
+          <p className="mt-4 text-sm text-green-600 dark:text-green-400">
+            ✓ Chargement terminé
+          </p>
+        )}
+      </div>
+    </div>
   );
+});
 
-  const preloadImage = React.useCallback((src: string) => {
-    const img = new Image();
-    img.src = src;
-  }, []);
+ResourcePreloader.displayName = 'ResourcePreloader';
 
-  const preloadScript = React.useCallback((src: string) => {
-    const script = document.createElement('script');
-    script.src = src;
-    script.async = true;
-    document.head.appendChild(script);
-  }, []);
-
-  return { preloadResource, preloadImage, preloadScript };
-}
+export default ResourcePreloader;

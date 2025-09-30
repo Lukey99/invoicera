@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { InvoiceService, Invoice } from '../lib/supabase/invoices';
 
 export function useInvoices() {
@@ -236,35 +236,39 @@ export function useInvoices() {
     }
   };
 
-  const getInvoicesWithoutDelivery = () => {
+  // ✅ MEILLEURE PRATIQUE: useCallback pour éviter les re-créations de fonctions
+  const getInvoicesWithoutDelivery = useCallback(() => {
     return invoices.filter(invoice => invoice.status === 'paid' && !invoice.delivery_id);
-  };
+  }, [invoices]);
 
   // Récupérer les plus grosses factures en attente de paiement
-  const getLargestPendingInvoices = (limit: number = 5) => {
+  const getLargestPendingInvoices = useCallback((limit: number = 5) => {
     return invoices
       .filter(invoice => invoice.status === 'open')
       .sort((a, b) => b.total - a.total)
       .slice(0, limit);
-  };
+  }, [invoices]);
 
   // Récupérer les factures bientôt à échéance (créées il y a plus de 20 jours)
-  const getInvoicesDueSoon = (limit: number = 5) => {
+  const getInvoicesDueSoon = useCallback((limit: number = 5) => {
     const twentyDaysAgo = new Date();
     twentyDaysAgo.setDate(twentyDaysAgo.getDate() - 20);
     
     return invoices
       .filter(invoice => {
-        if (invoice.status !== 'open') return false;
+        if (invoice.status !== 'open' || !invoice.created_at) return false;
         // Factures créées il y a plus de 20 jours (considérées comme bientôt à échéance)
         return new Date(invoice.created_at) < twentyDaysAgo;
       })
-      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())
+      .sort((a, b) => {
+        if (!a.created_at || !b.created_at) return 0;
+        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+      })
       .slice(0, limit);
-  };
+  }, [invoices]);
 
   // Récupérer les factures récemment payées
-  const getRecentlyPaidInvoices = (limit: number = 5) => {
+  const getRecentlyPaidInvoices = useCallback((limit: number = 5) => {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
     
@@ -280,7 +284,7 @@ export function useInvoices() {
         return paidAtB.getTime() - paidAtA.getTime();
       })
       .slice(0, limit);
-  };
+  }, [invoices]);
 
   const refetch = () => {
     fetchInvoices();
