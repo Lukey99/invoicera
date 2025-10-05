@@ -1,10 +1,28 @@
 'use client';
-import { useState } from 'react';
+import { useState, memo, useCallback } from 'react';
 import PageLayout from '../components/PageLayout';
 import { ProfileModal, StripeModal, WorkspaceModal, AppearanceModal } from '../components';
+import { usePageOptimization } from '../hooks/usePageOptimization';
 import type { ProfileData, StripeData, WorkspaceData, AppearanceData } from '../components';
 
-export default function SettingsPage() {
+const SettingsPage = memo(() => {
+  // Hook d'optimisation de page
+  const {
+    isLoading: pageLoading,
+    error: pageError,
+    hasError,
+    retry,
+    trackUserAction,
+    trackPageView,
+    performanceMetrics,
+  } = usePageOptimization({
+    pageName: 'settings',
+    enableAnalytics: true,
+    enablePerformanceTracking: true,
+    enableErrorTracking: true,
+    loadingDelay: 600,
+    preloadResources: ['/api/settings', '/api/profile'],
+  });
   // État des modales
   const [activeModal, setActiveModal] = useState<string | null>(null);
 
@@ -221,4 +239,8 @@ export default function SettingsPage() {
       />
     </PageLayout>
   );
-}
+});
+
+SettingsPage.displayName = 'SettingsPage';
+
+export default SettingsPage;

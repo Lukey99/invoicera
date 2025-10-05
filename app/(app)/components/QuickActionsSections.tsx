@@ -20,66 +20,80 @@ interface InvoiceCardProps {
   variant: 'delivery' | 'reminder';
 }
 
-const InvoiceCard = memo(({ 
-  invoice, 
-  onAction, 
-  actionLabel, 
-  actionLoading = false,
-  formatCurrency,
-  formatDate,
-  variant 
-}: InvoiceCardProps) => {
-  const isDelivery = variant === 'delivery';
-  const bgColor = isDelivery 
-    ? 'bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700'
-    : 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 border border-red-200 dark:border-red-800';
-  
-  const buttonColor = isDelivery 
-    ? 'bg-green-500 hover:bg-green-600'
-    : 'bg-red-500 hover:bg-red-600';
+const InvoiceCard = memo(
+  ({
+    invoice,
+    onAction,
+    actionLabel,
+    actionLoading = false,
+    formatCurrency,
+    formatDate,
+    variant,
+  }: InvoiceCardProps) => {
+    const isDelivery = variant === 'delivery';
+    const bgColor = isDelivery
+      ? 'bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 dark:hover:bg-slate-700'
+      : 'bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/30 border border-red-200 dark:border-red-800';
 
-  return (
-    <div className={`flex items-center justify-between p-4 rounded-lg transition-colors ${bgColor}`}>
-      <div className="flex items-center gap-3">
-        <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold ${
-          isDelivery 
-            ? 'bg-gradient-to-br from-green-500 to-emerald-600'
-            : 'bg-gradient-to-br from-red-500 to-orange-600'
-        }`}>
-          {invoice.number?.charAt(invoice.number.length - 1) || 'N/A'}
-        </div>
-        <div>
-          <p className="font-medium text-slate-900 dark:text-white">
-            {invoice.number || 'N/A'}
-          </p>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
-            {invoice.customer || 'N/A'} • {formatCurrency(invoice.total, invoice.currency)}
-          </p>
-          {isDelivery ? (
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              Payée le {invoice.paid_at ? formatDate(invoice.paid_at) : 'N/A'}
-            </p>
-          ) : (
-            <p className="text-xs text-red-600 dark:text-red-400 font-medium">
-              En retard de {invoice.created_at ? Math.floor(
-                (new Date().getTime() - new Date(invoice.created_at).getTime()) / (1000 * 60 * 60 * 24)
-              ) : 0} jour{invoice.created_at && Math.floor(
-                (new Date().getTime() - new Date(invoice.created_at).getTime()) / (1000 * 60 * 60 * 24)
-              ) > 1 ? 's' : ''}
-            </p>
-          )}
-        </div>
-      </div>
-      <button
-        onClick={() => onAction(invoice.id)}
-        disabled={actionLoading}
-        className={`px-4 py-2 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${buttonColor}`}
+    const buttonColor = isDelivery
+      ? 'bg-green-500 hover:bg-green-600'
+      : 'bg-red-500 hover:bg-red-600';
+
+    return (
+      <div
+        className={`flex items-center justify-between p-4 rounded-lg transition-colors ${bgColor}`}
       >
-        {actionLoading ? 'Création...' : actionLabel}
-      </button>
-    </div>
-  );
-});
+        <div className="flex items-center gap-3">
+          <div
+            className={`w-8 h-8 rounded-lg flex items-center justify-center text-white text-sm font-bold ${
+              isDelivery
+                ? 'bg-gradient-to-br from-green-500 to-emerald-600'
+                : 'bg-gradient-to-br from-red-500 to-orange-600'
+            }`}
+          >
+            {invoice.number?.charAt(invoice.number.length - 1) || 'N/A'}
+          </div>
+          <div>
+            <p className="font-medium text-slate-900 dark:text-white">{invoice.number || 'N/A'}</p>
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              {invoice.customer || 'N/A'} • {formatCurrency(invoice.total, invoice.currency)}
+            </p>
+            {isDelivery ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Payée le {invoice.paid_at ? formatDate(invoice.paid_at) : 'N/A'}
+              </p>
+            ) : (
+              <p className="text-xs text-red-600 dark:text-red-400 font-medium">
+                En retard de{' '}
+                {invoice.created_at
+                  ? Math.floor(
+                      (new Date().getTime() - new Date(invoice.created_at).getTime()) /
+                        (1000 * 60 * 60 * 24)
+                    )
+                  : 0}{' '}
+                jour
+                {invoice.created_at &&
+                Math.floor(
+                  (new Date().getTime() - new Date(invoice.created_at).getTime()) /
+                    (1000 * 60 * 60 * 24)
+                ) > 1
+                  ? 's'
+                  : ''}
+              </p>
+            )}
+          </div>
+        </div>
+        <button
+          onClick={() => onAction(invoice.id)}
+          disabled={actionLoading}
+          className={`px-4 py-2 text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${buttonColor}`}
+        >
+          {actionLoading ? 'Création...' : actionLabel}
+        </button>
+      </div>
+    );
+  }
+);
 
 InvoiceCard.displayName = 'InvoiceCard';
 
@@ -99,64 +113,71 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
     if (!invoices) return [];
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    return invoices.filter(invoice => 
-      invoice.status === 'open' && 
-      invoice.created_at &&
-      new Date(invoice.created_at) < thirtyDaysAgo
+
+    return invoices.filter(
+      invoice =>
+        invoice.status === 'open' &&
+        invoice.created_at &&
+        new Date(invoice.created_at) < thirtyDaysAgo
     );
   }, [invoices]);
 
   // ✅ MEILLEURE PRATIQUE: useCallback pour éviter les re-créations de fonctions
-  const handleCreateDelivery = useCallback(async (invoiceId: string) => {
-    try {
-      setIsCreatingDelivery(invoiceId);
-      
-      const invoice = invoices?.find(inv => inv.id === invoiceId);
-      if (!invoice) throw new Error('Facture introuvable');
+  const handleCreateDelivery = useCallback(
+    async (invoiceId: string) => {
+      try {
+        setIsCreatingDelivery(invoiceId);
 
-      // Générer une référence de livraison
-      const deliveryRef = `DEL-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
-      
-      const deliveryData = {
-        reference: deliveryRef,
-        status: 'pending',
-        stripe_invoice_ref_id: invoiceId,
-        collection: 'Commande en ligne',
-        season: 'Automne 2025',
-        supplier: 'Fournisseur principal',
-        order_quantity: 1,
-        delivery_date: new Date().toISOString().split('T')[0],
-        category: 'Standard',
-        priority: 'medium' as const,
-        assignee: 'Équipe logistique',
-      };
+        const invoice = invoices?.find(inv => inv.id === invoiceId);
+        if (!invoice) throw new Error('Facture introuvable');
 
-      await createDeliveryFromInvoice(invoiceId, deliveryData);
-      addToast('success', `Livraison créée pour la facture ${invoice.number}`);
-    } catch (error) {
-      console.error('Erreur lors de la création de la livraison:', error);
-      addToast('error', 'Erreur lors de la création de la livraison');
-    } finally {
-      setIsCreatingDelivery(null);
-    }
-  }, [invoices, createDeliveryFromInvoice, addToast]);
+        // Générer une référence de livraison
+        const deliveryRef = `DEL-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
+
+        const deliveryData = {
+          reference: deliveryRef,
+          status: 'pending',
+          stripe_invoice_ref_id: invoiceId,
+          collection: 'Commande en ligne',
+          season: 'Automne 2025',
+          supplier: 'Fournisseur principal',
+          order_quantity: 1,
+          delivery_date: new Date().toISOString().split('T')[0],
+          category: 'Standard',
+          priority: 'medium' as const,
+          assignee: 'Équipe logistique',
+        };
+
+        await createDeliveryFromInvoice(invoiceId, deliveryData);
+        addToast('success', `Livraison créée pour la facture ${invoice.number}`);
+      } catch (error) {
+        console.error('Erreur lors de la création de la livraison:', error);
+        addToast('error', 'Erreur lors de la création de la livraison');
+      } finally {
+        setIsCreatingDelivery(null);
+      }
+    },
+    [invoices, createDeliveryFromInvoice, addToast]
+  );
 
   // Envoyer un rappel de paiement
-  const handleSendReminder = useCallback(async (invoiceId: string) => {
-    try {
-      const invoice = invoices?.find(inv => inv.id === invoiceId);
-      if (!invoice) throw new Error('Facture introuvable');
+  const handleSendReminder = useCallback(
+    async (invoiceId: string) => {
+      try {
+        const invoice = invoices?.find(inv => inv.id === invoiceId);
+        if (!invoice) throw new Error('Facture introuvable');
 
-      // Simuler l'envoi d'un email de rappel
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      addToast('success', `Rappel envoyé pour la facture ${invoice.number}`);
-    } catch (error) {
-      console.error('Erreur lors de l\'envoi du rappel:', error);
-      addToast('error', 'Erreur lors de l\'envoi du rappel');
-    }
-  }, [invoices, addToast]);
+        // Simuler l'envoi d'un email de rappel
+        await new Promise(resolve => setTimeout(resolve, 1000));
+
+        addToast('success', `Rappel envoyé pour la facture ${invoice.number}`);
+      } catch (error) {
+        console.error("Erreur lors de l'envoi du rappel:", error);
+        addToast('error', "Erreur lors de l'envoi du rappel");
+      }
+    },
+    [invoices, addToast]
+  );
 
   // ✅ MEILLEURE PRATIQUE: useCallback pour les fonctions utilitaires
   const formatCurrency = useCallback((amount: number, currency: string = 'eur') => {
@@ -270,9 +291,7 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
         ) : (
           <div className="text-center py-8 flex-1 flex flex-col justify-center">
             <div className="text-4xl mb-3 opacity-50">✅</div>
-            <p className="text-slate-600 dark:text-slate-400">
-              Aucune facture urgente en attente
-            </p>
+            <p className="text-slate-600 dark:text-slate-400">Aucune facture urgente en attente</p>
           </div>
         )}
       </div>

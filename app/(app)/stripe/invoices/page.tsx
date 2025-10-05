@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo, useEffect, Suspense } from 'react';
+import { useState, useMemo, useEffect, Suspense, memo, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PageLayout from '../../components/PageLayout';
 import StatusPill from '../../components/StatusPill';
@@ -10,10 +10,28 @@ import useDeliveryNotifications from '../../hooks/useDeliveryNotifications';
 import { useTableWithViews } from '../../hooks/useTableWithViews';
 import { useInvoices } from '../../hooks/useInvoices';
 import { useTableViews } from '../../hooks/useTableViews';
+import { usePageOptimization } from '../../hooks/usePageOptimization';
 import { TableViewConfig } from '../../components/types/tableView';
 import { Invoice } from '../../lib/supabase/invoices';
 
-function InvoicesPageContent() {
+const InvoicesPageContent = memo(() => {
+  // Hook d'optimisation de page
+  const {
+    isLoading: pageLoading,
+    error: pageError,
+    hasError,
+    retry,
+    trackUserAction,
+    trackPageView,
+    performanceMetrics,
+  } = usePageOptimization({
+    pageName: 'invoices',
+    enableAnalytics: true,
+    enablePerformanceTracking: true,
+    enableErrorTracking: true,
+    loadingDelay: 800,
+    preloadResources: ['/api/invoices', '/api/table-views', '/api/deliveries'],
+  });
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const searchParams = useSearchParams();
@@ -530,15 +548,19 @@ function InvoicesPageContent() {
       />
     </PageLayout>
   );
-}
+});
+
+InvoicesPageContent.displayName = 'InvoicesPageContent';
 
 export default function InvoicesPage() {
   return (
-    <Suspense fallback={
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="flex items-center justify-center min-h-screen">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+        </div>
+      }
+    >
       <InvoicesPageContent />
     </Suspense>
   );

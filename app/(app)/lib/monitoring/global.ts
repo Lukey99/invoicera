@@ -70,7 +70,7 @@ class GlobalMonitoring {
   // Configuration du monitoring
   updateConfig(newConfig: Partial<GlobalMonitoringConfig>): void {
     this.config = { ...this.config, ...newConfig };
-    
+
     if (this.isInitialized) {
       this.shutdown();
       this.initialize();
@@ -80,7 +80,7 @@ class GlobalMonitoring {
   // Configuration du tracking d'erreurs global
   private setupGlobalErrorHandling(): void {
     // Erreurs JavaScript
-    window.addEventListener('error', (event) => {
+    window.addEventListener('error', event => {
       errorTracker.track(new Error(event.message), 'global', {
         filename: event.filename,
         lineno: event.lineno,
@@ -89,25 +89,29 @@ class GlobalMonitoring {
     });
 
     // Promesses rejetées
-    window.addEventListener('unhandledrejection', (event) => {
+    window.addEventListener('unhandledrejection', event => {
       errorTracker.track(new Error(event.reason), 'global', {
         type: 'unhandledrejection',
       });
     });
 
     // Erreurs de ressources
-    window.addEventListener('error', (event) => {
-      if (event.target !== window) {
-        errorTracker.trackCustom(
-          `Resource error: ${(event.target as any).src || (event.target as any).href}`,
-          'resource',
-          {
-            tagName: (event.target as any).tagName,
-            type: event.type,
-          }
-        );
-      }
-    }, true);
+    window.addEventListener(
+      'error',
+      event => {
+        if (event.target !== window) {
+          errorTracker.trackCustom(
+            `Resource error: ${(event.target as any).src || (event.target as any).href}`,
+            'resource',
+            {
+              tagName: (event.target as any).tagName,
+              type: event.type,
+            }
+          );
+        }
+      },
+      true
+    );
   }
 
   // Configuration de l'analytics

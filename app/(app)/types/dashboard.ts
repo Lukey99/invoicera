@@ -24,20 +24,33 @@ export interface DashboardMetrics {
 
 export interface Invoice {
   id: string;
-  number: string | null;
-  customer: string | null;
+  number?: string;
+  status: string;
+  customer?: string;
   total: number;
   currency: string;
-  status: 'open' | 'paid' | 'void' | 'uncollectible';
-  created_at: string | null;
-  paid_at: string | null;
+  created_at?: string;
+  paid_at?: string | null;
+  delivery_id?: string | null;
+  stripe_invoice_id?: string;
+  created_by?: string;
+  updated_at?: string;
 }
 
 export interface Client {
   id: string;
   name: string;
-  email: string | null;
-  created_at: string;
+  email?: string;
+  type?: string;
+  category?: string;
+  total_orders: number;
+  total_value: number;
+  last_order_date?: string;
+  status: string;
+  city?: string;
+  country?: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface RevenueData {

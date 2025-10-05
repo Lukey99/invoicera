@@ -9,59 +9,56 @@ interface SkeletonProps {
   lines?: number;
 }
 
-const Skeleton = memo<SkeletonProps>(({
-  width = '100%',
-  height = '1rem',
-  className = '',
-  variant = 'rectangular',
-  animation = 'pulse',
-  lines = 1
-}) => {
-  const baseClasses = 'bg-slate-200 dark:bg-slate-700';
-  
-  const animationClasses = {
-    pulse: 'animate-pulse',
-    wave: 'animate-wave',
-    none: '',
-  };
+const Skeleton = memo<SkeletonProps>(
+  ({
+    width = '100%',
+    height = '1rem',
+    className = '',
+    variant = 'rectangular',
+    animation = 'pulse',
+    lines = 1,
+  }) => {
+    const baseClasses = 'bg-slate-200 dark:bg-slate-700';
 
-  const variantClasses = {
-    text: 'rounded',
-    rectangular: 'rounded-lg',
-    circular: 'rounded-full',
-  };
+    const animationClasses = {
+      pulse: 'animate-pulse',
+      wave: 'animate-wave',
+      none: '',
+    };
 
-  const skeletonClasses = `
+    const variantClasses = {
+      text: 'rounded',
+      rectangular: 'rounded-lg',
+      circular: 'rounded-full',
+    };
+
+    const skeletonClasses = `
     ${baseClasses}
     ${animationClasses[animation]}
     ${variantClasses[variant]}
     ${className}
   `.trim();
 
-  if (lines > 1) {
-    return (
-      <div className="space-y-2">
-        {Array.from({ length: lines }, (_, index) => (
-          <div
-            key={index}
-            className={skeletonClasses}
-            style={{
-              width: index === lines - 1 ? '75%' : width,
-              height,
-            }}
-          />
-        ))}
-      </div>
-    );
-  }
+    if (lines > 1) {
+      return (
+        <div className="space-y-2">
+          {Array.from({ length: lines }, (_, index) => (
+            <div
+              key={index}
+              className={skeletonClasses}
+              style={{
+                width: index === lines - 1 ? '75%' : width,
+                height,
+              }}
+            />
+          ))}
+        </div>
+      );
+    }
 
-  return (
-    <div
-      className={skeletonClasses}
-      style={{ width, height }}
-    />
-  );
-});
+    return <div className={skeletonClasses} style={{ width, height }} />;
+  }
+);
 
 Skeleton.displayName = 'Skeleton';
 

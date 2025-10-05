@@ -13,18 +13,21 @@ interface CacheProviderProps {
   maxSize?: number;
 }
 
-export const CacheProvider = ({ children, ttl = 5 * 60 * 1000, maxSize = 100 }: CacheProviderProps) => {
+export const CacheProvider = ({
+  children,
+  ttl = 5 * 60 * 1000,
+  maxSize = 100,
+}: CacheProviderProps) => {
   const cache = useCache({ ttl, maxSize });
 
-  const value = useMemo(() => ({
-    cache,
-  }), [cache]);
-
-  return (
-    <CacheContext.Provider value={value}>
-      {children}
-    </CacheContext.Provider>
+  const value = useMemo(
+    () => ({
+      cache,
+    }),
+    [cache]
   );
+
+  return <CacheContext.Provider value={value}>{children}</CacheContext.Provider>;
 };
 
 export const useCacheContext = () => {

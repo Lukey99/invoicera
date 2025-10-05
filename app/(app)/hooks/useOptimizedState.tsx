@@ -8,13 +8,12 @@ export const useOptimizedState = <T,>(initialValue: T) => {
 
   const setOptimizedState = useCallback((newValue: T | ((prev: T) => T)) => {
     setState(prev => {
-      const nextValue = typeof newValue === 'function' 
-        ? (newValue as (prev: T) => T)(prev) 
-        : newValue;
-      
+      const nextValue =
+        typeof newValue === 'function' ? (newValue as (prev: T) => T)(prev) : newValue;
+
       hasChanged.current = prev !== nextValue;
       previousState.current = prev;
-      
+
       return nextValue;
     });
   }, []);
@@ -37,17 +36,17 @@ export const useOptimizedState = <T,>(initialValue: T) => {
 };
 
 // Hook pour gérer l'état avec validation
-export const useValidatedState = <T,>(
-  initialValue: T,
-  validator: (value: T) => boolean
-) => {
+export const useValidatedState = <T,>(initialValue: T, validator: (value: T) => boolean) => {
   const { state, setState, isChanged, reset } = useOptimizedState(initialValue);
   const [isValid, setIsValid] = useState(validator(initialValue));
   const [error, setError] = useState<string | null>(null);
 
-  const setValidatedState = useCallback((newValue: T | ((prev: T) => T)) => {
-    setState(newValue);
-  }, [setState]);
+  const setValidatedState = useCallback(
+    (newValue: T | ((prev: T) => T)) => {
+      setState(newValue);
+    },
+    [setState]
+  );
 
   useEffect(() => {
     const valid = validator(state);
@@ -69,21 +68,24 @@ export const useValidatedState = <T,>(
 export const useDebouncedState = <T,>(initialValue: T, delay: number = 300) => {
   const { state, setState, isChanged, reset } = useOptimizedState(initialValue);
   const [debouncedState, setDebouncedState] = useState<T>(initialValue);
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
-  const setDebouncedValue = useCallback((newValue: T | ((prev: T) => T)) => {
-    setState(newValue);
-    
-    if (timeoutRef.current) {
-      clearTimeout(timeoutRef.current);
-    }
-    
-    timeoutRef.current = setTimeout(() => {
-      setDebouncedState(typeof newValue === 'function' 
-        ? (newValue as (prev: T) => T)(state) 
-        : newValue);
-    }, delay);
-  }, [setState, state, delay]);
+  const setDebouncedValue = useCallback(
+    (newValue: T | ((prev: T) => T)) => {
+      setState(newValue);
+
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+      }
+
+      timeoutRef.current = setTimeout(() => {
+        setDebouncedState(
+          typeof newValue === 'function' ? (newValue as (prev: T) => T)(state) : newValue
+        );
+      }, delay);
+    },
+    [setState, state, delay]
+  );
 
   useEffect(() => {
     return () => {
@@ -108,7 +110,8 @@ export const usePersistedState = <T,>(
   initialValue: T,
   storage: Storage = localStorage
 ) => {
-  const { state, setState, isChanged, reset } = useOptimizedState<T>(() => {
+  // Fonction pour obtenir la valeur initiale depuis le storage
+  const getInitialValue = (): T => {
     try {
       const item = storage.getItem(key);
       return item ? JSON.parse(item) : initialValue;
@@ -116,23 +119,27 @@ export const usePersistedState = <T,>(
       console.warn(`Error reading localStorage key "${key}":`, error);
       return initialValue;
     }
-  });
+  };
 
-  const setPersistedState = useCallback((newValue: T | ((prev: T) => T)) => {
-    setState(prev => {
-      const nextValue = typeof newValue === 'function' 
-        ? (newValue as (prev: T) => T)(prev) 
-        : newValue;
-      
-      try {
-        storage.setItem(key, JSON.stringify(nextValue));
-      } catch (error) {
-        console.warn(`Error saving to localStorage key "${key}":`, error);
-      }
-      
-      return nextValue;
-    });
-  }, [setState, key, storage]);
+  const { state, setState, isChanged, reset } = useOptimizedState<T>(getInitialValue());
+
+  const setPersistedState = useCallback(
+    (newValue: T | ((prev: T) => T)) => {
+      setState(prev => {
+        const nextValue =
+          typeof newValue === 'function' ? (newValue as (prev: T) => T)(prev) : newValue;
+
+        try {
+          storage.setItem(key, JSON.stringify(nextValue));
+        } catch (error) {
+          console.warn(`Error saving to localStorage key "${key}":`, error);
+        }
+
+        return nextValue;
+      });
+    },
+    [setState, key, storage]
+  );
 
   const clearPersistedState = useCallback(() => {
     try {

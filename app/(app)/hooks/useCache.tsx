@@ -19,36 +19,42 @@ export const useCache = <T,>(options: CacheOptions = {}) => {
     return Date.now() - entry.timestamp > entry.ttl;
   }, []);
 
-  const get = useCallback((key: string): T | null => {
-    const entry = cache.current.get(key);
-    
-    if (!entry) {
-      return null;
-    }
+  const get = useCallback(
+    (key: string): T | null => {
+      const entry = cache.current.get(key);
 
-    if (isExpired(entry)) {
-      cache.current.delete(key);
-      return null;
-    }
-
-    return entry.data;
-  }, [isExpired]);
-
-  const set = useCallback((key: string, data: T, customTtl?: number): void => {
-    // Remove oldest entries if cache is full
-    if (cache.current.size >= maxSize) {
-      const firstKey = cache.current.keys().next().value;
-      if (firstKey) {
-        cache.current.delete(firstKey);
+      if (!entry) {
+        return null;
       }
-    }
 
-    cache.current.set(key, {
-      data,
-      timestamp: Date.now(),
-      ttl: customTtl || ttl,
-    });
-  }, [ttl, maxSize]);
+      if (isExpired(entry)) {
+        cache.current.delete(key);
+        return null;
+      }
+
+      return entry.data;
+    },
+    [isExpired]
+  );
+
+  const set = useCallback(
+    (key: string, data: T, customTtl?: number): void => {
+      // Remove oldest entries if cache is full
+      if (cache.current.size >= maxSize) {
+        const firstKey = cache.current.keys().next().value;
+        if (firstKey) {
+          cache.current.delete(firstKey);
+        }
+      }
+
+      cache.current.set(key, {
+        data,
+        timestamp: Date.now(),
+        ttl: customTtl || ttl,
+      });
+    },
+    [ttl, maxSize]
+  );
 
   const remove = useCallback((key: string): void => {
     cache.current.delete(key);
@@ -58,10 +64,13 @@ export const useCache = <T,>(options: CacheOptions = {}) => {
     cache.current.clear();
   }, []);
 
-  const has = useCallback((key: string): boolean => {
-    const entry = cache.current.get(key);
-    return entry ? !isExpired(entry) : false;
-  }, [isExpired]);
+  const has = useCallback(
+    (key: string): boolean => {
+      const entry = cache.current.get(key);
+      return entry ? !isExpired(entry) : false;
+    },
+    [isExpired]
+  );
 
   const size = useMemo(() => cache.current.size, [cache.current.size]);
 
@@ -82,21 +91,21 @@ export const useCache = <T,>(options: CacheOptions = {}) => {
 export const useApiCache = <T,>(ttl: number = 5 * 60 * 1000) => {
   const cache = useCache<T>({ ttl, maxSize: 50 });
 
-  const getCachedData = useCallback((
-    key: string,
-    fetcher: () => Promise<T>
-  ): Promise<T> => {
-    const cached = cache.get(key);
-    
-    if (cached) {
-      return Promise.resolve(cached);
-    }
+  const getCachedData = useCallback(
+    (key: string, fetcher: () => Promise<T>): Promise<T> => {
+      const cached = cache.get(key);
 
-    return fetcher().then(data => {
-      cache.set(key, data);
-      return data;
-    });
-  }, [cache]);
+      if (cached) {
+        return Promise.resolve(cached);
+      }
+
+      return fetcher().then(data => {
+        cache.set(key, data);
+        return data;
+      });
+    },
+    [cache]
+  );
 
   return {
     ...cache,

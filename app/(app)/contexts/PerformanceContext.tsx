@@ -16,16 +16,15 @@ export const PerformanceProvider = ({ children }: PerformanceProviderProps) => {
   const globalPerformance = useGlobalPerformance();
   const performanceMeasurement = usePerformanceMeasurement();
 
-  const value = useMemo(() => ({
-    globalPerformance,
-    performanceMeasurement,
-  }), [globalPerformance, performanceMeasurement]);
-
-  return (
-    <PerformanceContext.Provider value={value}>
-      {children}
-    </PerformanceContext.Provider>
+  const value = useMemo(
+    () => ({
+      globalPerformance,
+      performanceMeasurement,
+    }),
+    [globalPerformance, performanceMeasurement]
   );
+
+  return <PerformanceContext.Provider value={value}>{children}</PerformanceContext.Provider>;
 };
 
 export const usePerformanceContext = () => {

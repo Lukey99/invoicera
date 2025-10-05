@@ -8,13 +8,13 @@ export const useTableData = () => {
       page: 1,
       limit: 10,
       total: 0,
-      totalPages: 0
+      totalPages: 0,
     },
     filters: {},
     sorting: {},
     setFilters: jest.fn(),
     setSorting: jest.fn(),
     setPagination: jest.fn(),
-    refetch: jest.fn()
+    refetch: jest.fn(),
   };
 };

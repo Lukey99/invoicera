@@ -22,9 +22,12 @@ export const useLoadingStates = (): UseLoadingStatesReturn => {
     }));
   }, []);
 
-  const isLoading = useCallback((key: string) => {
-    return loadingStates[key] || false;
-  }, [loadingStates]);
+  const isLoading = useCallback(
+    (key: string) => {
+      return loadingStates[key] || false;
+    },
+    [loadingStates]
+  );
 
   const isAnyLoading = useMemo(() => {
     return Object.values(loadingStates).some(loading => loading);

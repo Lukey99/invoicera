@@ -14,15 +14,14 @@ interface LoadingProviderProps {
 export const LoadingProvider = ({ children }: LoadingProviderProps) => {
   const loadingStates = useLoadingStates();
 
-  const value = useMemo(() => ({
-    loadingStates,
-  }), [loadingStates]);
-
-  return (
-    <LoadingContext.Provider value={value}>
-      {children}
-    </LoadingContext.Provider>
+  const value = useMemo(
+    () => ({
+      loadingStates,
+    }),
+    [loadingStates]
   );
+
+  return <LoadingContext.Provider value={value}>{children}</LoadingContext.Provider>;
 };
 
 export const useLoadingContext = () => {

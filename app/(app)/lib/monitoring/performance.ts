@@ -42,12 +42,12 @@ class PerformanceMonitor {
   // Démarrer le monitoring
   start(): void {
     if (!this.config.enableMonitoring) return;
-    
+
     this.isMonitoring = true;
     this.setupGlobalErrorHandling();
     this.setupMemoryMonitoring();
     this.setupRenderMonitoring();
-    
+
     console.log('[Performance] Monitoring started');
   }
 
@@ -135,7 +135,7 @@ class PerformanceMonitor {
   private setupGlobalErrorHandling(): void {
     if (!this.config.enableErrorTracking) return;
 
-    window.addEventListener('error', (event) => {
+    window.addEventListener('error', event => {
       this.recordError(new Error(event.message), 'global', {
         filename: event.filename,
         lineno: event.lineno,
@@ -143,7 +143,7 @@ class PerformanceMonitor {
       });
     });
 
-    window.addEventListener('unhandledrejection', (event) => {
+    window.addEventListener('unhandledrejection', event => {
       this.recordError(new Error(event.reason), 'global', {
         type: 'unhandledrejection',
       });
@@ -164,22 +164,23 @@ class PerformanceMonitor {
     if (!this.config.enableRenderTracking) return;
 
     let lastRenderTime = performance.now();
-    
+
     const checkRender = () => {
       const currentTime = performance.now();
       const deltaTime = currentTime - lastRenderTime;
-      
-      if (deltaTime > 16) { // Plus de 60fps
+
+      if (deltaTime > 16) {
+        // Plus de 60fps
         this.record('render', {
           duration: deltaTime,
           metadata: { type: 'slow_render' },
         });
       }
-      
+
       lastRenderTime = currentTime;
       requestAnimationFrame(checkRender);
     };
-    
+
     requestAnimationFrame(checkRender);
   }
 
@@ -205,10 +206,11 @@ class PerformanceMonitor {
     const renders = this.data.filter(d => d.type === 'render');
     const errors = this.data.filter(d => d.type === 'error');
     const memory = this.data.filter(d => d.type === 'memory');
-    
-    const averageRenderTime = renders.length > 0
-      ? renders.reduce((sum, r) => sum + (r.duration || 0), 0) / renders.length
-      : 0;
+
+    const averageRenderTime =
+      renders.length > 0
+        ? renders.reduce((sum, r) => sum + (r.duration || 0), 0) / renders.length
+        : 0;
 
     const latestMemory = memory[memory.length - 1];
     const memoryUsage = latestMemory?.memory || 0;

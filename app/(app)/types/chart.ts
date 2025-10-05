@@ -15,7 +15,7 @@ export interface ChartDataPoint {
   verticalLine?: number | null;
 }
 
-export interface RevenueData {
+export interface ChartRevenueData {
   date: string;
   amount: number;
   amountPrevious?: number;
@@ -29,7 +29,7 @@ export interface RevenueData {
 export type TimeRange = '1w' | '1m' | '1y';
 
 export interface RevenueChartProps {
-  data: RevenueData[];
+  data: ChartRevenueData[];
   className?: string;
 }
 

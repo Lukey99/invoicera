@@ -89,7 +89,7 @@ export default function QuickActions({ className = '' }: QuickActionsProps) {
           <div className="grid grid-cols-1 gap-3">
             {actions.map(action => {
               const Component = action.href ? 'a' : 'button';
-              const props = action.href 
+              const props = action.href
                 ? { href: action.href }
                 : { onClick: action.onClick, type: 'button' as const };
 
@@ -156,7 +156,7 @@ export default function QuickActions({ className = '' }: QuickActionsProps) {
         size="md"
       >
         <ClientCreationForm
-          onSave={(clientData) => {
+          onSave={clientData => {
             console.log('Nouveau client créé:', clientData);
             success('Client créé avec succès !');
             setShowClientModal(false);
@@ -173,7 +173,7 @@ export default function QuickActions({ className = '' }: QuickActionsProps) {
         size="lg"
       >
         <DeliveryCreationForm
-          onSave={(deliveryData) => {
+          onSave={deliveryData => {
             console.log('Nouvelle livraison créée:', deliveryData);
             success('Ticket de livraison créé avec succès !');
             setShowDeliveryModal(false);
@@ -186,7 +186,13 @@ export default function QuickActions({ className = '' }: QuickActionsProps) {
 }
 
 // Composant de formulaire de création de client
-function ClientCreationForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+function ClientCreationForm({
+  onSave,
+  onCancel,
+}: {
+  onSave: (data: any) => void;
+  onCancel: () => void;
+}) {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -215,7 +221,7 @@ function ClientCreationForm({ onSave, onCancel }: { onSave: (data: any) => void;
         <input
           type="text"
           value={formData.name}
-          onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, name: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
           placeholder="Nom complet du client"
           required
@@ -229,7 +235,7 @@ function ClientCreationForm({ onSave, onCancel }: { onSave: (data: any) => void;
         <input
           type="email"
           value={formData.email}
-          onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, email: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
           placeholder="client@example.com"
         />
@@ -242,7 +248,7 @@ function ClientCreationForm({ onSave, onCancel }: { onSave: (data: any) => void;
         <input
           type="tel"
           value={formData.phone}
-          onChange={(e) => setFormData(prev => ({ ...prev, phone: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, phone: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
           placeholder="+33 1 23 45 67 89"
         />
@@ -268,7 +274,13 @@ function ClientCreationForm({ onSave, onCancel }: { onSave: (data: any) => void;
 }
 
 // Composant de formulaire de création de livraison
-function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => void; onCancel: () => void }) {
+function DeliveryCreationForm({
+  onSave,
+  onCancel,
+}: {
+  onSave: (data: any) => void;
+  onCancel: () => void;
+}) {
   const [formData, setFormData] = useState({
     reference: '',
     clientName: '',
@@ -292,7 +304,9 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, '0');
     const day = String(now.getDate()).padStart(2, '0');
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    const random = Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, '0');
     const reference = `LIV-${year}-${month}${day}-${random}`;
     setFormData(prev => ({ ...prev, reference }));
   };
@@ -307,7 +321,7 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
           <input
             type="text"
             value={formData.reference}
-            onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
+            onChange={e => setFormData(prev => ({ ...prev, reference: e.target.value }))}
             className="flex-1 px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
             placeholder="LIV-2024-0101-001"
             required
@@ -329,7 +343,7 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
         <input
           type="text"
           value={formData.clientName}
-          onChange={(e) => setFormData(prev => ({ ...prev, clientName: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, clientName: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
           placeholder="Nom du client"
           required
@@ -343,10 +357,12 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
         <input
           type="text"
           value={formData.address.street}
-          onChange={(e) => setFormData(prev => ({ 
-            ...prev, 
-            address: { ...prev.address, street: e.target.value }
-          }))}
+          onChange={e =>
+            setFormData(prev => ({
+              ...prev,
+              address: { ...prev.address, street: e.target.value },
+            }))
+          }
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white mb-2"
           placeholder="123 Rue de la Paix"
           required
@@ -355,10 +371,12 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
           <input
             type="text"
             value={formData.address.city}
-            onChange={(e) => setFormData(prev => ({ 
-              ...prev, 
-              address: { ...prev.address, city: e.target.value }
-            }))}
+            onChange={e =>
+              setFormData(prev => ({
+                ...prev,
+                address: { ...prev.address, city: e.target.value },
+              }))
+            }
             className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
             placeholder="Ville"
             required
@@ -366,10 +384,12 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
           <input
             type="text"
             value={formData.address.postalCode}
-            onChange={(e) => setFormData(prev => ({ 
-              ...prev, 
-              address: { ...prev.address, postalCode: e.target.value }
-            }))}
+            onChange={e =>
+              setFormData(prev => ({
+                ...prev,
+                address: { ...prev.address, postalCode: e.target.value },
+              }))
+            }
             className="px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
             placeholder="75001"
             required
@@ -383,7 +403,7 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
         </label>
         <select
           value={formData.priority}
-          onChange={(e) => setFormData(prev => ({ ...prev, priority: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, priority: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
         >
           <option value="low">Basse</option>
@@ -399,7 +419,7 @@ function DeliveryCreationForm({ onSave, onCancel }: { onSave: (data: any) => voi
         </label>
         <textarea
           value={formData.notes}
-          onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
+          onChange={e => setFormData(prev => ({ ...prev, notes: e.target.value }))}
           className="w-full px-3 py-2 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent dark:bg-slate-700 dark:text-white"
           placeholder="Instructions spéciales..."
           rows={3}

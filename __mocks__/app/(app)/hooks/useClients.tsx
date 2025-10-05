@@ -7,6 +7,6 @@ export const useClients = () => {
     fetchClients: jest.fn(),
     updateClient: jest.fn(),
     deleteClient: jest.fn(),
-    createClient: jest.fn()
+    createClient: jest.fn(),
   };
 };

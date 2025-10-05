@@ -1,6 +1,11 @@
 // Système de cache global optimisé
 export { useCache, useApiCache } from '../../hooks/useCache';
-export { useOptimizedState, useValidatedState, useDebouncedState, usePersistedState } from '../../hooks/useOptimizedState';
+export {
+  useOptimizedState,
+  useValidatedState,
+  useDebouncedState,
+  usePersistedState,
+} from '../../hooks/useOptimizedState';
 
 // Configuration du cache
 export interface CacheConfig {

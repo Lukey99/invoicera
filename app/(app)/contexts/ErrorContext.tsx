@@ -14,15 +14,14 @@ interface ErrorProviderProps {
 export const ErrorProvider = ({ children }: ErrorProviderProps) => {
   const errorHandler = useErrorHandler();
 
-  const value = useMemo(() => ({
-    errorHandler,
-  }), [errorHandler]);
-
-  return (
-    <ErrorContext.Provider value={value}>
-      {children}
-    </ErrorContext.Provider>
+  const value = useMemo(
+    () => ({
+      errorHandler,
+    }),
+    [errorHandler]
   );
+
+  return <ErrorContext.Provider value={value}>{children}</ErrorContext.Provider>;
 };
 
 export const useErrorContext = () => {

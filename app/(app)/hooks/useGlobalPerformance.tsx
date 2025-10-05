@@ -22,11 +22,11 @@ export const useGlobalPerformance = (): UseGlobalPerformanceReturn => {
     renderTime: 0,
     componentCount: 0,
   });
-  
+
   const [isMonitoring, setIsMonitoring] = useState(false);
   const frameCount = useRef(0);
   const lastTime = useRef(performance.now());
-  const animationFrameId = useRef<number>();
+  const animationFrameId = useRef<number | undefined>(undefined);
   const componentCount = useRef(0);
 
   const measurePerformance = useCallback(() => {
@@ -34,14 +34,15 @@ export const useGlobalPerformance = (): UseGlobalPerformanceReturn => {
 
     const currentTime = performance.now();
     const deltaTime = currentTime - lastTime.current;
-    
+
     frameCount.current++;
-    
-    if (deltaTime >= 1000) { // Update every second
+
+    if (deltaTime >= 1000) {
+      // Update every second
       const fps = Math.round((frameCount.current * 1000) / deltaTime);
-      
+
       // Memory usage (if available)
-      const memoryUsage = (performance as any).memory 
+      const memoryUsage = (performance as any).memory
         ? (performance as any).memory.usedJSHeapSize / 1024 / 1024 // MB
         : 0;
 
@@ -61,7 +62,7 @@ export const useGlobalPerformance = (): UseGlobalPerformanceReturn => {
 
   const startMonitoring = useCallback(() => {
     if (isMonitoring) return;
-    
+
     setIsMonitoring(true);
     frameCount.current = 0;
     lastTime.current = performance.now();
@@ -113,38 +114,35 @@ export const useGlobalPerformance = (): UseGlobalPerformanceReturn => {
 export const usePerformanceMeasurement = () => {
   const measurements = useRef<Map<string, number[]>>(new Map());
 
-  const measure = useCallback(async <T,>(
-    name: string,
-    fn: () => Promise<T> | T
-  ): Promise<T> => {
+  const measure = useCallback(async <T,>(name: string, fn: () => Promise<T> | T): Promise<T> => {
     const startTime = performance.now();
-    
+
     try {
       const result = await fn();
       const endTime = performance.now();
       const duration = endTime - startTime;
-      
+
       if (!measurements.current.has(name)) {
         measurements.current.set(name, []);
       }
-      
+
       const times = measurements.current.get(name)!;
       times.push(duration);
-      
+
       // Keep only last 100 measurements
       if (times.length > 100) {
         times.splice(0, times.length - 100);
       }
-      
+
       if (process.env.NODE_ENV === 'development') {
         console.log(`[Performance] ${name}: ${duration.toFixed(2)}ms`);
       }
-      
+
       return result;
     } catch (error) {
       const endTime = performance.now();
       const duration = endTime - startTime;
-      
+
       console.error(`[Performance] ${name} failed after ${duration.toFixed(2)}ms:`, error);
       throw error;
     }
@@ -153,13 +151,13 @@ export const usePerformanceMeasurement = () => {
   const getAverageTime = useCallback((name: string): number => {
     const times = measurements.current.get(name);
     if (!times || times.length === 0) return 0;
-    
+
     return times.reduce((sum, time) => sum + time, 0) / times.length;
   }, []);
 
   const getStats = useCallback(() => {
     const stats: Record<string, { average: number; min: number; max: number; count: number }> = {};
-    
+
     measurements.current.forEach((times, name) => {
       if (times.length > 0) {
         stats[name] = {
@@ -170,7 +168,7 @@ export const usePerformanceMeasurement = () => {
         };
       }
     });
-    
+
     return stats;
   }, []);
 

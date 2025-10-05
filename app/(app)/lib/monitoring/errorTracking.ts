@@ -26,7 +26,8 @@ class ErrorTracker {
 
   constructor() {
     this.sessionId = this.generateSessionId();
-    this.isEnabled = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production';
+    this.isEnabled =
+      process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production';
   }
 
   private generateSessionId(): string {
@@ -51,7 +52,7 @@ class ErrorTracker {
 
     this.errors.push(errorReport);
     this.cleanupOldErrors();
-    
+
     console.error(`[ErrorTracker] ${component || 'Unknown'}:`, error.message, metadata);
   }
 
@@ -72,7 +73,7 @@ class ErrorTracker {
 
     this.errors.push(errorReport);
     this.cleanupOldErrors();
-    
+
     console.error(`[ErrorTracker] ${component || 'Unknown'}:`, message, metadata);
   }
 
@@ -89,9 +90,7 @@ class ErrorTracker {
 
   // Obtenir les erreurs récentes
   getRecentErrors(limit: number = 10): ErrorReport[] {
-    return this.errors
-      .sort((a, b) => b.timestamp - a.timestamp)
-      .slice(0, limit);
+    return this.errors.sort((a, b) => b.timestamp - a.timestamp).slice(0, limit);
   }
 
   // Obtenir les statistiques
@@ -120,7 +119,7 @@ class ErrorTracker {
   // Catégoriser les erreurs
   private categorizeError(message: string): string {
     const lowerMessage = message.toLowerCase();
-    
+
     if (lowerMessage.includes('network') || lowerMessage.includes('fetch')) {
       return 'Network';
     }
@@ -136,7 +135,7 @@ class ErrorTracker {
     if (lowerMessage.includes('permission') || lowerMessage.includes('access')) {
       return 'Permission';
     }
-    
+
     return 'Other';
   }
 

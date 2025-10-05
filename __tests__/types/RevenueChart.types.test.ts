@@ -3,7 +3,7 @@ import { TimeRange, RevenueData, ChartDataPoint } from '../../app/(app)/componen
 describe('RevenueChart Type Safety', () => {
   test('TimeRange should only accept valid values', () => {
     const validRanges: TimeRange[] = ['1w', '1m', '1y'];
-    
+
     validRanges.forEach(range => {
       expect(['1w', '1m', '1y']).toContain(range);
     });
@@ -18,7 +18,7 @@ describe('RevenueChart Type Safety', () => {
       day: '1',
       dayLabel: '1',
       month: 'Jan',
-      displayDate: '20 Jan 2025'
+      displayDate: '20 Jan 2025',
     };
 
     expect(validData.date).toBeDefined();
@@ -34,7 +34,7 @@ describe('RevenueChart Type Safety', () => {
       dailyAmount: 10000,
       day: '1',
       dayLabel: '1',
-      month: 'Jan'
+      month: 'Jan',
     };
 
     // Vérifier que toutes les propriétés sont présentes
@@ -50,7 +50,7 @@ describe('RevenueChart Type Safety', () => {
   test('should prevent invalid TimeRange values at compile time', () => {
     // Cette fonction ne devrait pas compiler avec des valeurs invalides
     const createTimeRange = (range: TimeRange): TimeRange => range;
-    
+
     expect(createTimeRange('1w')).toBe('1w');
     expect(createTimeRange('1m')).toBe('1m');
     expect(createTimeRange('1y')).toBe('1y');

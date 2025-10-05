@@ -1,15 +1,33 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, memo, useCallback } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, SortableHeader, MetricsGrid, Select } from '../components';
 import { useTableWithViews } from '../hooks/useTableWithViews';
 import { useDeliveries } from '../hooks/useDeliveries';
 import { useTableViews } from '../hooks/useTableViews';
+import { usePageOptimization } from '../hooks/usePageOptimization';
 import { TableViewConfig } from '../components/types/tableView';
 import { Delivery } from '../lib/supabase/deliveries';
 
-export default function DeliveriesPage() {
+const DeliveriesPage = memo(() => {
+  // Hook d'optimisation de page
+  const {
+    isLoading: pageLoading,
+    error: pageError,
+    hasError,
+    retry,
+    trackUserAction,
+    trackPageView,
+    performanceMetrics,
+  } = usePageOptimization({
+    pageName: 'deliveries',
+    enableAnalytics: true,
+    enablePerformanceTracking: true,
+    enableErrorTracking: true,
+    loadingDelay: 800,
+    preloadResources: ['/api/deliveries', '/api/table-views'],
+  });
   // Hook pour les livraisons Supabase
   const {
     deliveries,
@@ -452,4 +470,8 @@ export default function DeliveriesPage() {
       </div>
     </PageLayout>
   );
-}
+});
+
+DeliveriesPage.displayName = 'DeliveriesPage';
+
+export default DeliveriesPage;

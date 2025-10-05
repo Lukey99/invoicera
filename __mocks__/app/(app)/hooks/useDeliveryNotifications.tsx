@@ -7,6 +7,6 @@ export const useDeliveryNotifications = () => {
     fetchNotifications: jest.fn(),
     markAsRead: jest.fn(),
     markAllAsRead: jest.fn(),
-    deleteNotification: jest.fn()
+    deleteNotification: jest.fn(),
   };
 };

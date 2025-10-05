@@ -4,6 +4,6 @@ export const useToast = () => {
     toast: jest.fn(),
     toasts: [],
     dismiss: jest.fn(),
-    promise: jest.fn()
+    promise: jest.fn(),
   };
 };

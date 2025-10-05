@@ -6,7 +6,7 @@ export const useSupabase = () => {
         getUser: jest.fn(),
         signIn: jest.fn(),
         signOut: jest.fn(),
-        onAuthStateChange: jest.fn()
+        onAuthStateChange: jest.fn(),
       },
       from: jest.fn(() => ({
         select: jest.fn().mockReturnThis(),
@@ -15,10 +15,10 @@ export const useSupabase = () => {
         delete: jest.fn().mockReturnThis(),
         eq: jest.fn().mockReturnThis(),
         order: jest.fn().mockReturnThis(),
-        limit: jest.fn().mockReturnThis()
-      }))
+        limit: jest.fn().mockReturnThis(),
+      })),
     },
     user: null,
-    loading: false
+    loading: false,
   };
 };

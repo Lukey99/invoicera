@@ -9,6 +9,6 @@ export const useTableViewManager = () => {
     updateView: jest.fn(),
     deleteView: jest.fn(),
     setCurrentView: jest.fn(),
-    fetchViews: jest.fn()
+    fetchViews: jest.fn(),
   };
 };

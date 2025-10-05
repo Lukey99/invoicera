@@ -23,9 +23,9 @@ export const useErrorHandler = (): UseErrorHandlerReturn => {
   const handleError = useCallback((error: Error | string, context?: string) => {
     const errorMessage = typeof error === 'string' ? error : error.message;
     const errorId = `error_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    
+
     console.error(`[${context || 'Unknown'}] Error:`, errorMessage);
-    
+
     setErrorState({
       hasError: true,
       error: errorMessage,

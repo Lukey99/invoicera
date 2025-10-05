@@ -18,10 +18,10 @@ export const usePerformance = (componentName: string) => {
   useEffect(() => {
     const endTime = performance.now();
     const renderTime = endTime - startTime.current;
-    
+
     renderCount.current += 1;
     renderTimes.current.push(renderTime);
-    
+
     // Keep only last 10 render times for average calculation
     if (renderTimes.current.length > 10) {
       renderTimes.current = renderTimes.current.slice(-10);
@@ -29,9 +29,10 @@ export const usePerformance = (componentName: string) => {
   });
 
   const metrics: PerformanceMetrics = useMemo(() => {
-    const averageRenderTime = renderTimes.current.length > 0
-      ? renderTimes.current.reduce((sum, time) => sum + time, 0) / renderTimes.current.length
-      : 0;
+    const averageRenderTime =
+      renderTimes.current.length > 0
+        ? renderTimes.current.reduce((sum, time) => sum + time, 0) / renderTimes.current.length
+        : 0;
 
     return {
       renderCount: renderCount.current,
@@ -61,11 +62,11 @@ export const useExpensiveCalculation = <T,>(
     const startTime = performance.now();
     const result = calculation();
     const endTime = performance.now();
-    
+
     if (process.env.NODE_ENV === 'development') {
       console.log(`[Performance] Expensive calculation took ${endTime - startTime}ms`);
     }
-    
+
     return result;
   }, dependencies);
 };
@@ -97,10 +98,13 @@ export const useThrottle = <T,>(value: T, limit: number): T => {
       setThrottledValue(value);
       lastRan.current = Date.now();
     } else {
-      const timer = setTimeout(() => {
-        setThrottledValue(value);
-        lastRan.current = Date.now();
-      }, limit - (Date.now() - lastRan.current));
+      const timer = setTimeout(
+        () => {
+          setThrottledValue(value);
+          lastRan.current = Date.now();
+        },
+        limit - (Date.now() - lastRan.current)
+      );
 
       return () => clearTimeout(timer);
     }

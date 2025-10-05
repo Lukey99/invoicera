@@ -12,7 +12,7 @@ import GlobalMonitoringProvider from '../components/GlobalMonitoringProvider';
 import { useAnalytics } from '../lib/monitoring/analytics';
 import { usePerformanceMonitoring } from '../lib/monitoring/performance';
 import { useErrorTracking } from '../lib/monitoring/errorTracking';
-import type { RevenueData } from '../types';
+import type { ChartRevenueData } from '../types';
 
 const LoadingSpinner = memo(() => (
   <div className="flex items-center justify-center h-96">
@@ -29,20 +29,20 @@ const DashboardPage = memo(() => {
   const [loading, setLoading] = useState(true);
 
   // Hooks pour les données Supabase
-  const { 
-    invoices, 
-    loading: invoicesLoading, 
-    getLargestPendingInvoices, 
-    getInvoicesDueSoon, 
-    getRecentlyPaidInvoices 
+  const {
+    invoices,
+    loading: invoicesLoading,
+    getLargestPendingInvoices,
+    getInvoicesDueSoon,
+    getRecentlyPaidInvoices,
   } = useInvoices();
 
   const { clients, loading: clientsLoading } = useClients();
 
   // Hook personnalisé pour les métriques
-  const { metrics } = useDashboardMetrics({ 
-    invoices, 
-    clients 
+  const { metrics } = useDashboardMetrics({
+    invoices,
+    clients,
   });
 
   // Hooks de monitoring
@@ -51,7 +51,7 @@ const DashboardPage = memo(() => {
   const { track } = useErrorTracking();
 
   // Données de revenus pour le graphique (données de démonstration)
-  const revenueData = useMemo((): RevenueData[] => {
+  const revenueData = useMemo((): ChartRevenueData[] => {
     return []; // Utilise les données de démonstration du composant
   }, []);
 
@@ -101,7 +101,7 @@ const DashboardPage = memo(() => {
         </section>
 
         {/* Section des factures importantes */}
-        <InvoiceSection 
+        <InvoiceSection
           invoices={invoices || []}
           getLargestPendingInvoices={getLargestPendingInvoices}
           getInvoicesDueSoon={getInvoicesDueSoon}

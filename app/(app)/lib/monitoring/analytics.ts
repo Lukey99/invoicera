@@ -23,7 +23,8 @@ class AnalyticsService {
 
   constructor() {
     this.sessionId = this.generateSessionId();
-    this.isEnabled = process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production';
+    this.isEnabled =
+      process.env.NODE_ENV === 'development' || process.env.NODE_ENV === 'production';
   }
 
   private generateSessionId(): string {
@@ -46,7 +47,12 @@ class AnalyticsService {
   }
 
   // Métriques de performance
-  trackMetric(name: string, value: number, unit: string = 'ms', context?: Record<string, any>): void {
+  trackMetric(
+    name: string,
+    value: number,
+    unit: string = 'ms',
+    context?: Record<string, any>
+  ): void {
     if (!this.isEnabled) return;
 
     const metric: PerformanceMetric = {
@@ -89,7 +95,11 @@ class AnalyticsService {
   }
 
   // Performance des composants
-  trackComponentRender(componentName: string, renderTime: number, props?: Record<string, any>): void {
+  trackComponentRender(
+    componentName: string,
+    renderTime: number,
+    props?: Record<string, any>
+  ): void {
     this.trackMetric('component_render', renderTime, 'ms', {
       component: componentName,
       props,

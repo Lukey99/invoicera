@@ -7,6 +7,6 @@ export const useServiceWorker = () => {
     registration: null,
     install: jest.fn(),
     uninstall: jest.fn(),
-    update: jest.fn()
+    update: jest.fn(),
   };
 };

@@ -7,6 +7,6 @@ export const useDeliveries = () => {
     fetchDeliveries: jest.fn(),
     updateDelivery: jest.fn(),
     deleteDelivery: jest.fn(),
-    createDelivery: jest.fn()
+    createDelivery: jest.fn(),
   };
 };

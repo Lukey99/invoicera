@@ -10,7 +10,7 @@ export const useTableWithViews = () => {
       page: 1,
       limit: 10,
       total: 0,
-      totalPages: 0
+      totalPages: 0,
     },
     filters: {},
     sorting: {},
@@ -21,6 +21,6 @@ export const useTableWithViews = () => {
     updateView: jest.fn(),
     deleteView: jest.fn(),
     setCurrentView: jest.fn(),
-    refetch: jest.fn()
+    refetch: jest.fn(),
   };
 };

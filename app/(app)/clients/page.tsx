@@ -1,15 +1,33 @@
 'use client';
-import { useMemo } from 'react';
+import { useMemo, memo, useCallback } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, MetricsGrid } from '../components';
 import { useTableWithViews } from '../hooks/useTableWithViews';
 import { useClients } from '../hooks/useClients';
 import { useTableViews } from '../hooks/useTableViews';
+import { usePageOptimization } from '../hooks/usePageOptimization';
 import { TableViewConfig } from '../components/types/tableView';
 import { Client } from '../lib/supabase/clients';
 
-export default function ClientsPage() {
+const ClientsPage = memo(() => {
+  // Hook d'optimisation de page
+  const {
+    isLoading: pageLoading,
+    error: pageError,
+    hasError,
+    retry,
+    trackUserAction,
+    trackPageView,
+    performanceMetrics,
+  } = usePageOptimization({
+    pageName: 'clients',
+    enableAnalytics: true,
+    enablePerformanceTracking: true,
+    enableErrorTracking: true,
+    loadingDelay: 800,
+    preloadResources: ['/api/clients', '/api/table-views'],
+  });
   // Hook pour les clients Supabase
   const { clients, loading, error, refetch: refetchClients } = useClients();
 
@@ -134,7 +152,7 @@ export default function ClientsPage() {
   const columns = useMemo(
     () => [
       {
-        key: 'client',
+        key: 'name',
         label: 'Client',
         width: 'flex-1',
         sortable: true,
@@ -151,7 +169,7 @@ export default function ClientsPage() {
         ),
       },
       {
-        key: 'contact',
+        key: 'email',
         label: 'Contact',
         width: 'flex-1',
         sortable: true,
@@ -162,6 +180,35 @@ export default function ClientsPage() {
             </div>
             <span className="text-slate-900 dark:text-white">{client.email || '—'}</span>
           </div>
+        ),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        width: 'w-32',
+        sortable: true,
+        render: (client: Client) => (
+          <span className="text-slate-900 dark:text-white">{client.type || '—'}</span>
+        ),
+      },
+      {
+        key: 'total_orders',
+        label: 'Commandes',
+        width: 'w-24',
+        sortable: true,
+        render: (client: Client) => (
+          <span className="text-slate-900 dark:text-white">{client.total_orders || 0}</span>
+        ),
+      },
+      {
+        key: 'total_value',
+        label: 'Valeur',
+        width: 'w-32',
+        sortable: true,
+        render: (client: Client) => (
+          <span className="text-slate-900 dark:text-white">
+            €{(client.total_value || 0).toLocaleString()}
+          </span>
         ),
       },
       {
@@ -192,32 +239,43 @@ export default function ClientsPage() {
     []
   );
 
-  // Actions de la toolbar
+  // Actions de la toolbar optimisées
   const toolbarActions = useMemo(
     () => (
       <div className="flex gap-2">
         <button
-          onClick={clearFilters}
+          onClick={useCallback(() => {
+            clearFilters();
+            trackUserAction('clear_filters', { page: 'clients' });
+          }, [clearFilters, trackUserAction])}
           className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
         >
           Effacer les filtres
         </button>
         <button
-          onClick={() => console.log('Export des clients')}
+          onClick={useCallback(() => {
+            console.log('Export des clients');
+            trackUserAction('export_clients', { page: 'clients' });
+          }, [trackUserAction])}
           className="px-4 py-2 bg-purple-500 text-white text-sm rounded-lg hover:bg-purple-600 transition-colors"
         >
           Exporter
         </button>
-        <button className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl">
+        <button
+          onClick={useCallback(() => {
+            trackUserAction('create_client', { page: 'clients' });
+          }, [trackUserAction])}
+          className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl"
+        >
           + Nouveau client
         </button>
       </div>
     ),
-    [clearFilters]
+    [clearFilters, trackUserAction]
   );
 
-  // Gestion des erreurs
-  if (error) {
+  // Gestion des erreurs optimisée
+  if (hasError || error) {
     return (
       <PageLayout
         title="Clients Mode"
@@ -230,13 +288,37 @@ export default function ClientsPage() {
             <h3 className="text-lg font-medium text-slate-900 dark:text-white mb-2">
               Erreur de chargement
             </h3>
-            <p className="text-slate-600 dark:text-slate-400 mb-4">{error}</p>
+            <p className="text-slate-600 dark:text-slate-400 mb-4">
+              {pageError?.message || error || 'Une erreur est survenue'}
+            </p>
             <button
-              onClick={refetchClients}
+              onClick={useCallback(() => {
+                retry();
+                refetchClients();
+                trackUserAction('retry_page', { page: 'clients' });
+              }, [retry, refetchClients, trackUserAction])}
               className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
             >
               Réessayer
             </button>
+          </div>
+        </div>
+      </PageLayout>
+    );
+  }
+
+  // État de chargement optimisé
+  if (pageLoading || loading) {
+    return (
+      <PageLayout
+        title="Clients Mode"
+        description="Gérez vos clients de prêt-à-porter et leurs commandes"
+        stats={[]}
+      >
+        <div className="flex items-center justify-center h-64">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+            <p className="text-slate-600 dark:text-slate-400">Chargement des clients...</p>
           </div>
         </div>
       </PageLayout>
@@ -250,7 +332,13 @@ export default function ClientsPage() {
       stats={clientMetrics}
       search={{
         value: '',
-        onChange: handleSearch,
+        onChange: useCallback(
+          (value: string) => {
+            handleSearch(value);
+            trackUserAction('search_clients', { query: value, page: 'clients' });
+          },
+          [handleSearch, trackUserAction]
+        ),
         placeholder: 'Rechercher par nom, ville, type...',
         label: 'Rechercher',
       }}
@@ -259,11 +347,43 @@ export default function ClientsPage() {
         views: views,
         currentView: null,
         isLoading: viewsLoading,
-        onSelectView: loadView,
-        onSaveCurrentView: saveCurrentView,
-        onDeleteView: deleteView,
-        onDuplicateView: duplicateView,
-        onSetDefault: (id: string) => setAsDefault(id, 'clients'),
+        onSelectView: useCallback(
+          (view: any) => {
+            loadView(view.id);
+            trackUserAction('select_view', { viewId: view.id, page: 'clients' });
+          },
+          [loadView, trackUserAction]
+        ),
+        onSaveCurrentView: useCallback(
+          async (name: string, description?: string, isPublic?: boolean) => {
+            const view = await saveCurrentView(name);
+            trackUserAction('save_view', { viewName: name, page: 'clients' });
+            return view;
+          },
+          [saveCurrentView, trackUserAction]
+        ),
+        onDeleteView: useCallback(
+          async (viewId: string) => {
+            await deleteView(viewId);
+            trackUserAction('delete_view', { viewId, page: 'clients' });
+          },
+          [deleteView, trackUserAction]
+        ),
+        onDuplicateView: useCallback(
+          async (viewId: string, newName: string) => {
+            const view = await duplicateView(viewId, newName);
+            trackUserAction('duplicate_view', { viewId, page: 'clients' });
+            return view;
+          },
+          [duplicateView, trackUserAction]
+        ),
+        onSetDefault: useCallback(
+          async (id: string) => {
+            await setAsDefault(id, 'clients');
+            trackUserAction('set_default_view', { viewId: id, page: 'clients' });
+          },
+          [setAsDefault, trackUserAction]
+        ),
         canCreateView: true,
         canDeleteView: view => !view.isDefault,
       }}
@@ -277,12 +397,24 @@ export default function ClientsPage() {
           columns={columns}
           loading={loading}
           sortConfig={sortConfig}
-          onSort={handleSort}
+          onSort={useCallback(
+            (key: string) => {
+              handleSort(key);
+              trackUserAction('sort_table', { column: key, direction: 'asc', page: 'clients' });
+            },
+            [handleSort, trackUserAction]
+          )}
           emptyState={{
             icon: '👥',
             title: 'Aucun client',
             description: 'Ajoutez votre premier client pour commencer',
-            action: { label: 'Ajouter un client', onClick: () => console.log('Ajouter client') },
+            action: {
+              label: 'Ajouter un client',
+              onClick: useCallback(() => {
+                console.log('Ajouter client');
+                trackUserAction('create_client_from_empty', { page: 'clients' });
+              }, [trackUserAction]),
+            },
           }}
         />
 
@@ -291,10 +423,26 @@ export default function ClientsPage() {
           totalPages={Math.ceil(pagination.total / pagination.pageSize)}
           totalItems={pagination.total}
           pageSize={pagination.pageSize}
-          onPageChange={handlePageChange}
-          onPageSizeChange={handlePageSizeChange}
+          onPageChange={useCallback(
+            (page: number) => {
+              handlePageChange(page);
+              trackUserAction('change_page', { page, pageName: 'clients' });
+            },
+            [handlePageChange, trackUserAction]
+          )}
+          onPageSizeChange={useCallback(
+            (pageSize: number) => {
+              handlePageSizeChange(pageSize);
+              trackUserAction('change_page_size', { pageSize, page: 'clients' });
+            },
+            [handlePageSizeChange, trackUserAction]
+          )}
         />
       </div>
     </PageLayout>
   );
-}
+});
+
+ClientsPage.displayName = 'ClientsPage';
+
+export default ClientsPage;

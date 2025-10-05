@@ -9,6 +9,6 @@ export const useInvoices = () => {
     deleteInvoice: jest.fn(),
     getLargestPendingInvoices: jest.fn(() => []),
     getInvoicesDueSoon: jest.fn(() => []),
-    getRecentlyPaidInvoices: jest.fn(() => [])
+    getRecentlyPaidInvoices: jest.fn(() => []),
   };
 };

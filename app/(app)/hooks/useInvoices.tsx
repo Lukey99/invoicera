@@ -22,7 +22,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567890',
       created_by: 'user1',
-      updated_at: '2025-01-10T10:30:00Z'
+      updated_at: '2025-01-10T10:30:00Z',
     },
     {
       id: '2',
@@ -36,7 +36,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567891',
       created_by: 'user1',
-      updated_at: '2025-01-15T14:20:00Z'
+      updated_at: '2025-01-15T14:20:00Z',
     },
     {
       id: '3',
@@ -50,7 +50,7 @@ export function useInvoices() {
       delivery_id: 'del_001',
       stripe_invoice_id: 'in_1234567892',
       created_by: 'user1',
-      updated_at: '2025-01-20T16:45:00Z'
+      updated_at: '2025-01-20T16:45:00Z',
     },
     {
       id: '4',
@@ -64,7 +64,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567893',
       created_by: 'user1',
-      updated_at: '2024-12-20T11:00:00Z'
+      updated_at: '2024-12-20T11:00:00Z',
     },
     {
       id: '5',
@@ -78,7 +78,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567894',
       created_by: 'user1',
-      updated_at: '2025-01-22T10:15:00Z'
+      updated_at: '2025-01-22T10:15:00Z',
     },
     {
       id: '6',
@@ -92,7 +92,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567895',
       created_by: 'user1',
-      updated_at: '2025-01-12T16:45:00Z'
+      updated_at: '2025-01-12T16:45:00Z',
     },
     {
       id: '7',
@@ -106,7 +106,7 @@ export function useInvoices() {
       delivery_id: 'del_002',
       stripe_invoice_id: 'in_1234567896',
       created_by: 'user1',
-      updated_at: '2025-01-23T14:20:00Z'
+      updated_at: '2025-01-23T14:20:00Z',
     },
     {
       id: '8',
@@ -120,7 +120,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567897',
       created_by: 'user1',
-      updated_at: '2024-12-15T12:00:00Z'
+      updated_at: '2024-12-15T12:00:00Z',
     },
     {
       id: '9',
@@ -134,7 +134,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567898',
       created_by: 'user1',
-      updated_at: '2025-01-24T09:30:00Z'
+      updated_at: '2025-01-24T09:30:00Z',
     },
     {
       id: '10',
@@ -148,7 +148,7 @@ export function useInvoices() {
       delivery_id: null,
       stripe_invoice_id: 'in_1234567899',
       created_by: 'user1',
-      updated_at: '2025-01-08T14:25:00Z'
+      updated_at: '2025-01-08T14:25:00Z',
     },
     {
       id: '11',
@@ -162,7 +162,7 @@ export function useInvoices() {
       delivery_id: 'del_003',
       stripe_invoice_id: 'in_1234567900',
       created_by: 'user1',
-      updated_at: '2025-01-25T16:30:00Z'
+      updated_at: '2025-01-25T16:30:00Z',
     },
     {
       id: '12',
@@ -176,7 +176,7 @@ export function useInvoices() {
       delivery_id: 'del_004',
       stripe_invoice_id: 'in_1234567901',
       created_by: 'user1',
-      updated_at: '2025-01-26T11:20:00Z'
+      updated_at: '2025-01-26T11:20:00Z',
     },
     {
       id: '13',
@@ -190,19 +190,19 @@ export function useInvoices() {
       delivery_id: 'del_005',
       stripe_invoice_id: 'in_1234567902',
       created_by: 'user1',
-      updated_at: '2025-01-24T13:45:00Z'
-    }
+      updated_at: '2025-01-24T13:45:00Z',
+    },
   ];
 
   const fetchInvoices = async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       // Pour le moment, utiliser directement les données mockées
       console.log('Chargement des données mockées pour les factures');
       setInvoices(getMockInvoices());
-      
+
       // TODO: Réactiver quand la base de données sera configurée
       // const data = await InvoiceService.getAll();
       // if (!data || data.length === 0) {
@@ -242,49 +242,57 @@ export function useInvoices() {
   }, [invoices]);
 
   // Récupérer les plus grosses factures en attente de paiement
-  const getLargestPendingInvoices = useCallback((limit: number = 5) => {
-    return invoices
-      .filter(invoice => invoice.status === 'open')
-      .sort((a, b) => b.total - a.total)
-      .slice(0, limit);
-  }, [invoices]);
+  const getLargestPendingInvoices = useCallback(
+    (limit: number = 5) => {
+      return invoices
+        .filter(invoice => invoice.status === 'open')
+        .sort((a, b) => b.total - a.total)
+        .slice(0, limit);
+    },
+    [invoices]
+  );
 
   // Récupérer les factures bientôt à échéance (créées il y a plus de 20 jours)
-  const getInvoicesDueSoon = useCallback((limit: number = 5) => {
-    const twentyDaysAgo = new Date();
-    twentyDaysAgo.setDate(twentyDaysAgo.getDate() - 20);
-    
-    return invoices
-      .filter(invoice => {
-        if (invoice.status !== 'open' || !invoice.created_at) return false;
-        // Factures créées il y a plus de 20 jours (considérées comme bientôt à échéance)
-        return new Date(invoice.created_at) < twentyDaysAgo;
-      })
-      .sort((a, b) => {
-        if (!a.created_at || !b.created_at) return 0;
-        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      })
-      .slice(0, limit);
-  }, [invoices]);
+  const getInvoicesDueSoon = useCallback(
+    (limit: number = 5) => {
+      const twentyDaysAgo = new Date();
+      twentyDaysAgo.setDate(twentyDaysAgo.getDate() - 20);
+
+      return invoices
+        .filter(invoice => {
+          if (invoice.status !== 'open' || !invoice.created_at) return false;
+          // Factures créées il y a plus de 20 jours (considérées comme bientôt à échéance)
+          return new Date(invoice.created_at) < twentyDaysAgo;
+        })
+        .sort((a, b) => {
+          if (!a.created_at || !b.created_at) return 0;
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        })
+        .slice(0, limit);
+    },
+    [invoices]
+  );
 
   // Récupérer les factures récemment payées
-  const getRecentlyPaidInvoices = useCallback((limit: number = 5) => {
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-    
-    return invoices
-      .filter(invoice => 
-        invoice.status === 'paid' && 
-        invoice.paid_at && 
-        new Date(invoice.paid_at) > sevenDaysAgo
-      )
-      .sort((a, b) => {
-        const paidAtA = a.paid_at ? new Date(a.paid_at) : new Date(0);
-        const paidAtB = b.paid_at ? new Date(b.paid_at) : new Date(0);
-        return paidAtB.getTime() - paidAtA.getTime();
-      })
-      .slice(0, limit);
-  }, [invoices]);
+  const getRecentlyPaidInvoices = useCallback(
+    (limit: number = 5) => {
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+      return invoices
+        .filter(
+          invoice =>
+            invoice.status === 'paid' && invoice.paid_at && new Date(invoice.paid_at) > sevenDaysAgo
+        )
+        .sort((a, b) => {
+          const paidAtA = a.paid_at ? new Date(a.paid_at) : new Date(0);
+          const paidAtB = b.paid_at ? new Date(b.paid_at) : new Date(0);
+          return paidAtB.getTime() - paidAtA.getTime();
+        })
+        .slice(0, limit);
+    },
+    [invoices]
+  );
 
   const refetch = () => {
     fetchInvoices();
