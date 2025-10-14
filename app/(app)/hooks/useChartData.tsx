@@ -61,6 +61,8 @@ export const useChartData = ({ data, timeRange, currentDate }: UseChartDataProps
       // Créer des données selon la période sélectionnée
       if (timeRange === '1w') {
         // 1S : Données par jour (7 jours, du lundi au dimanche)
+        const dayNames = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+        
         for (let i = 0; i < 7; i++) {
           const date = new Date(startDate);
           date.setDate(date.getDate() + i);
@@ -76,7 +78,10 @@ export const useChartData = ({ data, timeRange, currentDate }: UseChartDataProps
 
           cumulativeAmount += Math.round(dailyAmount);
 
-          const label = date.toLocaleDateString('fr-FR', { weekday: 'short' });
+          const label = dayNames[i]; // Utiliser le tableau fixe
+          
+          // Debug: vérifier que nous avons bien les 7 jours
+          console.log(`Jour ${i + 1}: ${label} (${date.toLocaleDateString('fr-FR')})`);
 
           // Générer des données de référence (semaine précédente) - CUMULÉ
           const previousDate = new Date(date);
@@ -96,7 +101,7 @@ export const useChartData = ({ data, timeRange, currentDate }: UseChartDataProps
             amount: cumulativeAmount,
             amountPrevious: previousCumulativeAmount,
             dailyAmount: Math.round(dailyAmount),
-            day: (i + 1).toString(),
+            day: label, // Utiliser le label du jour au lieu de l'index
             dayLabel: label,
             month: date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }),
           });
@@ -248,11 +253,131 @@ export const useChartData = ({ data, timeRange, currentDate }: UseChartDataProps
 
       return defaultData;
     }
-    return data.map((d, index) => ({
-      ...d,
-      day: (index + 1).toString(),
-      dayLabel: new Date(d.date).getDate().toString(),
-      month: new Date(d.date).toLocaleDateString('fr-FR', { month: 'short' }),
-    })) as ChartDataPoint[];
+    // Utiliser les vraies données: calculer le cumulé et les séries passées/futures
+    const sorted = [...data].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+    // Construire une map date (YYYY-MM-DD) -> montant du jour
+    const dayKey = (d: Date) => {
+      const y = d.getFullYear();
+      const m = (d.getMonth() + 1).toString().padStart(2, '0');
+      const day = d.getDate().toString().padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    };
+
+    const dailyMap = new Map<string, number>();
+    for (const entry of sorted) {
+      const d = new Date(entry.date);
+      const key = dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+      // entry.amount est en centimes (Stripe). Convertir en euros pour le graphique
+      const dailyEuros = (Math.round(entry.amount || 0)) / 100;
+      dailyMap.set(key, (dailyMap.get(key) || 0) + dailyEuros);
+    }
+
+    // Générer tous les jours du mois sélectionné quand on est en vue 1m
+    const generateMonthSeries = () => {
+      const start = new Date(currentDate);
+      start.setDate(1);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+      end.setHours(0, 0, 0, 0);
+
+      const series: ChartDataPoint[] = [];
+      let cum = 0;
+      let idx = 0;
+      for (
+        let cursor = new Date(start);
+        cursor.getTime() <= end.getTime();
+        cursor.setDate(cursor.getDate() + 1)
+      ) {
+        const key = dayKey(cursor);
+        const daily = dailyMap.get(key) || 0;
+        cum += daily;
+        series.push({
+          date: new Date(cursor).toISOString(),
+          amount: cum,
+          amountPrevious: 0,
+          dailyAmount: daily,
+          day: (++idx).toString(),
+          dayLabel: cursor.getDate().toString(),
+          month: cursor.toLocaleDateString('fr-FR', { month: 'short' }),
+          pastAmount: null,
+          futureAmount: null,
+          pastAmountPrevious: null,
+          futureAmountPrevious: null,
+          isCurrentTime: false,
+          verticalLine: null,
+        });
+      }
+      return series;
+    };
+
+    let points: ChartDataPoint[];
+    if (timeRange === '1m') {
+      // Étendre à tous les jours du mois
+      points = generateMonthSeries();
+    } else {
+      // Fallback: utiliser les jours présents dans les données
+      let cumulativeAmount = 0;
+      points = sorted.map((d, idx) => {
+        const euros = (Math.round(d.amount || 0)) / 100;
+        cumulativeAmount += euros;
+        const dateObj = new Date(d.date);
+        return {
+          date: dateObj.toISOString(),
+          amount: cumulativeAmount,
+          amountPrevious: 0,
+          dailyAmount: euros,
+          day: (idx + 1).toString(),
+          dayLabel: dateObj.getDate().toString(),
+          month: dateObj.toLocaleDateString('fr-FR', { month: 'short' }),
+          pastAmount: null,
+          futureAmount: null,
+          pastAmountPrevious: null,
+          futureAmountPrevious: null,
+          isCurrentTime: false,
+          verticalLine: null,
+        };
+      });
+    }
+
+    // Position temporelle actuelle dans la série
+    const findCurrentIndex = (): number => {
+      if (points.length === 0) return 0;
+      const today = new Date(currentDate);
+      today.setHours(0, 0, 0, 0);
+      // Trouver le dernier point <= aujourd'hui
+      let idx = points.findIndex(p => {
+        const d = new Date(p.date);
+        d.setHours(0, 0, 0, 0);
+        return d.getTime() === today.getTime();
+      });
+      if (idx === -1) {
+        idx = points.findIndex(p => new Date(p.date).getTime() > today.getTime());
+        idx = idx === -1 ? points.length - 1 : Math.max(0, idx - 1);
+      }
+      return idx;
+    };
+
+    const currentIndex = findCurrentIndex();
+    const lastValue = points[currentIndex]?.amount || 0;
+
+    const enriched = points.map((item, index) => {
+      const isPastOrCurrent = index <= currentIndex;
+      const isCurrent = index === currentIndex;
+      const isCurrentOrFuture = index >= currentIndex;
+      const isFuture = index > currentIndex;
+
+      return {
+        ...item,
+        isCurrentTime: isCurrent,
+        pastAmount: isPastOrCurrent ? item.amount : null,
+        futureAmount: isCurrentOrFuture ? (isFuture ? lastValue : item.amount) : null,
+        // séries "précédentes" non disponibles → rester null pour ne pas afficher
+        pastAmountPrevious: null,
+        futureAmountPrevious: null,
+      };
+    });
+
+    return enriched;
   }, [data, timeRange, currentDate]);
 };

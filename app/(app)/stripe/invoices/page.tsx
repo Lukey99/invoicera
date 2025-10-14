@@ -1,18 +1,20 @@
 'use client';
-import { useState, useMemo, useEffect, Suspense, memo, useCallback } from 'react';
+import { useState, useMemo, useEffect, Suspense, memo, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import PageLayout from '../../components/PageLayout';
 import StatusPill from '../../components/StatusPill';
 import DataTable from '../../components/DataTable';
-import { Pagination, MetricsGrid, Select } from '../../components';
+import { Pagination, Select } from '../../components';
+import MetricsGrid from '../../components/MetricsGrid';
 import DeliveryCreationModal from '../../components/DeliveryCreationModal';
 import useDeliveryNotifications from '../../hooks/useDeliveryNotifications';
 import { useTableWithViews } from '../../hooks/useTableWithViews';
-import { useInvoices } from '../../hooks/useInvoices';
+import { useStripeInvoices } from '../../hooks/useStripeInvoices';
+import { useServerSentEvents } from '../../hooks/useServerSentEvents';
 import { useTableViews } from '../../hooks/useTableViews';
 import { usePageOptimization } from '../../hooks/usePageOptimization';
 import { TableViewConfig } from '../../components/types/tableView';
-import { Invoice } from '../../lib/supabase/invoices';
+import type { Invoice } from '../../types';
 
 const InvoicesPageContent = memo(() => {
   // Hook d'optimisation de page
@@ -30,24 +32,61 @@ const InvoicesPageContent = memo(() => {
     enablePerformanceTracking: true,
     enableErrorTracking: true,
     loadingDelay: 800,
-    preloadResources: ['/api/invoices', '/api/table-views', '/api/deliveries'],
+    preloadResources: ['/api/stripe/invoices', '/api/table-views', '/api/deliveries'],
   });
   const [showDeliveryModal, setShowDeliveryModal] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const searchParams = useSearchParams();
 
-  // Hook pour les factures Supabase
-  const {
-    invoices,
-    loading,
-    error,
-    refetch: refetchInvoices,
-    updateInvoice,
-    getInvoicesWithoutDelivery,
-  } = useInvoices();
+  // Hook pour les factures Stripe
+  const { invoices, loading, error, refetch: refetchInvoices } = useStripeInvoices();
+
+  // Abonnement SSE Stripe: refetch automatique sur mise à jour
+  const sse = useServerSentEvents({ url: '/api/stripe/sse', events: ['payment_update'], autoConnect: true });
+  const sseDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const lastMessageIdRef = useRef<string | null>(null);
+
+  // Stabiliser la fonction de refetch
+  const stableRefetch = useCallback(() => {
+    refetchInvoices();
+  }, [refetchInvoices]);
+
+  useEffect(() => {
+    if (sse.lastMessage?.type === 'payment_update') {
+      // Éviter les refetch en double pour le même message
+      const messageId = sse.lastMessage?.data?.id || sse.lastMessage?.timestamp;
+      if (messageId && messageId === lastMessageIdRef.current) {
+        return;
+      }
+      
+      lastMessageIdRef.current = messageId;
+      
+      if (sseDebounceRef.current) clearTimeout(sseDebounceRef.current);
+      sseDebounceRef.current = setTimeout(() => {
+        stableRefetch();
+      }, 300); // Augmenter le debounce à 300ms
+    }
+    return () => {
+      if (sseDebounceRef.current) {
+        clearTimeout(sseDebounceRef.current);
+        sseDebounceRef.current = null;
+      }
+    };
+  }, [sse.lastMessage, stableRefetch]);
 
   // Hook pour les notifications de livraison
   const { createDelivery, deliveries } = useDeliveryNotifications();
+
+  // Normaliser les champs pour la table (createdAt/paidAt/deliveryId)
+  const normalizedInvoices = useMemo(() => {
+    return (invoices || []).map(inv => ({
+      ...inv,
+      createdAt: inv.created_at,
+      paidAt: inv.paid_at,
+      dueDate: inv.due_date,
+      deliveryId: undefined,
+    }));
+  }, [invoices]);
 
   // Hook pour les vues de table
   const {
@@ -62,8 +101,8 @@ const InvoicesPageContent = memo(() => {
 
   // Configuration par défaut des vues
   const defaultViewConfig: TableViewConfig = {
-    visibleColumns: ['number', 'customer', 'total', 'status', 'createdAt', 'paidAt', 'delivery'],
-    columnOrder: ['number', 'customer', 'total', 'status', 'createdAt', 'paidAt', 'delivery'],
+    visibleColumns: ['number', 'customer', 'total', 'status', 'createdAt', 'dueDate', 'paidAt', 'delivery'],
+    columnOrder: ['number', 'customer', 'total', 'status', 'createdAt', 'dueDate', 'paidAt', 'delivery'],
     filters: [],
     searchQuery: '',
     searchFields: ['number', 'id', 'customer'],
@@ -79,6 +118,7 @@ const InvoicesPageContent = memo(() => {
     data: paginatedInvoices,
     pagination,
     sortConfig,
+    filters,
     handleSort,
     handleFilter,
     handleSearch,
@@ -89,7 +129,7 @@ const InvoicesPageContent = memo(() => {
     loadView,
     saveCurrentView,
   } = useTableWithViews({
-    data: invoices,
+    data: normalizedInvoices,
     tableId: 'invoices',
     searchableFields: ['number', 'id', 'customer'],
     defaultViewConfig,
@@ -119,77 +159,7 @@ const InvoicesPageContent = memo(() => {
     },
   });
 
-  // Données mockées pour les tests
-  const mockInvoices = [
-    {
-      id: 'in_001',
-      number: 'INV-2025-001',
-      status: 'paid',
-      customer: 'Boutique Mode Paris',
-      total: 125000,
-      currency: 'eur',
-      createdAt: '2025-01-15T10:00:00Z',
-      paidAt: '2025-01-16T14:30:00Z',
-      deliveryId: 'del_001',
-    },
-    {
-      id: 'in_002',
-      number: 'INV-2025-002',
-      status: 'open',
-      customer: 'Fashion Store Lyon',
-      total: 85000,
-      currency: 'eur',
-      createdAt: '2025-01-10T09:00:00Z',
-      paidAt: null,
-      deliveryId: null,
-    },
-    {
-      id: 'in_003',
-      number: 'INV-2025-003',
-      status: 'paid',
-      customer: 'Kids Fashion',
-      total: 32000,
-      currency: 'eur',
-      createdAt: '2025-01-08T08:00:00Z',
-      paidAt: '2025-01-09T11:15:00Z',
-      deliveryId: 'del_002',
-    },
-    {
-      id: 'in_004',
-      number: 'INV-2025-004',
-      status: 'open',
-      customer: 'Luxury Accessories',
-      total: 180000,
-      currency: 'eur',
-      createdAt: '2025-01-05T14:00:00Z',
-      paidAt: null,
-      deliveryId: null,
-    },
-    {
-      id: 'in_005',
-      number: 'INV-2025-005',
-      status: 'paid',
-      customer: 'Accessories Plus',
-      total: 95000,
-      currency: 'eur',
-      createdAt: '2025-01-13T12:00:00Z',
-      paidAt: '2025-01-14T16:45:00Z',
-      deliveryId: null, // Pas de livraison créée
-    },
-    {
-      id: 'in_006',
-      number: 'INV-2025-006',
-      status: 'open',
-      customer: 'Denim Store',
-      total: 68000,
-      currency: 'eur',
-      createdAt: '2025-01-16T08:30:00Z',
-      paidAt: null,
-      deliveryId: null,
-    },
-  ];
-
-  // Les données viennent maintenant de Supabase via le hook useInvoices
+  // Les données viennent du hook useInvoices (Stripe API)
 
   // Appliquer le filtre de retard depuis l'URL
   useEffect(() => {
@@ -294,7 +264,6 @@ const InvoicesPageContent = memo(() => {
               >
                 {invoice.number ?? invoice.id}
               </a>
-              <p className="text-xs text-slate-500 dark:text-slate-400">ID: {invoice.id}</p>
             </div>
           </div>
         ),
@@ -336,20 +305,42 @@ const InvoicesPageContent = memo(() => {
         label: 'Créée le',
         width: 'w-1/6',
         sortable: true,
-        render: (invoice: Invoice) => (
+        render: (invoice: any) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {invoice.created_at ? new Date(invoice.created_at).toLocaleDateString('fr-FR') : 'N/A'}
+            {invoice.createdAt ? new Date(invoice.createdAt).toLocaleDateString('fr-FR') : 'N/A'}
           </span>
         ),
+      },
+      {
+        key: 'dueDate',
+        label: 'Échéance',
+        width: 'w-1/6',
+        sortable: true,
+        render: (invoice: any) => {
+          if (!invoice.dueDate) {
+            return <span className="text-sm text-slate-400">—</span>;
+          }
+          
+          const dueDate = new Date(invoice.dueDate);
+          const today = new Date();
+          const isOverdue = dueDate < today && invoice.status !== 'paid';
+          
+          return (
+            <span className={`text-sm ${isOverdue ? 'text-red-600 dark:text-red-400 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+              {dueDate.toLocaleDateString('fr-FR')}
+              {isOverdue && <span className="ml-1 text-xs">⚠️</span>}
+            </span>
+          );
+        },
       },
       {
         key: 'paidAt',
         label: 'Payée le',
         width: 'w-1/6',
         sortable: true,
-        render: (invoice: Invoice) => (
+        render: (invoice: any) => (
           <span className="text-sm text-slate-600 dark:text-slate-400">
-            {invoice.paid_at ? new Date(invoice.paid_at).toLocaleDateString('fr-FR') : '—'}
+            {invoice.paidAt ? new Date(invoice.paidAt).toLocaleDateString('fr-FR') : '—'}
           </span>
         ),
       },
@@ -358,15 +349,15 @@ const InvoicesPageContent = memo(() => {
         label: 'Livraison',
         width: 'w-1/6',
         sortable: true,
-        render: (invoice: Invoice) => {
+        render: (invoice: any) => {
           if (invoice.status !== 'paid') {
             return <span className="text-sm text-slate-400">—</span>;
           }
 
-          if (invoice.delivery_id) {
+          if (invoice.deliveryId) {
             return (
               <a
-                href={`/deliveries/${invoice.delivery_id}`}
+                href={`/deliveries/${invoice.deliveryId}`}
                 className="inline-flex items-center px-2 py-1 text-green-600 dark:text-green-400 bg-green-100 dark:bg-green-900/30 rounded-lg text-xs font-medium hover:bg-green-200 dark:hover:bg-green-900/50 transition-colors"
               >
                 Voir ticket
@@ -390,11 +381,19 @@ const InvoicesPageContent = memo(() => {
   );
 
   // Configuration des filtres
-  const filters = useMemo(
-    () => [
+  const filterConfigs = useMemo(() => {
+    // Récupérer la valeur actuelle du filtre de statut
+    const statusFilter = filters.find(f => f.key === 'status');
+    const currentStatusValue = statusFilter?.value || '';
+
+    // Récupérer la valeur actuelle du filtre de type (retard)
+    const typeFilter = filters.find(f => f.key === 'createdAt');
+    const currentTypeValue = typeFilter ? 'overdue' : '';
+
+    return [
       {
         label: 'Statut',
-        value: '',
+        value: currentStatusValue,
         onChange: (value: string) => {
           if (value) {
             handleFilter('status', value, 'equals');
@@ -413,7 +412,7 @@ const InvoicesPageContent = memo(() => {
       },
       {
         label: 'Type',
-        value: '',
+        value: currentTypeValue,
         onChange: (value: string) => {
           if (value === 'overdue') {
             // Filtrer les factures en retard (plus de 30 jours)
@@ -429,9 +428,8 @@ const InvoicesPageContent = memo(() => {
           { value: 'overdue', label: 'En retard (>30 jours)' },
         ],
       },
-    ],
-    [handleFilter]
-  );
+    ];
+  }, [filters, handleFilter]);
 
   // Actions de la toolbar
   const toolbarActions = useMemo(
@@ -484,7 +482,6 @@ const InvoicesPageContent = memo(() => {
   return (
     <PageLayout
       title="Factures Stripe"
-      description="Gérez vos factures Stripe et créez des tickets de livraison"
       stats={financialMetrics}
       search={{
         value: '',
@@ -492,7 +489,7 @@ const InvoicesPageContent = memo(() => {
         placeholder: 'Rechercher par numéro, client...',
         label: 'Rechercher',
       }}
-      filters={filters}
+      filters={filterConfigs}
       actions={toolbarActions}
       views={{
         views: views,
@@ -507,8 +504,6 @@ const InvoicesPageContent = memo(() => {
         canDeleteView: view => !view.isDefault,
       }}
     >
-      {/* Métriques financières */}
-      <div className="mb-6"></div>
 
       <div className="space-y-4">
         <DataTable

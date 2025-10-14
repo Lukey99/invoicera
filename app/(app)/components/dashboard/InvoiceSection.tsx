@@ -1,5 +1,7 @@
 import React, { memo, useCallback } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import type { Invoice } from '../../types';
+import { useAnimatedNumber } from '../../hooks/useAnimatedNumber';
 
 interface InvoiceSectionProps {
   invoices: Invoice[];
@@ -80,7 +82,7 @@ const InvoiceCard = memo<{
   const statusBadge = getStatusBadge();
 
   return (
-    <div
+    <div 
       className={`flex items-center justify-between p-4 ${getCardStyles()} rounded-lg border transition-colors cursor-pointer`}
       onClick={handleClick}
     >
@@ -101,12 +103,22 @@ const InvoiceCard = memo<{
         </div>
       </div>
       <div className="text-right">
-        <p className="font-bold text-slate-900 dark:text-white">
-          {(invoice.total / 100).toLocaleString('fr-FR', {
-            style: 'currency',
-            currency: invoice.currency,
-          })}
-        </p>
+        {(() => {
+          const amountCents = typeof invoice.total === 'number' ? invoice.total : 0;
+          const animatedEuros = useAnimatedNumber(amountCents / 100);
+          try {
+            const cur = (invoice.currency || 'EUR').toUpperCase();
+            return (
+              <p className="font-bold text-slate-900 dark:text-white">
+                {new Intl.NumberFormat('fr-FR', { style: 'currency', currency: cur, maximumFractionDigits: 0 }).format(animatedEuros)}
+              </p>
+            );
+          } catch {
+            return (
+              <p className="font-bold text-slate-900 dark:text-white">{animatedEuros.toFixed(2)} €</p>
+            );
+          }
+        })()}
         <span
           className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${statusBadge.class}`}
         >
@@ -130,14 +142,14 @@ EmptyState.displayName = 'EmptyState';
 
 const InvoiceSection = memo<InvoiceSectionProps>(
   ({ invoices, getLargestPendingInvoices, getInvoicesDueSoon }) => {
-    const handleInvoiceClick = useCallback((id: string) => {
-      window.location.href = `/stripe/invoices/${id}`;
-    }, []);
+  const handleInvoiceClick = useCallback((id: string) => {
+    window.location.href = `/stripe/invoices/${id}`;
+  }, []);
 
     const paidInvoices = invoices
       .filter(inv => inv.status === 'paid' && inv.paid_at)
       .sort((a, b) => new Date(b.paid_at!).getTime() - new Date(a.paid_at!).getTime())
-      .slice(0, 5);
+      .slice(0, 3);
 
     const pendingInvoices = getLargestPendingInvoices(3);
     const dueInvoices = getInvoicesDueSoon(2);
@@ -186,14 +198,24 @@ const InvoiceSection = memo<InvoiceSectionProps>(
 
               {invoices && invoices.length > 0 ? (
                 <div className="space-y-3">
-                  {paidInvoices.map(invoice => (
-                    <InvoiceCard
-                      key={invoice.id}
-                      invoice={invoice}
-                      type="paid"
-                      onClick={handleInvoiceClick}
-                    />
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {paidInvoices.map(invoice => (
+                      <motion.div
+                        key={invoice.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        <InvoiceCard
+                          invoice={invoice}
+                          type="paid"
+                          onClick={handleInvoiceClick}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
 
                   {paidInvoices.length === 0 && <EmptyState message="Aucune facture payée" />}
                 </div>
@@ -220,23 +242,41 @@ const InvoiceSection = memo<InvoiceSectionProps>(
 
               {invoices && invoices.length > 0 ? (
                 <div className="space-y-3">
-                  {pendingInvoices.map(invoice => (
-                    <InvoiceCard
-                      key={invoice.id}
-                      invoice={invoice}
-                      type="pending"
-                      onClick={handleInvoiceClick}
-                    />
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {pendingInvoices.map(invoice => (
+                      <motion.div
+                        key={invoice.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        <InvoiceCard
+                          invoice={invoice}
+                          type="pending"
+                          onClick={handleInvoiceClick}
+                        />
+                      </motion.div>
+                    ))}
 
-                  {dueInvoices.map(invoice => (
-                    <InvoiceCard
-                      key={invoice.id}
-                      invoice={invoice}
-                      type="due"
-                      onClick={handleInvoiceClick}
-                    />
-                  ))}
+                    {dueInvoices.map(invoice => (
+                      <motion.div
+                        key={invoice.id}
+                        layout
+                        initial={{ opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -6 }}
+                        transition={{ duration: 0.18, ease: 'easeOut' }}
+                      >
+                        <InvoiceCard
+                          invoice={invoice}
+                          type="due"
+                          onClick={handleInvoiceClick}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
 
                   {pendingInvoices.length === 0 && dueInvoices.length === 0 && (
                     <EmptyState message="Aucune facture en attente" />

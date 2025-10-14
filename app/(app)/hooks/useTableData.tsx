@@ -162,12 +162,15 @@ export function useTableData<T extends Record<string, any>>({
   const handleSort = useCallback((key: string) => {
     setSortConfig(prev => {
       if (prev?.key === key) {
-        return {
-          key,
-          direction: prev.direction === 'asc' ? 'desc' : 'asc',
-        };
+        // Cycle: desc → asc → null (aucun tri)
+        if (prev.direction === 'desc') {
+          return { key, direction: 'asc' };
+        } else if (prev.direction === 'asc') {
+          return null; // Aucun tri
+        }
       }
-      return { key, direction: 'asc' };
+      // Nouvelle colonne: commencer par décroissant
+      return { key, direction: 'desc' };
     });
   }, []);
 

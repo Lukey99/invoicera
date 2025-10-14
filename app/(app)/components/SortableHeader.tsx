@@ -91,7 +91,7 @@ export default function SortableHeader({
       className={`
         px-6 py-3 text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider
         bg-slate-50 dark:bg-slate-800 cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-700
-        transition-colors duration-200 select-none
+        transition-colors duration-200 select-none whitespace-nowrap
         ${getAlignmentClass()}
         ${className}
       `}

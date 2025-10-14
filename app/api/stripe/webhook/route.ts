@@ -6,6 +6,7 @@ import { PaymentExpert } from '../../../../lib/stripe/payment-expert';
 import { InvoiceraAnalyticsExpert } from '../../../../lib/stripe/analytics-expert';
 import { InvoiceraRetentionExpert } from '../../../../lib/stripe/retention-expert';
 import Stripe from 'stripe';
+import { publish } from '../../../../app/(app)/lib/realtime/event-bus';
 
 /**
  * 🎣 Webhook Stripe Avancé pour Invoicera
@@ -61,6 +62,12 @@ export async function POST(request: NextRequest) {
     }
 
     console.log('✅ Webhook traité avec succès');
+
+    // Pousser un signal local côté serveur pour déclencher un refetch rapide côté client
+    try {
+      publish('stripe:payment_update');
+    } catch {}
+
     return NextResponse.json({ received: true, processed: false });
 
   } catch (error) {

@@ -80,7 +80,7 @@ export function TableHeaderCell({ children, className = '', align = 'left' }: Ta
 
   return (
     <th
-      className={`px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider ${alignClass} ${className}`}
+      className={`px-6 py-4 text-xs font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider whitespace-nowrap ${alignClass} ${className}`}
     >
       {children}
     </th>

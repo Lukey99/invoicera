@@ -188,7 +188,7 @@ export function useServerSentEvents(options: UseServerSentEventsOptions) {
       isMountedRef.current = false;
       disconnect();
     };
-  }, [autoConnect, connect, disconnect]);
+  }, [autoConnect]); // Supprimer connect et disconnect des dépendances
 
   // Nettoyage
   useEffect(() => {
@@ -196,7 +196,7 @@ export function useServerSentEvents(options: UseServerSentEventsOptions) {
       isMountedRef.current = false;
       disconnect();
     };
-  }, [disconnect]);
+  }, []); // Supprimer disconnect des dépendances
 
   return {
     ...state,

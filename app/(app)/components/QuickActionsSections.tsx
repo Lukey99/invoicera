@@ -98,15 +98,29 @@ const InvoiceCard = memo(
 InvoiceCard.displayName = 'InvoiceCard';
 
 export default function QuickActionsSections({ className = '' }: QuickActionsSectionsProps) {
-  const { invoices, getInvoicesWithoutDelivery } = useInvoices();
-  const { createDeliveryFromInvoice } = useDeliveries();
+  const { invoices } = useInvoices();
+  const { deliveries, createDeliveryFromInvoice } = useDeliveries();
   const { addToast } = useToast();
   const [isCreatingDelivery, setIsCreatingDelivery] = useState<string | null>(null);
 
   // ✅ MEILLEURE PRATIQUE: useMemo pour éviter les recalculs inutiles
   const paidInvoicesWithoutDelivery = useMemo(() => {
-    return getInvoicesWithoutDelivery();
-  }, [getInvoicesWithoutDelivery]);
+    if (!invoices) return [] as any[];
+    // Prendre les factures Stripe payées
+    const paid = invoices.filter(inv => inv.status === 'paid');
+    // Exclure celles qui ont déjà une livraison rattachée (deliveries.stripe_invoice_ref_id)
+    const withoutDelivery = paid.filter(inv => {
+      const stripeId = inv.stripe_invoice_id || inv.id;
+      return !deliveries?.some(d => d.stripe_invoice_ref_id === stripeId);
+    });
+    // Trier par date de création la plus récente
+    const sorted = withoutDelivery.sort((a, b) => {
+      const ta = a.created_at ? new Date(a.created_at).getTime() : 0;
+      const tb = b.created_at ? new Date(b.created_at).getTime() : 0;
+      return tb - ta;
+    });
+    return sorted;
+  }, [invoices, deliveries]);
 
   // Factures urgentes non payées (plus de 30 jours)
   const urgentInvoices = useMemo(() => {
@@ -131,13 +145,17 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
         const invoice = invoices?.find(inv => inv.id === invoiceId);
         if (!invoice) throw new Error('Facture introuvable');
 
+        // Empêcher les doublons: si une livraison existe déjà pour cette facture
+        // (option: on peut vérifier côté DB via DeliveryService.search)
+
         // Générer une référence de livraison
         const deliveryRef = `DEL-${new Date().getFullYear()}-${String(Date.now()).slice(-6)}`;
 
         const deliveryData = {
           reference: deliveryRef,
           status: 'pending',
-          stripe_invoice_ref_id: invoiceId,
+          // Lier à l'id Stripe de la facture (préférer stripe_invoice_id s'il existe)
+          stripe_invoice_ref_id: invoice.stripe_invoice_id || invoiceId,
           collection: 'Commande en ligne',
           season: 'Automne 2025',
           supplier: 'Fournisseur principal',
@@ -167,8 +185,16 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
         const invoice = invoices?.find(inv => inv.id === invoiceId);
         if (!invoice) throw new Error('Facture introuvable');
 
-        // Simuler l'envoi d'un email de rappel
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        const stripeId = invoice.stripe_invoice_id || invoice.number;
+        if (!stripeId) throw new Error('Identifiant Stripe manquant');
+
+        const res = await fetch(`/api/stripe/invoices/${stripeId}/send-reminder`, {
+          method: 'POST',
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data?.error || 'Échec envoi rappel');
+        }
 
         addToast('success', `Rappel envoyé pour la facture ${invoice.number}`);
       } catch (error) {
@@ -215,7 +241,7 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
 
         {paidInvoicesWithoutDelivery.length > 0 ? (
           <div className="space-y-3 flex-1 overflow-y-auto">
-            {paidInvoicesWithoutDelivery.slice(0, 5).map(invoice => (
+            {paidInvoicesWithoutDelivery.slice(0, 3).map(invoice => (
               <InvoiceCard
                 key={invoice.id}
                 invoice={invoice}
@@ -227,10 +253,10 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
                 variant="delivery"
               />
             ))}
-            {paidInvoicesWithoutDelivery.length > 5 && (
+            {paidInvoicesWithoutDelivery.length > 3 && (
               <div className="text-center py-2">
                 <p className="text-sm text-slate-500 dark:text-slate-400">
-                  +{paidInvoicesWithoutDelivery.length - 5} autres factures
+                  +{paidInvoicesWithoutDelivery.length - 3} autres factures
                 </p>
               </div>
             )}

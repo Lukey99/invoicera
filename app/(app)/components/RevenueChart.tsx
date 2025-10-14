@@ -135,6 +135,19 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
   // Utilisation des hooks optimisés
   const chartData = useChartData({ data, timeRange, currentDate }) || [];
 
+  // Données animées: partent de 0 et progressent vers la vraie valeur selon animationProgress
+  const animatedChartData = useMemo(() => {
+    const p = Math.max(0, Math.min(1, animationProgress));
+    if (p === 1) return chartData;
+    return (chartData || []).map(d => ({
+      ...d,
+      pastAmount: typeof d.pastAmount === 'number' ? d.pastAmount * p : d.pastAmount,
+      futureAmount: typeof d.futureAmount === 'number' ? d.futureAmount * p : d.futureAmount,
+      pastAmountPrevious: typeof d.pastAmountPrevious === 'number' ? d.pastAmountPrevious * p : d.pastAmountPrevious,
+      futureAmountPrevious: typeof d.futureAmountPrevious === 'number' ? d.futureAmountPrevious * p : d.futureAmountPrevious,
+    }));
+  }, [chartData, animationProgress]);
+
   const latestRevenue = chartData.length > 0 ? chartData[chartData.length - 1].amount : 0;
   const previousRevenue = chartData.length > 1 ? chartData[chartData.length - 2].amount : 0;
   const change =
@@ -493,7 +506,7 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
-                data={chartData}
+                data={animatedChartData}
                 margin={{ top: 20, right: 40, left: 20, bottom: 20 }}
                 onMouseMove={e =>
                   setHoveredPoint(
@@ -549,7 +562,7 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
                 />
 
                 <XAxis
-                  dataKey="day"
+                  dataKey="dayLabel"
                   axisLine={false}
                   tickLine={false}
                   tick={{
@@ -558,13 +571,10 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
                     fontWeight: 500,
                   }}
                   className="text-slate-700 dark:text-white"
-                  interval="preserveStartEnd"
+                  interval={timeRange === '1w' ? 0 : "preserveStartEnd"}
                   tickMargin={8}
                   tickFormatter={(value, index) => {
-                    const dataPoint = chartData[index];
-                    if (!dataPoint) return value;
-
-                    return dataPoint.dayLabel;
+                    return value; // Utiliser directement la valeur
                   }}
                 />
 

@@ -84,11 +84,11 @@ export default function MetricCard({
 
   return (
     <div
-      className={`${backgroundColorClasses[color]} rounded-2xl shadow-lg border border-slate-200 dark:border-slate-700 p-6 hover:shadow-xl hover:scale-[1.02] transition-all duration-500 ease-out group hover:bg-gradient-to-br ${hoverColorClasses[color]} ${className}`}
+      className={`${backgroundColorClasses[color]} rounded-lg shadow-md border border-slate-200 dark:border-slate-700 p-4 hover:shadow-lg hover:scale-[1.01] transition-all duration-300 ease-out group hover:bg-gradient-to-br ${hoverColorClasses[color]} ${className}`}
     >
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3">
         <div
-          className={`w-12 h-12 bg-gradient-to-br ${colorClasses[color]} rounded-xl flex items-center justify-center text-white text-xl group-hover:scale-105 group-hover:shadow-lg transition-all duration-500 ease-out shadow-md`}
+          className={`w-10 h-10 bg-gradient-to-br ${colorClasses[color]} rounded-lg flex items-center justify-center text-white text-lg group-hover:scale-105 group-hover:shadow-lg transition-all duration-300 ease-out shadow-md`}
         >
           {icon}
         </div>
@@ -106,17 +106,17 @@ export default function MetricCard({
         )}
       </div>
 
-      <div className="space-y-2">
-        <div className="text-sm font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors duration-500 ease-out">
+      <div className="space-y-1">
+        <div className="text-xs font-medium text-slate-600 dark:text-slate-400 uppercase tracking-wide group-hover:text-slate-700 dark:group-hover:text-slate-300 transition-colors duration-300 ease-out">
           {title}
         </div>
-        <p className="text-3xl font-bold text-slate-900 dark:text-white group-hover:text-slate-800 dark:group-hover:text-slate-100 transition-colors duration-500 ease-out">
+        <p className="text-2xl font-bold text-slate-900 dark:text-white group-hover:text-slate-800 dark:group-hover:text-slate-100 transition-colors duration-300 ease-out">
           {typeof value === 'number' ? value.toLocaleString('fr-FR') : value}
         </p>
 
         {change && (
           <div className="flex items-center gap-2">
-            <span className={`text-sm font-medium ${changeColors[change.type]}`}>
+            <span className={`text-xs font-medium ${changeColors[change.type]}`}>
               {change.type === 'increase' ? '+' : change.type === 'decrease' ? '-' : ''}
               {Math.abs(change.value)}%
             </span>
@@ -124,7 +124,7 @@ export default function MetricCard({
           </div>
         )}
 
-        {description && <p className="text-sm text-slate-500 dark:text-slate-400">{description}</p>}
+        {description && <p className="text-xs text-slate-500 dark:text-slate-400">{description}</p>}
       </div>
     </div>
   );

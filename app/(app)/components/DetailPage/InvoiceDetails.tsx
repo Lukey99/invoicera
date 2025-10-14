@@ -149,8 +149,8 @@ export default function InvoiceDetails({
 
   return (
     <div className="grid gap-8 lg:grid-cols-3">
-      {/* Informations principales */}
-      <div className="lg:col-span-2 space-y-8">
+        {/* Informations principales */}
+        <div className="lg:col-span-2 space-y-8">
         {/* Détails de la facture */}
         <DetailCard
           title="Détails de la facture"
@@ -186,10 +186,10 @@ export default function InvoiceDetails({
           items={invoice.items}
           topBarColor="from-green-500 via-emerald-500 to-teal-500"
         />
-      </div>
+        </div>
 
-      {/* Informations secondaires */}
-      <div className="space-y-8">
+        {/* Informations secondaires */}
+        <div className="space-y-8">
         {/* Informations client */}
         <DetailCard title="Client" icon="👤" topBarColor="from-purple-500 via-pink-500 to-rose-500">
           <InfoGrid fields={customerFields} columns={1} />
@@ -202,33 +202,6 @@ export default function InvoiceDetails({
           topBarColor="from-green-500 via-emerald-500 to-teal-500"
         >
           <InfoGrid fields={paymentFields} columns={1} />
-        </DetailCard>
-
-        {/* Actions */}
-        <DetailCard title="Actions" icon="⚡" topBarColor="from-orange-500 via-red-500 to-pink-500">
-          <div className="space-y-4">
-            <ActionButton
-              icon="📄"
-              label="Télécharger PDF"
-              onClick={onDownloadPDF}
-              variant="primary"
-            />
-            <ActionButton
-              icon="📧"
-              label="Envoyer par email"
-              onClick={onSendEmail}
-              variant="success"
-            />
-            <ActionButton icon="📋" label="Dupliquer" onClick={onDuplicate} variant="secondary" />
-            {invoice.status !== 'paid' && (
-              <ActionButton
-                icon="✅"
-                label="Marquer comme payée"
-                onClick={onMarkAsPaid}
-                variant="warning"
-              />
-            )}
-          </div>
         </DetailCard>
       </div>
     </div>

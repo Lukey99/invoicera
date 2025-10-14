@@ -16,7 +16,7 @@ export default function MetricsGrid({ metrics, columns = 4, className = '' }: Me
   };
 
   return (
-    <div className={`grid gap-6 ${gridClasses[columns]} ${className}`}>
+    <div className={`grid gap-4 ${gridClasses[columns]} ${className}`}>
       {metrics.map((metric, index) => (
         <MetricCard key={index} {...metric} />
       ))}

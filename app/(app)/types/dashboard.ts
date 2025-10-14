@@ -35,6 +35,8 @@ export interface Invoice {
   stripe_invoice_id?: string;
   created_by?: string;
   updated_at?: string;
+  hosted_invoice_url?: string;
+  invoice_pdf?: string | null;
 }
 
 export interface Client {

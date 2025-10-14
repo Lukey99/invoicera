@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import { subscribe } from '../../../../app/(app)/lib/realtime/event-bus';
 import { stripe } from '../../../../lib/stripe/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -24,6 +25,7 @@ export async function GET(request: NextRequest) {
       let isClosed = false;
       let pingInterval: NodeJS.Timeout | null = null;
       let updateInterval: NodeJS.Timeout | null = null;
+      let unsubscribeBus: (() => void) | null = null;
 
       // Fonction pour envoyer des données
       const sendData = (data: any) => {
@@ -182,7 +184,7 @@ export async function GET(request: NextRequest) {
         }
       }, 30000);
 
-      // Envoyer les données mises à jour toutes les 10 secondes
+      // Envoyer les données mises à jour toutes les 10 secondes (fallback)
       updateInterval = setInterval(async () => {
         if (isClosed) return;
         
@@ -199,6 +201,17 @@ export async function GET(request: NextRequest) {
         }
       }, 10000);
 
+      // S'abonner au bus: pousser immédiatement une mise à jour quand webhook traite un paiement
+      unsubscribeBus = subscribe(async (event) => {
+        if (isClosed) return;
+        if (event === 'stripe:payment_update') {
+          const data = await fetchRecentPayments();
+          if (data && !isClosed) {
+            sendEvent('payment_update', data);
+          }
+        }
+      });
+
       // Nettoyage lors de la fermeture de la connexion
       const cleanup = () => {
         if (isClosed) return;
@@ -211,6 +224,10 @@ export async function GET(request: NextRequest) {
         if (updateInterval) {
           clearInterval(updateInterval);
           updateInterval = null;
+        }
+        if (unsubscribeBus) {
+          try { unsubscribeBus(); } catch {}
+          unsubscribeBus = null;
         }
         
         try {

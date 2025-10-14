@@ -5,6 +5,7 @@ import { useUserActivity } from './useUserActivity';
 import { usePageVisibility } from './usePageVisibility';
 import { useOnlineStatus } from './useOnlineStatus';
 import { useToast } from './useToast';
+import { subscribe } from '../lib/realtime/event-bus';
 
 // Types pour les données de paiement
 export interface PaymentData {
@@ -114,6 +115,9 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
   const cacheRef = useRef<Map<string, { data: PaymentData[]; timestamp: number }>>(new Map());
   const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const sseRef = useRef<EventSource | null>(null);
+  const fetchInFlightRef = useRef<boolean>(false);
+  const lastFetchAtRef = useRef<number>(0);
+  const sseDebounceRef = useRef<NodeJS.Timeout | null>(null);
 
   // Configuration de la stratégie de cache
   const strategy = CACHE_STRATEGIES[cacheStrategy];
@@ -165,7 +169,7 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
   }, [enableCache]);
 
   // Récupérer les données depuis l'API
-  const fetchData = useCallback(async (useCache = true): Promise<PaymentData[]> => {
+  const fetchData = useCallback(async (useCache = true, showLoading: boolean = true): Promise<PaymentData[]> => {
     const cacheKey = 'payments';
     
     // Vérifier le cache d'abord
@@ -178,7 +182,19 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
     }
 
     try {
-      setState(prev => ({ ...prev, loading: true, error: null, cacheHit: false }));
+      const now = Date.now();
+      if (fetchInFlightRef.current || now - lastFetchAtRef.current < 1500) {
+        // Throttle les fetchs trop rapprochés
+        return state.data;
+      }
+      fetchInFlightRef.current = true;
+      lastFetchAtRef.current = now;
+
+      if (showLoading) {
+        setState(prev => ({ ...prev, loading: true, error: null, cacheHit: false }));
+      } else {
+        setState(prev => ({ ...prev, error: null, cacheHit: false }));
+      }
 
       const response = await fetch('/api/stripe/payments');
       if (!response.ok) {
@@ -198,14 +214,23 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
       // Mettre en cache les données
       setCachedData(cacheKey, payments);
 
-      setState(prev => ({
-        ...prev,
-        data: payments,
-        loading: false,
-        lastUpdate: new Date(),
-        retryCount: 0,
-        isConnected: true,
-      }));
+      setState(prev => {
+        const sameSize = prev.data.length === payments.length;
+        const prevFirst = prev.data[0]?.id;
+        const nextFirst = payments[0]?.id;
+        const sameFirst = prevFirst && nextFirst && prevFirst === nextFirst;
+        if (sameSize && sameFirst) {
+          return { ...prev, loading: false, isConnected: true };
+        }
+        return {
+          ...prev,
+          data: payments,
+          loading: false,
+          lastUpdate: new Date(),
+          retryCount: 0,
+          isConnected: true,
+        };
+      });
 
       return payments;
     } catch (err) {
@@ -231,8 +256,10 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
       }
 
       throw err;
+    } finally {
+      fetchInFlightRef.current = false;
     }
-  }, [getCachedData, setCachedData]);
+  }, [getCachedData, setCachedData, state.data.length]);
 
   // Gérer les erreurs avec retry avec backoff exponentiel
   const handleError = useCallback((error: Error) => {
@@ -307,33 +334,60 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
       const sse = new EventSource('/api/stripe/sse');
       sseRef.current = sse;
 
-      sse.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          if (data.type === 'payment_update') {
-            setState(prev => ({
-              ...prev,
-              data: data.payments,
-              lastUpdate: new Date(),
-              isConnected: true,
-            }));
-
-            if (enableNotifications) {
-              success('Nouveau paiement reçu', `€${data.amount} de ${data.customer}`);
-            }
-          }
-        } catch (err) {
-          console.error('Erreur parsing SSE:', err);
-        }
+      // Gestion des événements nommés
+      const handleUpdate = (_ev: MessageEvent) => {
+        // Debounce léger pour coalescer les rafales d'events et lisser l'UI
+        if (sseDebounceRef.current) clearTimeout(sseDebounceRef.current);
+        sseDebounceRef.current = setTimeout(() => {
+          fetchData(false, false).catch(() => {});
+        }, 120);
       };
 
+      const handleInitial = (_ev: MessageEvent) => {
+        // Charger l'état complet initial depuis l'API (30j), sans loader
+        fetchData(false, false).catch(() => {});
+      };
+
+      sse.addEventListener('payment_update', handleUpdate);
+      sse.addEventListener('initial_data', handleInitial);
+      // Ne pas toucher au state sur ping pour éviter un re-render
+
       sse.onerror = (err) => {
-        console.error('Erreur SSE:', err);
-        setState(prev => ({ ...prev, isConnected: false }));
+        // Éviter le bruit de logs en prod et pendant la fermeture onglet
+        if (process.env.NODE_ENV === 'development') {
+          // Afficher l'erreur uniquement en dev
+          // eslint-disable-next-line no-console
+          console.error('Erreur SSE:', err);
+        }
+
+        setState(prev => ({ ...prev, isConnected: false, retryCount: (prev.retryCount || 0) + 1 }));
+
+        // Backoff exponentiel pour retenter la connexion
+        if (retryTimeoutRef.current) {
+          clearTimeout(retryTimeoutRef.current);
+        }
+
+        const retries = (state.retryCount || 0) + 1;
+        const baseDelay = 1000; // 1s
+        const maxDelay = 30000; // 30s
+        const delay = Math.min(maxDelay, baseDelay * Math.pow(2, retries - 1));
+
+        retryTimeoutRef.current = setTimeout(() => {
+          // Ne pas tenter si hors ligne ou onglet caché pour éviter du travail inutile
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+
+          startSSE();
+        }, delay);
       };
 
       sse.onopen = () => {
-        setState(prev => ({ ...prev, isConnected: true }));
+        // Connexion établie, on réinitialise le compteur de retry
+        if (retryTimeoutRef.current) {
+          clearTimeout(retryTimeoutRef.current);
+          retryTimeoutRef.current = null;
+        }
+        setState(prev => ({ ...prev, isConnected: true, retryCount: 0 }));
       };
     } catch (err) {
       console.error('Erreur création SSE:', err);
@@ -362,7 +416,7 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
       case 'realtime':
         if (enableRealtime) {
           startSSE();
-          startPolling(); // Fallback polling
+          // Pas de polling en parallèle pour réduire les rafraîchissements
         }
         break;
       case 'polling':
@@ -392,6 +446,17 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
     fetchData();
   }, []);
 
+  // Abonnement local au bus pour forcer une maj immédiate (ex: après webhook)
+  useEffect(() => {
+    const unsub = subscribe((event, payload) => {
+      if (event === 'stripe:payment_update') {
+        // Déclencher un fetch rapide sans casser le throttling
+        fetchData(false).catch(() => {});
+      }
+    });
+    return () => unsub();
+  }, [fetchData]);
+
   // Nettoyage
   useEffect(() => {
     return () => {
@@ -420,11 +485,26 @@ export function useSmartPayments(options: UseSmartPaymentsOptions = {}) {
   // Métriques calculées
   const metrics = useMemo(() => {
     const { data, lastUpdate, nextUpdate } = state;
-    
+
+    const succeeded = data.filter(p => p.status === 'succeeded');
+
+    // Fenêtre glissante: 12 derniers mois (365 jours) à partir de maintenant
+    const now = new Date();
+    const oneYearAgo = new Date(now);
+    oneYearAgo.setFullYear(now.getFullYear() - 1);
+
+    const annualSucceeded = succeeded.filter(p => {
+      const created = new Date(p.created_at);
+      return created >= oneYearAgo && created <= now;
+    });
+
     return {
-      totalPayments: data.length,
-      totalAmount: data.reduce((sum, payment) => sum + payment.amount, 0),
-      successRate: data.length > 0 ? (data.filter(p => p.status === 'succeeded').length / data.length) * 100 : 0,
+      // Ne compter et sommer que les paiements réussis
+      totalPayments: succeeded.length,
+      // CA annuel: somme des montants (centimes) sur les 12 derniers mois
+      totalAmount: annualSucceeded.reduce((sum, payment) => sum + payment.amount, 0),
+      // Garder un indicateur de qualité basé sur l'ensemble
+      successRate: data.length > 0 ? (succeeded.length / data.length) * 100 : 0,
       lastUpdateTime: lastUpdate ? Math.round((Date.now() - lastUpdate.getTime()) / 1000) : null,
       nextUpdateTime: nextUpdate ? Math.round((nextUpdate.getTime() - Date.now()) / 1000) : null,
       cacheSize: cacheRef.current.size,

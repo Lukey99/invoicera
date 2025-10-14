@@ -6,6 +6,7 @@ import { BackButton } from '../../../components';
 import { HeroSection, MetricsGrid, InvoiceDetails } from '../../../components/DetailPage';
 import { useToast } from '../../../hooks/useToast';
 import StatusPill from '../../../components/StatusPill';
+import { useStripeInvoices } from '../../../hooks/useStripeInvoices';
 
 type Invoice = {
   id: string;
@@ -47,60 +48,61 @@ export default function InvoiceDetailsPage() {
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    // Simuler le chargement des données
-    const mockInvoice: Invoice = {
-      id: params.id as string,
-      number: 'INV-2025-001',
-      status: 'paid',
-      customer: 'Acme Corp',
-      total: 125000, // en centimes
-      currency: 'eur',
-      createdAt: '2025-01-15T10:30:00Z',
-      dueDate: '2025-02-15T23:59:59Z',
-      paidAt: '2025-01-20T14:22:00Z',
-      description: 'Services de développement web et maintenance',
-      items: [
-        {
-          id: 'item_1',
-          description: 'Développement site web e-commerce',
-          quantity: 40,
-          unitPrice: 2500, // 25€ en centimes
-          total: 100000, // 1000€ en centimes
-        },
-        {
-          id: 'item_2',
-          description: 'Intégration API Stripe',
-          quantity: 8,
-          unitPrice: 1500, // 15€ en centimes
-          total: 12000, // 120€ en centimes
-        },
-        {
-          id: 'item_3',
-          description: 'Maintenance mensuelle',
-          quantity: 1,
-          unitPrice: 13000, // 130€ en centimes
-          total: 13000, // 130€ en centimes
-        },
-      ],
-      customerInfo: {
-        name: 'Acme Corp',
-        email: 'contact@acme.com',
-        address: '123 Rue de la Paix',
-        city: 'Paris',
-        postalCode: '75001',
-        country: 'France',
-      },
-      paymentInfo: {
-        method: 'card',
-        transactionId: 'txn_1234567890',
-        last4: '4242',
-      },
-    };
+  const { getById } = useStripeInvoices();
 
-    setInvoice(mockInvoice);
-    setLoading(false);
-  }, [params.id]);
+  useEffect(() => {
+    let mounted = true;
+    const load = async () => {
+      try {
+        setLoading(true);
+        const data = await getById(params.id as string);
+        if (!mounted) return;
+        
+        // Debug: vérifier les données récupérées
+        console.log('Données facture récupérées:', data);
+        console.log('Date limite de paiement:', data.due_date);
+        const normalized: Invoice = {
+          id: data.id,
+          number: data.number,
+          status: data.status,
+          customer: data.customer,
+          total: data.total,
+          currency: data.currency,
+          createdAt: data.created_at,
+          dueDate: data.due_date || undefined,
+          paidAt: data.paid_at || undefined,
+          description: '',
+          items: (data.lines || []).map((l: any) => ({
+            id: l.id,
+            description: l.description,
+            quantity: l.quantity,
+            unitPrice: l.unitAmount,
+            total: l.amount,
+          })),
+          customerInfo: {
+            name: data.customer || '',
+            email: '',
+            address: '',
+            city: '',
+            postalCode: '',
+            country: '',
+          },
+          paymentInfo: {
+            method: 'card',
+          },
+        };
+        setInvoice(normalized);
+      } catch (e) {
+        // noop
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+    load();
+    return () => {
+      mounted = false;
+    };
+  }, [params.id, getById]);
 
   const handleStatusChange = (newStatus: string) => {
     if (invoice) {
@@ -133,7 +135,11 @@ export default function InvoiceDetailsPage() {
   };
 
   const formatCurrency = (amount: number) => {
-    return (amount / 100).toFixed(2) + ' €';
+    try {
+      return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: invoice?.currency?.toUpperCase() || 'EUR' }).format((amount || 0) / 100);
+    } catch {
+      return ((amount || 0) / 100).toFixed(2) + ' €';
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -241,11 +247,39 @@ export default function InvoiceDetailsPage() {
   ];
 
   return (
-    <PageLayout
-      title={`Facture ${invoice.number}`}
-      description={`Détails de la facture pour ${invoice.customer}`}
-      backButton={{ label: 'Retour aux factures', onClick: handleBack }}
-    >
+    <div className="relative">
+      {/* Actions tout en haut à droite */}
+      <div className="absolute top-4 right-4 z-10 flex gap-2">
+        <button
+          onClick={handleDownloadPDF}
+          className="px-3 py-2 bg-blue-500 text-white text-sm rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-1"
+          title="Télécharger PDF"
+        >
+          📄 PDF
+        </button>
+        <button
+          onClick={handleSendEmail}
+          className="px-3 py-2 bg-green-500 text-white text-sm rounded-lg hover:bg-green-600 transition-colors flex items-center gap-1"
+          title="Envoyer par email"
+        >
+          📧 Email
+        </button>
+        {invoice.status !== 'paid' && (
+          <button
+            onClick={handleMarkAsPaid}
+            className="px-3 py-2 bg-orange-500 text-white text-sm rounded-lg hover:bg-orange-600 transition-colors flex items-center gap-1"
+            title="Marquer comme payée"
+          >
+            ✅ Payée
+          </button>
+        )}
+      </div>
+
+      <PageLayout
+        title={`Facture ${invoice.number}`}
+        description={`Détails de la facture pour ${invoice.customer}`}
+        backButton={{ label: 'Retour aux factures', onClick: handleBack }}
+      >
       {/* Hero Section avec métriques */}
       <HeroSection
         icon="🧾"
@@ -270,6 +304,7 @@ export default function InvoiceDetailsPage() {
         formatCurrency={formatCurrency}
         formatDate={formatDate}
       />
-    </PageLayout>
+      </PageLayout>
+    </div>
   );
 }
