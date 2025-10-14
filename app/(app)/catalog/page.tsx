@@ -1,5 +1,5 @@
 'use client';
-import { useState, useMemo, memo, useCallback } from 'react';
+import { useState, useEffect, useMemo, memo, useCallback } from 'react';
 import PageLayout from '../components/PageLayout';
 import DataTable from '../components/DataTable';
 import { Pagination, MetricsGrid } from '../components';
@@ -43,60 +43,34 @@ const CatalogPage = memo(() => {
     preloadResources: ['/api/products', '/api/categories'],
   });
 
-  // Données mockées pour le catalogue
-  const products: Product[] = useMemo(
-    () => [
-      {
-        id: '1',
-        name: 'Robe Élégante Noir',
-        category: 'Robes',
-        price: 299.99,
-        stock: 15,
-        status: 'active',
-        createdAt: '2024-01-15',
-        updatedAt: '2024-01-20',
-        sku: 'ROB-001',
-        brand: 'Mode Paris',
-        season: 'Printemps',
-        color: 'Noir',
-        size: 'M',
-        description: 'Robe élégante en soie noire',
-      },
-      {
-        id: '2',
-        name: 'Blazer Classique Bleu',
-        category: 'Blazers',
-        price: 450.0,
-        stock: 8,
-        status: 'active',
-        createdAt: '2024-01-10',
-        updatedAt: '2024-01-18',
-        sku: 'BLA-002',
-        brand: 'Mode Paris',
-        season: 'Printemps',
-        color: 'Bleu',
-        size: 'L',
-        description: 'Blazer classique en laine bleue',
-      },
-      {
-        id: '3',
-        name: 'Pantalon Taille Haute',
-        category: 'Pantalons',
-        price: 199.99,
-        stock: 0,
-        status: 'inactive',
-        createdAt: '2024-01-05',
-        updatedAt: '2024-01-15',
-        sku: 'PAN-003',
-        brand: 'Mode Paris',
-        season: 'Printemps',
-        color: 'Beige',
-        size: 'S',
-        description: 'Pantalon taille haute en coton',
-      },
-    ],
-    []
-  );
+  const [products, setProducts] = useState<Product[]>([]);
+
+  // Charger produits (mock ou BDD) selon préférence
+  useEffect(() => {
+    (async () => {
+      try {
+        let useMock = false;
+        try {
+          if (typeof window !== 'undefined') {
+            useMock = localStorage.getItem('invoicera_data_source') === 'mock';
+          }
+        } catch {}
+
+        const url = useMock ? '/api/catalog?mock=1' : '/api/catalog';
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          const items: Product[] = json.products ?? [];
+          if (items.length > 0) setProducts(items);
+          else setProducts([]);
+        } else {
+          setProducts([]);
+        }
+      } catch {
+        setProducts([]);
+      }
+    })();
+  }, []);
 
   // Métriques du catalogue
   const catalogMetrics = useMemo(

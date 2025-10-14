@@ -10,7 +10,7 @@ import PerformanceMonitor from './components/PerformanceMonitor';
 
 const navigation = [
   { nameKey: 'navigation.dashboard', href: '/dashboard', icon: '📊' },
-  { nameKey: 'navigation.invoices', href: '/stripe/invoices', icon: '🧾' },
+  { nameKey: 'navigation.invoices', href: '/invoices', icon: '🧾' },
   { nameKey: 'navigation.deliveries', href: '/deliveries', icon: '🚚' },
   { nameKey: 'navigation.clients', href: '/clients', icon: '👥' },
   { nameKey: 'navigation.settings', href: '/settings', icon: '⚙️' },

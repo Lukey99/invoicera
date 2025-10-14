@@ -136,9 +136,11 @@ const ClientsPage = memo(() => {
       },
       {
         title: 'Commandes moyennes',
-        value: Math.round(
-          clients.reduce((sum, c) => sum + (c.total_orders || 0), 0) / clients.length
-        ),
+        value: clients.length
+          ? Math.round(
+              clients.reduce((sum, c) => sum + (c.total_orders || 0), 0) / clients.length
+            )
+          : 0,
         change: { value: 3, type: 'increase' as const, period: 'vs mois dernier' },
         icon: '📦',
         color: 'orange' as const,
@@ -244,27 +246,27 @@ const ClientsPage = memo(() => {
     () => (
       <div className="flex gap-2">
         <button
-          onClick={useCallback(() => {
+          onClick={() => {
             clearFilters();
             trackUserAction('clear_filters', { page: 'clients' });
-          }, [clearFilters, trackUserAction])}
+          }}
           className="px-4 py-2 text-sm text-slate-600 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-colors"
         >
           Effacer les filtres
         </button>
         <button
-          onClick={useCallback(() => {
+          onClick={() => {
             console.log('Export des clients');
             trackUserAction('export_clients', { page: 'clients' });
-          }, [trackUserAction])}
+          }}
           className="px-4 py-2 bg-purple-500 text-white text-sm rounded-lg hover:bg-purple-600 transition-colors"
         >
           Exporter
         </button>
         <button
-          onClick={useCallback(() => {
+          onClick={() => {
             trackUserAction('create_client', { page: 'clients' });
-          }, [trackUserAction])}
+          }}
           className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-600 text-white rounded-xl font-medium hover:from-blue-600 hover:to-purple-700 transition-all duration-200 shadow-lg hover:shadow-xl"
         >
           + Nouveau client
@@ -292,11 +294,11 @@ const ClientsPage = memo(() => {
               {pageError?.message || error || 'Une erreur est survenue'}
             </p>
             <button
-              onClick={useCallback(() => {
+              onClick={() => {
                 retry();
                 refetchClients();
                 trackUserAction('retry_page', { page: 'clients' });
-              }, [retry, refetchClients, trackUserAction])}
+              }}
               className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
             >
               Réessayer
@@ -332,13 +334,10 @@ const ClientsPage = memo(() => {
       stats={clientMetrics}
       search={{
         value: '',
-        onChange: useCallback(
-          (value: string) => {
-            handleSearch(value);
-            trackUserAction('search_clients', { query: value, page: 'clients' });
-          },
-          [handleSearch, trackUserAction]
-        ),
+        onChange: (value: string) => {
+          handleSearch(value);
+          trackUserAction('search_clients', { query: value, page: 'clients' });
+        },
         placeholder: 'Rechercher par nom, ville, type...',
         label: 'Rechercher',
       }}
@@ -347,43 +346,28 @@ const ClientsPage = memo(() => {
         views: views,
         currentView: null,
         isLoading: viewsLoading,
-        onSelectView: useCallback(
-          (view: any) => {
-            loadView(view.id);
-            trackUserAction('select_view', { viewId: view.id, page: 'clients' });
-          },
-          [loadView, trackUserAction]
-        ),
-        onSaveCurrentView: useCallback(
-          async (name: string, description?: string, isPublic?: boolean) => {
-            const view = await saveCurrentView(name);
-            trackUserAction('save_view', { viewName: name, page: 'clients' });
-            return view;
-          },
-          [saveCurrentView, trackUserAction]
-        ),
-        onDeleteView: useCallback(
-          async (viewId: string) => {
-            await deleteView(viewId);
-            trackUserAction('delete_view', { viewId, page: 'clients' });
-          },
-          [deleteView, trackUserAction]
-        ),
-        onDuplicateView: useCallback(
-          async (viewId: string, newName: string) => {
-            const view = await duplicateView(viewId, newName);
-            trackUserAction('duplicate_view', { viewId, page: 'clients' });
-            return view;
-          },
-          [duplicateView, trackUserAction]
-        ),
-        onSetDefault: useCallback(
-          async (id: string) => {
-            await setAsDefault(id, 'clients');
-            trackUserAction('set_default_view', { viewId: id, page: 'clients' });
-          },
-          [setAsDefault, trackUserAction]
-        ),
+        onSelectView: (view: any) => {
+          loadView(view.id);
+          trackUserAction('select_view', { viewId: view.id, page: 'clients' });
+        },
+        onSaveCurrentView: async (name: string, description?: string, isPublic?: boolean) => {
+          const view = await saveCurrentView(name);
+          trackUserAction('save_view', { viewName: name, page: 'clients' });
+          return view;
+        },
+        onDeleteView: async (viewId: string) => {
+          await deleteView(viewId);
+          trackUserAction('delete_view', { viewId, page: 'clients' });
+        },
+        onDuplicateView: async (viewId: string, newName: string) => {
+          const view = await duplicateView(viewId, newName);
+          trackUserAction('duplicate_view', { viewId, page: 'clients' });
+          return view;
+        },
+        onSetDefault: async (id: string) => {
+          await setAsDefault(id, 'clients');
+          trackUserAction('set_default_view', { viewId: id, page: 'clients' });
+        },
         canCreateView: true,
         canDeleteView: view => !view.isDefault,
       }}
@@ -397,23 +381,20 @@ const ClientsPage = memo(() => {
           columns={columns}
           loading={loading}
           sortConfig={sortConfig}
-          onSort={useCallback(
-            (key: string) => {
-              handleSort(key);
-              trackUserAction('sort_table', { column: key, direction: 'asc', page: 'clients' });
-            },
-            [handleSort, trackUserAction]
-          )}
+          onSort={(key: string) => {
+            handleSort(key);
+            trackUserAction('sort_table', { column: key, direction: 'asc', page: 'clients' });
+          }}
           emptyState={{
             icon: '👥',
             title: 'Aucun client',
             description: 'Ajoutez votre premier client pour commencer',
             action: {
               label: 'Ajouter un client',
-              onClick: useCallback(() => {
+              onClick: () => {
                 console.log('Ajouter client');
                 trackUserAction('create_client_from_empty', { page: 'clients' });
-              }, [trackUserAction]),
+              },
             },
           }}
         />
@@ -423,20 +404,14 @@ const ClientsPage = memo(() => {
           totalPages={Math.ceil(pagination.total / pagination.pageSize)}
           totalItems={pagination.total}
           pageSize={pagination.pageSize}
-          onPageChange={useCallback(
-            (page: number) => {
-              handlePageChange(page);
-              trackUserAction('change_page', { page, pageName: 'clients' });
-            },
-            [handlePageChange, trackUserAction]
-          )}
-          onPageSizeChange={useCallback(
-            (pageSize: number) => {
-              handlePageSizeChange(pageSize);
-              trackUserAction('change_page_size', { pageSize, page: 'clients' });
-            },
-            [handlePageSizeChange, trackUserAction]
-          )}
+          onPageChange={(page: number) => {
+            handlePageChange(page);
+            trackUserAction('change_page', { page, pageName: 'clients' });
+          }}
+          onPageSizeChange={(pageSize: number) => {
+            handlePageSizeChange(pageSize);
+            trackUserAction('change_page_size', { pageSize, page: 'clients' });
+          }}
         />
       </div>
     </PageLayout>

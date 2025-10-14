@@ -20,7 +20,7 @@ export interface UseDeliveriesReturn {
   searchDeliveries: (query: string) => Promise<Delivery[]>;
   createDeliveryFromInvoice: (
     invoiceId: string,
-    data: Omit<CreateDeliveryData, 'stripe_invoice_ref_id'>
+    data: Omit<CreateDeliveryData, 'invoice_ref_id'>
   ) => Promise<Delivery>;
   updateDeliveryStatus: (id: string, status: string) => Promise<Delivery>;
 }

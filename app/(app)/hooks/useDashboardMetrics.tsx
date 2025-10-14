@@ -8,7 +8,9 @@ interface UseDashboardMetricsProps {
 
 export const useDashboardMetrics = ({ invoices, clients }: UseDashboardMetricsProps) => {
   const metricsData = useMemo((): DashboardMetrics => {
-    if (!invoices || invoices.length === 0) {
+    const hasInvoices = invoices && invoices.length > 0;
+
+    if (!hasInvoices) {
       return {
         totalRevenue: 0,
         paidInvoices: 0,
@@ -18,10 +20,15 @@ export const useDashboardMetrics = ({ invoices, clients }: UseDashboardMetricsPr
       };
     }
 
-    const totalRevenue = invoices.reduce((sum, inv) => sum + (inv.total || 0), 0) / 100;
+    // Utiliser les factures Supabase
+    const totalRevenue = invoices
+      .filter(inv => inv.status === 'paid')
+      .reduce((sum, inv) => sum + (inv.total || 0), 0) / 100;
     const paidInvoices = invoices.filter(inv => inv.status === 'paid').length;
-    const paymentRate = Math.round((paidInvoices / invoices.length) * 100);
     const pendingInvoices = invoices.filter(inv => inv.status === 'open').length;
+
+    const totalInvoices = invoices.length;
+    const paymentRate = totalInvoices > 0 ? Math.round((paidInvoices / totalInvoices) * 100) : 0;
     const totalClients = clients?.length || 0;
 
     return {

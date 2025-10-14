@@ -32,8 +32,7 @@ export interface Invoice {
   created_at?: string;
   paid_at?: string | null;
   delivery_id?: string | null;
-  stripe_invoice_id?: string;
-  created_by?: string;
+  created_by?: string | null;
   updated_at?: string;
 }
 

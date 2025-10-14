@@ -12,7 +12,6 @@ export interface Database {
           created_at: string;
           paid_at: string | null;
           delivery_id: string | null;
-          stripe_invoice_id: string | null;
           created_by: string | null;
           updated_at: string;
         };
@@ -26,7 +25,6 @@ export interface Database {
           created_at?: string;
           paid_at?: string | null;
           delivery_id?: string | null;
-          stripe_invoice_id?: string | null;
           created_by?: string | null;
           updated_at?: string;
         };
@@ -40,7 +38,6 @@ export interface Database {
           created_at?: string;
           paid_at?: string | null;
           delivery_id?: string | null;
-          stripe_invoice_id?: string | null;
           created_by?: string | null;
           updated_at?: string;
         };
@@ -179,6 +176,44 @@ export interface Database {
           is_public?: boolean;
           config?: any; // JSON object
           created_by?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+      };
+      payments: {
+        Row: {
+          id: string;
+          stripe_payment_intent_id: string;
+          amount: number;
+          currency: string;
+          status: 'succeeded' | 'failed' | 'pending' | 'canceled';
+          client_secret: string | null;
+          metadata: any; // JSON object
+          invoice_id: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          stripe_payment_intent_id: string;
+          amount: number;
+          currency: string;
+          status: 'succeeded' | 'failed' | 'pending' | 'canceled';
+          client_secret?: string | null;
+          metadata?: any; // JSON object
+          invoice_id?: string | null;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: {
+          id?: string;
+          stripe_payment_intent_id?: string;
+          amount?: number;
+          currency?: string;
+          status?: 'succeeded' | 'failed' | 'pending' | 'canceled';
+          client_secret?: string | null;
+          metadata?: any; // JSON object
+          invoice_id?: string | null;
           created_at?: string;
           updated_at?: string;
         };

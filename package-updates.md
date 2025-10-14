@@ -1,14 +1,8 @@
-# 🔧 Corrections Nécessaires pour l'Expertise Stripe
+# 🔧 Corrections Nécessaires
 
 ## 📦 Dépendances à Ajouter
 
 ```bash
-# Dépendances Stripe manquantes
-npm install stripe @stripe/stripe-js
-
-# Types TypeScript
-npm install -D @types/stripe
-
 # Composants UI manquants
 npm install @radix-ui/react-tabs @radix-ui/react-progress @radix-ui/react-alert-dialog
 ```

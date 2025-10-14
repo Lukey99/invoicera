@@ -157,10 +157,10 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
   return (
     <div
       key={`chart-${timeRange}-${currentDate.getTime()}`}
-      className={`relative group ${className}`}
+      className={`relative group transition-all duration-500 ease-in-out ${className}`}
     >
       {/* Fond avec gradient subtil */}
-      <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 rounded-3xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden">
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-slate-50 via-white to-slate-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900 rounded-3xl border border-slate-200/50 dark:border-slate-700/50 overflow-visible">
         {/* Effet de glow au hover */}
         <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-cyan-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl"></div>
       </div>
@@ -205,7 +205,7 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
         </div>
 
         {/* SECTION 2: Navigation temporelle */}
-        <div className="bg-gradient-to-r from-slate-100/80 to-slate-200/80 dark:from-slate-800/80 dark:to-slate-700/80 backdrop-blur-sm rounded-xl p-4 border border-slate-300/30 dark:border-slate-600/30 shadow-lg">
+        <div className="bg-gradient-to-r from-slate-100/80 to-slate-200/80 dark:from-slate-800/80 dark:to-slate-700/80 backdrop-blur-sm rounded-xl p-4 border border-slate-300/30 dark:border-slate-600/30 shadow-lg relative z-50">
           <div className="flex items-center justify-center w-full relative">
             {/* Navigation EXACTEMENT au centre */}
             <div className="flex items-center gap-4">
@@ -230,7 +230,7 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
               </button>
 
               {/* Datepicker magnifique */}
-              <div className="relative" data-datepicker>
+              <div className="relative z-50" data-datepicker>
                 <button
                   onClick={() => setShowDatePicker(!showDatePicker)}
                   className="flex items-center gap-3 px-4 py-3 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-700 transition-all duration-200 min-w-[200px]"
@@ -287,7 +287,7 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
 
                 {/* Calendrier dropdown */}
                 {showDatePicker && (
-                  <div className="absolute top-full left-0 mt-2 w-80 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl z-50 max-h-96 overflow-hidden">
+                  <div className="absolute top-full left-0 mt-2 w-80 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl z-[999] max-h-96 overflow-hidden shadow-xl">
                     {timeRange === '1w' && (
                       <div className="p-6">
                         <div className="text-center mb-4">
@@ -346,8 +346,8 @@ const RevenueChart = memo<RevenueChartProps>(({ data, className = '' }) => {
                             })}
                           </div>
                         </div>
-                      </div>
-                    )}
+                    </div>
+                )}
 
                     {timeRange === '1m' && (
                       <div className="p-6">

@@ -26,7 +26,6 @@ export default function useDeliveryNotifications() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Mock data - en réalité, ceci viendrait d'une API
     const mockDeliveries: DeliveryNotification[] = [
       {
         id: 'del_001',
@@ -85,8 +84,30 @@ export default function useDeliveryNotifications() {
       },
     ];
 
-    setDeliveries(mockDeliveries);
-    setLoading(false);
+    (async () => {
+      try {
+        let useMock = false;
+        try {
+          if (typeof window !== 'undefined') {
+            useMock = localStorage.getItem('invoicera_data_source') === 'mock';
+          }
+        } catch {}
+
+        const url = useMock ? '/api/deliveries?mock=1' : '/api/deliveries';
+        const res = await fetch(url);
+        if (res.ok) {
+          const json = await res.json();
+          const items: DeliveryNotification[] = json.deliveries ?? [];
+          setDeliveries(items.length > 0 ? items : mockDeliveries);
+        } else {
+          setDeliveries(mockDeliveries);
+        }
+      } catch {
+        setDeliveries(mockDeliveries);
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
   const notifications = useMemo((): DeliveryNotifications => {

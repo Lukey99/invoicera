@@ -34,7 +34,7 @@ const OptimizedNavigation = memo<OptimizedNavigationProps>(({ className = '' }) 
     },
     {
       name: 'Factures',
-      href: '/stripe/invoices',
+      href: '/invoices',
       icon: '🧾',
       description: 'Gérez vos factures et paiements',
     },

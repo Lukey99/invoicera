@@ -1,9 +1,9 @@
 'use client';
-import { useState, memo, useCallback } from 'react';
+import { useState, memo, useCallback, useEffect } from 'react';
 import PageLayout from '../components/PageLayout';
-import { ProfileModal, StripeModal, WorkspaceModal, AppearanceModal } from '../components';
+import { ProfileModal, WorkspaceModal, AppearanceModal } from '../components';
 import { usePageOptimization } from '../hooks/usePageOptimization';
-import type { ProfileData, StripeData, WorkspaceData, AppearanceData } from '../components';
+import type { ProfileData, WorkspaceData, AppearanceData } from '../components';
 
 const SettingsPage = memo(() => {
   // Hook d'optimisation de page
@@ -35,13 +35,6 @@ const SettingsPage = memo(() => {
     company: 'Demo Company',
   });
 
-  const [stripeData, setStripeData] = useState<StripeData>({
-    apiKey: 'sk_test_••••••••••••••••',
-    mode: 'test',
-    webhookSecret: 'whsec_••••••••••••••••',
-    currency: 'EUR',
-    country: 'FR',
-  });
 
   const [workspaceData, setWorkspaceData] = useState<WorkspaceData>({
     name: 'Demo Workspace',
@@ -66,6 +59,31 @@ const SettingsPage = memo(() => {
     animations: true,
   });
 
+  // Préférence source de données (mock vs live)
+  const [useMockData, setUseMockData] = useState<boolean>(false);
+
+  // Charger la préférence depuis localStorage côté client
+  useEffect(() => {
+    try {
+      const stored = typeof window !== 'undefined' ? localStorage.getItem('invoicera_data_source') : null;
+      if (stored === 'mock') setUseMockData(true);
+    } catch {}
+  }, []);
+
+  const toggleDataSource = useCallback(() => {
+    setUseMockData(prev => {
+      const next = !prev;
+      try {
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('invoicera_data_source', next ? 'mock' : 'live');
+          // Notifier les autres onglets
+          window.dispatchEvent(new StorageEvent('storage', { key: 'invoicera_data_source', newValue: next ? 'mock' : 'live' }));
+        }
+      } catch {}
+      return next;
+    });
+  }, []);
+
   const settingsPanels = [
     {
       icon: '👤',
@@ -83,23 +101,6 @@ const SettingsPage = memo(() => {
       ],
       action: 'Modifier le profil',
       modalKey: 'profile',
-    },
-    {
-      icon: '💳',
-      title: 'Stripe',
-      color: 'from-purple-500 to-pink-600',
-      items: [
-        { icon: '🔑', label: 'Clé API', value: stripeData.apiKey },
-        {
-          icon: '🌍',
-          label: 'Mode',
-          value: stripeData.mode === 'test' ? 'Test (Démo)' : 'Production',
-        },
-        { icon: '💰', label: 'Devise', value: stripeData.currency },
-        { icon: '🌐', label: 'Pays', value: stripeData.country },
-      ],
-      action: 'Configurer Stripe',
-      modalKey: 'stripe',
     },
     {
       icon: '🏢',
@@ -149,6 +150,25 @@ const SettingsPage = memo(() => {
       action: 'Personnaliser',
       modalKey: 'appearance',
     },
+    {
+      icon: '🧪',
+      title: 'Données',
+      color: 'from-slate-500 to-slate-700',
+      items: [
+        {
+          icon: useMockData ? '🧩' : '🔗',
+          label: 'Source des données',
+          value: useMockData ? 'Mock (local)' : 'Temps réel (Supabase)',
+        },
+        {
+          icon: '💾',
+          label: 'Stockage préférence',
+          value: 'localStorage: invoicera_data_source',
+        },
+      ],
+      action: useMockData ? 'Basculer en données réelles' : 'Basculer en données mockées',
+      modalKey: 'data-source',
+    },
   ];
 
   return (
@@ -187,7 +207,13 @@ const SettingsPage = memo(() => {
                 </div>
               ))}
               <button
-                onClick={() => setActiveModal(panel.modalKey)}
+                onClick={() => {
+                  if (panel.modalKey === 'data-source') {
+                    toggleDataSource();
+                    return;
+                  }
+                  setActiveModal(panel.modalKey);
+                }}
                 className={`w-full mt-4 px-4 py-2 bg-gradient-to-r ${panel.color} text-white rounded-xl font-medium hover:opacity-90 transition-all duration-200`}
               >
                 {panel.action}
@@ -208,15 +234,6 @@ const SettingsPage = memo(() => {
         initialData={profileData}
       />
 
-      <StripeModal
-        isOpen={activeModal === 'stripe'}
-        onClose={() => setActiveModal(null)}
-        onSave={data => {
-          setStripeData(data);
-          setActiveModal(null);
-        }}
-        initialData={stripeData}
-      />
 
       <WorkspaceModal
         isOpen={activeModal === 'workspace'}

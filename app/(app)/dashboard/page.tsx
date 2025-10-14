@@ -1,10 +1,13 @@
 'use client';
-import { useState, useEffect, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useMemo, memo } from 'react';
 import PageLayout from '../components/PageLayout';
 import RevenueChart from '../components/RevenueChart';
 import QuickActionsSections from '../components/QuickActionsSections';
 import MetricsGrid from '../components/dashboard/MetricsGrid';
 import InvoiceSection from '../components/dashboard/InvoiceSection';
+import MetricsNotification from '../components/MetricsNotification';
+import PaymentsList from '../components/PaymentsList';
+import PaymentNotifications from '../components/PaymentNotifications';
 import { useInvoices } from '../hooks/useInvoices';
 import { useClients } from '../hooks/useClients';
 import { useDashboardMetrics } from '../hooks/useDashboardMetrics';
@@ -45,21 +48,69 @@ const DashboardPage = memo(() => {
     clients,
   });
 
+  // État pour les nouveaux paiements (animation)
+  const [newPaymentsCount, setNewPaymentsCount] = useState(0);
+  const [showNewPaymentNotification, setShowNewPaymentNotification] = useState(false);
+
   // Hooks de monitoring
   const { trackPageView, trackUserAction } = useAnalytics();
   const { recordUserAction, recordError } = usePerformanceMonitoring();
   const { track } = useErrorTracking();
 
-  // Données de revenus pour le graphique (données de démonstration)
+  // Données de revenus pour le graphique basées sur les factures Supabase
   const revenueData = useMemo((): ChartRevenueData[] => {
-    return []; // Utilise les données de démonstration du composant
-  }, []);
+    if (!invoices || invoices.length === 0) {
+      return []; // Pas de données, le composant utilisera les données de démonstration
+    }
+
+    // Convertir les factures en données de graphique
+    const paidInvoices = invoices.filter(invoice => invoice.status === 'paid');
+    
+    if (paidInvoices.length === 0) {
+      return []; // Aucune facture payée, utiliser les données de démonstration
+    }
+
+    const chartData = paidInvoices
+      .filter(invoice => invoice.paid_at !== null) // Seulement les factures avec paid_at
+      .map(invoice => ({
+        date: invoice.paid_at!, // Toujours paid_at, pas de fallback (non-null assertion car filtré)
+        amount: invoice.total / 100, // Convertir de centimes en euros
+      }))
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()); // Trier par date
+    
+    console.log('🎯 Dashboard: Utilisation des factures Supabase:', chartData.length);
+    return chartData;
+  }, [invoices]);
 
   // Gestion du chargement
   useEffect(() => {
     const timer = setTimeout(() => setLoading(false), 1000);
     return () => clearTimeout(timer);
   }, []);
+
+  // Détecter les nouvelles factures pour l'animation
+  useEffect(() => {
+    if (invoices && invoices.length > 0) {
+      const currentCount = invoices.length;
+      
+      // Si c'est le premier chargement, on initialise sans notification
+      if (newPaymentsCount === 0) {
+        setNewPaymentsCount(currentCount);
+        return;
+      }
+      
+      // Si on a plus de factures qu'avant, c'est qu'il y en a de nouvelles
+      if (currentCount > newPaymentsCount) {
+        const newCount = currentCount - newPaymentsCount;
+        setNewPaymentsCount(currentCount);
+        
+        if (newCount > 0) {
+          console.log(`🎉 ${newCount} nouvelle${newCount > 1 ? 's' : ''} facture${newCount > 1 ? 's' : ''} détectée${newCount > 1 ? 's' : ''} !`);
+          setShowNewPaymentNotification(true);
+        }
+      }
+    }
+  }, [invoices, newPaymentsCount]);
 
   // Tracking de la page
   useEffect(() => {
@@ -73,7 +124,7 @@ const DashboardPage = memo(() => {
 
   if (isLoading) {
     return (
-      <PageLayout title="Dashboard" description="Vue d'overview de votre activité">
+      <PageLayout title="Dashboard">
         <LoadingSpinner />
       </PageLayout>
     );
@@ -81,9 +132,20 @@ const DashboardPage = memo(() => {
 
   return (
     <GlobalMonitoringProvider enableDevTools={process.env.NODE_ENV === 'development'}>
-      <PageLayout title="Dashboard" description="Vue d'overview de votre activité">
+      <PageLayout title="Dashboard">
+        {/* Notification des nouvelles factures */}
+        <MetricsNotification
+          newPaymentsCount={newPaymentsCount}
+          showNotification={showNewPaymentNotification}
+          onClose={() => setShowNewPaymentNotification(false)}
+        />
+        
         {/* Métriques principales */}
-        <MetricsGrid metrics={metrics} />
+        <div className="mb-6">
+          <MetricsGrid 
+            metrics={metrics} 
+          />
+        </div>
 
         {/* Section principale avec graphique et actions */}
         <section className="mb-8">
@@ -106,6 +168,23 @@ const DashboardPage = memo(() => {
           getLargestPendingInvoices={getLargestPendingInvoices}
           getInvoicesDueSoon={getInvoicesDueSoon}
         />
+
+        {/* Section des paiements et notifications */}
+        <section className="mt-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            {/* Liste des paiements */}
+            <PaymentsList 
+              showRecentOnly={true}
+              limit={5}
+            />
+            
+            {/* Notifications de paiement en temps réel */}
+            <PaymentNotifications 
+              maxNotifications={3}
+              autoHideDelay={8000}
+            />
+          </div>
+        </section>
       </PageLayout>
     </GlobalMonitoringProvider>
   );

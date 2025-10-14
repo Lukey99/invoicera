@@ -4,7 +4,7 @@ export interface Delivery {
   id: string;
   reference: string;
   status: string;
-  stripe_invoice_ref_id?: string | null;
+  invoice_ref_id?: string | null;
   collection?: string;
   season?: string;
   supplier?: string;
@@ -21,7 +21,7 @@ export interface Delivery {
 export interface CreateDeliveryData {
   reference: string;
   status?: string;
-  stripe_invoice_ref_id?: string | null;
+  invoice_ref_id?: string | null;
   collection?: string;
   season?: string;
   supplier?: string;
@@ -35,7 +35,7 @@ export interface CreateDeliveryData {
 export interface UpdateDeliveryData {
   reference?: string;
   status?: string;
-  stripe_invoice_ref_id?: string | null;
+  invoice_ref_id?: string | null;
   collection?: string;
   season?: string;
   supplier?: string;

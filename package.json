@@ -2,6 +2,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:full": "node scripts/start-dev.js",
+    "start:app": "node scripts/start-app.js",
     "build": "next build",
     "start": "next start",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\" --ignore-path .prettierignore",
@@ -25,10 +27,17 @@
     "test:supabase": "node scripts/test-supabase-connection.js",
     "test:database": "node scripts/test-database-data.js",
     "test:api": "jest __tests__/api --verbose",
+    "test:stripe": "node scripts/test-stripe-integration.js",
+    "test:websocket": "node scripts/test-websocket.js",
+    "test:realtime": "node scripts/test-supabase-realtime.js",
+    "test:flow": "node scripts/test-complete-flow.js",
+    "test:display": "node scripts/test-realtime-display.js",
+    "test:rls": "node scripts/test-rls-payments.js",
+    "test:simple": "node scripts/simple-realtime-test.js",
+    "websocket": "node scripts/websocket-server.js",
+    "websocket:dev": "nodemon scripts/websocket-server.js",
     "analyze": "ANALYZE=true npm run build",
-    "analyze:windows": "set ANALYZE=true && npm run build",
-    "stripe:test": "stripe listen --forward-to localhost:3000/api/stripe/webhook",
-    "stripe:sync": "node scripts/stripe-sync.js"
+    "analyze:windows": "set ANALYZE=true && npm run build"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
@@ -77,7 +86,9 @@
     "prettier": "^3.6.2",
     "tailwindcss": "^3.4.1",
     "tailwindcss-animate": "^1.0.7",
-    "typescript": "^5"
+    "typescript": "^5",
+    "ws": "^8.18.0",
+    "nodemon": "^3.0.2"
   },
   "msw": {
     "workerDirectory": [

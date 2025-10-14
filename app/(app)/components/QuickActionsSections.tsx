@@ -137,7 +137,7 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
         const deliveryData = {
           reference: deliveryRef,
           status: 'pending',
-          stripe_invoice_ref_id: invoiceId,
+          invoice_ref_id: invoiceId,
           collection: 'Commande en ligne',
           season: 'Automne 2025',
           supplier: 'Fournisseur principal',
@@ -277,7 +277,7 @@ export default function QuickActionsSections({ className = '' }: QuickActionsSec
             {urgentInvoices.length > 3 && (
               <div className="text-center py-2">
                 <a
-                  href="/stripe/invoices?filter=overdue"
+                  href="/invoices?filter=overdue"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-red-500 text-white text-sm font-medium rounded-lg hover:bg-red-600 transition-colors"
                 >
                   <span>Voir tous les rappels</span>

@@ -40,11 +40,11 @@ export default function QuickActions({ className = '' }: QuickActionsProps) {
       {
         id: 'new-invoice',
         title: 'Nouvelle facture',
-        description: 'Créer une facture Stripe',
+        description: 'Créer une facture',
         icon: <FileText className="w-5 h-5" />,
         color: 'text-blue-600 dark:text-blue-400',
         bgColor: 'bg-blue-50 dark:bg-blue-900/20',
-        href: '/stripe/invoices',
+        href: '/invoices',
       },
       {
         id: 'new-delivery',

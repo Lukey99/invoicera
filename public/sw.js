@@ -7,7 +7,7 @@ const DYNAMIC_CACHE = 'invoicera-dynamic-v1';
 const STATIC_ASSETS = [
   '/',
   '/dashboard',
-  '/stripe/invoices',
+  '/invoices',
   '/deliveries',
   '/clients',
   '/catalog',

@@ -10,8 +10,7 @@ export interface Invoice {
   created_at?: string;
   paid_at?: string | null;
   delivery_id?: string | null;
-  stripe_invoice_id?: string;
-  created_by?: string;
+  created_by?: string | null;
   updated_at?: string;
 }
 
@@ -23,7 +22,6 @@ export interface CreateInvoiceData {
   currency?: string;
   paid_at?: string | null;
   delivery_id?: string | null;
-  stripe_invoice_id?: string;
 }
 
 export interface UpdateInvoiceData {
@@ -34,7 +32,6 @@ export interface UpdateInvoiceData {
   currency?: string;
   paid_at?: string | null;
   delivery_id?: string | null;
-  stripe_invoice_id?: string;
 }
 
 export class InvoiceService {

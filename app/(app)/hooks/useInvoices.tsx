@@ -1,7 +1,20 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { InvoiceService, Invoice } from '../lib/supabase/invoices';
+
+export interface Invoice {
+  id: string;
+  number: string;
+  status: 'open' | 'paid' | 'cancelled' | string;
+  customer: string;
+  total: number;
+  currency: string;
+  created_at: string;
+  paid_at: string | null;
+  delivery_id: string | null;
+  created_by?: string | null;
+  updated_at: string;
+}
 
 export function useInvoices() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
@@ -20,7 +33,6 @@ export function useInvoices() {
       created_at: '2025-01-10T10:30:00Z',
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567890',
       created_by: 'user1',
       updated_at: '2025-01-10T10:30:00Z',
     },
@@ -34,7 +46,6 @@ export function useInvoices() {
       created_at: '2025-01-15T14:20:00Z',
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567891',
       created_by: 'user1',
       updated_at: '2025-01-15T14:20:00Z',
     },
@@ -48,7 +59,6 @@ export function useInvoices() {
       created_at: '2025-01-05T09:15:00Z',
       paid_at: '2025-01-20T16:45:00Z',
       delivery_id: 'del_001',
-      stripe_invoice_id: 'in_1234567892',
       created_by: 'user1',
       updated_at: '2025-01-20T16:45:00Z',
     },
@@ -62,7 +72,6 @@ export function useInvoices() {
       created_at: '2024-12-20T11:00:00Z', // Plus de 20 jours
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567893',
       created_by: 'user1',
       updated_at: '2024-12-20T11:00:00Z',
     },
@@ -76,7 +85,6 @@ export function useInvoices() {
       created_at: '2025-01-18T13:30:00Z',
       paid_at: '2025-01-22T10:15:00Z',
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567894',
       created_by: 'user1',
       updated_at: '2025-01-22T10:15:00Z',
     },
@@ -90,7 +98,6 @@ export function useInvoices() {
       created_at: '2025-01-12T16:45:00Z',
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567895',
       created_by: 'user1',
       updated_at: '2025-01-12T16:45:00Z',
     },
@@ -104,7 +111,6 @@ export function useInvoices() {
       created_at: '2025-01-19T08:30:00Z',
       paid_at: '2025-01-23T14:20:00Z',
       delivery_id: 'del_002',
-      stripe_invoice_id: 'in_1234567896',
       created_by: 'user1',
       updated_at: '2025-01-23T14:20:00Z',
     },
@@ -118,7 +124,6 @@ export function useInvoices() {
       created_at: '2024-12-15T12:00:00Z', // Plus de 20 jours
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567897',
       created_by: 'user1',
       updated_at: '2024-12-15T12:00:00Z',
     },
@@ -132,7 +137,6 @@ export function useInvoices() {
       created_at: '2025-01-21T15:10:00Z',
       paid_at: '2025-01-24T09:30:00Z',
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567898',
       created_by: 'user1',
       updated_at: '2025-01-24T09:30:00Z',
     },
@@ -146,7 +150,6 @@ export function useInvoices() {
       created_at: '2025-01-08T14:25:00Z',
       paid_at: null,
       delivery_id: null,
-      stripe_invoice_id: 'in_1234567899',
       created_by: 'user1',
       updated_at: '2025-01-08T14:25:00Z',
     },
@@ -160,7 +163,6 @@ export function useInvoices() {
       created_at: '2025-01-20T10:15:00Z',
       paid_at: '2025-01-25T16:30:00Z',
       delivery_id: 'del_003',
-      stripe_invoice_id: 'in_1234567900',
       created_by: 'user1',
       updated_at: '2025-01-25T16:30:00Z',
     },
@@ -174,7 +176,6 @@ export function useInvoices() {
       created_at: '2025-01-22T09:45:00Z',
       paid_at: '2025-01-26T11:20:00Z',
       delivery_id: 'del_004',
-      stripe_invoice_id: 'in_1234567901',
       created_by: 'user1',
       updated_at: '2025-01-26T11:20:00Z',
     },
@@ -188,7 +189,6 @@ export function useInvoices() {
       created_at: '2025-01-18T14:20:00Z',
       paid_at: '2025-01-24T13:45:00Z',
       delivery_id: 'del_005',
-      stripe_invoice_id: 'in_1234567902',
       created_by: 'user1',
       updated_at: '2025-01-24T13:45:00Z',
     },
@@ -198,23 +198,41 @@ export function useInvoices() {
     try {
       setLoading(true);
       setError(null);
+      let useMock = false;
+      try {
+        if (typeof window !== 'undefined') {
+          useMock = localStorage.getItem('invoicera_data_source') === 'mock';
+        }
+      } catch {}
 
-      // Pour le moment, utiliser directement les données mockées
-      console.log('Chargement des données mockées pour les factures');
-      setInvoices(getMockInvoices());
-
-      // TODO: Réactiver quand la base de données sera configurée
-      // const data = await InvoiceService.getAll();
-      // if (!data || data.length === 0) {
-      //   console.log('Utilisation des données mockées pour les factures');
-      //   setInvoices(getMockInvoices());
-      // } else {
-      //   setInvoices(data);
-      // }
+      const url = useMock ? '/api/invoices?mock=1' : '/api/invoices';
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      const data: Invoice[] = json.invoices ?? [];
+      // Respecter strictement le mode sélectionné
+      if (useMock) {
+        setInvoices(data.length === 0 ? getMockInvoices() : data);
+      } else {
+        // Mode réel: jamais de fallback mock
+        setInvoices(data);
+      }
     } catch (err) {
-      console.log('Erreur lors du chargement, utilisation des données mockées:', err);
-      setError(null);
-      setInvoices(getMockInvoices());
+      console.log('Erreur lors du chargement des factures:', err);
+      // En mode mock on peut retomber sur mock, en réel on garde vide + erreur
+      let useMock = false;
+      try {
+        if (typeof window !== 'undefined') {
+          useMock = localStorage.getItem('invoicera_data_source') === 'mock';
+        }
+      } catch {}
+      if (useMock) {
+        setError(null);
+        setInvoices(getMockInvoices());
+      } else {
+        setError(err instanceof Error ? err.message : 'Erreur de chargement');
+        setInvoices([]);
+      }
     } finally {
       setLoading(false);
     }
@@ -225,11 +243,9 @@ export function useInvoices() {
     updates: Partial<Omit<Invoice, 'id' | 'created_at' | 'updated_at'>>
   ) => {
     try {
-      const updatedInvoice = await InvoiceService.update(id, updates);
-      if (updatedInvoice) {
-        setInvoices(prev => prev.map(inv => (inv.id === id ? updatedInvoice : inv)));
-      }
-      return updatedInvoice;
+      // TODO: Implémenter la mise à jour via API
+      console.log('updateInvoice appelé avec:', { id, updates });
+      throw new Error('updateInvoice non implémenté');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur lors de la mise à jour');
       throw err;

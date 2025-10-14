@@ -5,7 +5,7 @@
 ## ✨ Fonctionnalités
 
 - 📊 **Dashboard** avec KPIs et métriques
-- 💰 **Gestion des factures Stripe** (liste et détails)
+- 💰 **Gestion des factures** (liste et détails)
 - 🚚 **Suivi des livraisons** avec statuts modifiables
 - 👥 **Gestion des clients**
 - 📦 **Catalogue de produits**
